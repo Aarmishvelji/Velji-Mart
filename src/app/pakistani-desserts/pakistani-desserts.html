@@ -1,0 +1,155 @@
+<div class="pd-page">
+
+  <!-- HERO -->
+  <div class="pd-hero">
+    <div class="pd-hero-inner">
+      <div class="pd-hero-badge">🍮 Healthy Pakistani Desserts</div>
+      <h1>Traditional Desserts — Healthier Versions</h1>
+      <p>Classic Pakistani sweets reimagined with less sugar, whole ingredients, and dairy-free alternatives. Each dessert offers a Traditional, Dairy-Free, and Reduced-Sugar version.</p>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="pd-filters">
+    <div class="pd-filters-inner">
+      <input class="pd-search" type="text" placeholder="🔍 Search desserts..." [(ngModel)]="searchValue" />
+      <div class="pd-tabs">
+        @for (f of filters; track f) {
+          <button class="pd-tab" [class.active]="activeFilter === f" (click)="activeFilter = f">{{ f }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="pd-grid">
+    @for (d of svc.filtered(); track d.id) {
+      <div class="pd-card">
+
+        <div class="pd-card-body">
+          <div class="pd-category-chip">{{ d.category }}</div>
+          <h3 class="pd-title">{{ d.name }}</h3>
+          <p class="pd-urdu">{{ d.urduName }}</p>
+          <p class="pd-desc">{{ d.description }}</p>
+
+          <!-- Meta -->
+          <div class="pd-meta">
+            <span><i class="bi bi-clock"></i> Prep {{ d.prepTimeMinutes }}m</span>
+            <span><i class="bi bi-fire"></i> Cook {{ d.cookTimeMinutes }}m</span>
+            <span><i class="bi bi-people"></i> Serves {{ d.servings }}</span>
+            <span class="pd-diff" [attr.data-d]="d.difficulty">{{ d.difficulty }}</span>
+          </div>
+
+          <!-- Allergens -->
+          @if (d.allergens.length) {
+            <div class="pd-allergens">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ d.allergens.join(' · ') }}</span>
+            </div>
+          }
+
+          <!-- Variant Selector -->
+          <div class="pd-variants">
+            @for (v of d.variants; track v.type; let i = $index) {
+              <button
+                class="pd-variant-btn"
+                [class.active]="getVariantIndex(d.id) === i"
+                [class.dairy-free]="v.type === 'Dairy-Free'"
+                [class.reduced]="v.type === 'Reduced-Sugar'"
+                (click)="setVariant(d.id, i); expandedDessert.set(d.id)"
+              >
+                @if (v.type === 'Traditional') { 🍶 }
+                @if (v.type === 'Dairy-Free') { 🌱 }
+                @if (v.type === 'Reduced-Sugar') { 🍯 }
+                {{ v.type }}
+              </button>
+            }
+          </div>
+
+          <!-- Expand toggle -->
+          <button class="pd-expand-btn" (click)="toggleExpand(d.id)">
+            <i class="bi" [class.bi-chevron-down]="expandedDessert() !== d.id" [class.bi-chevron-up]="expandedDessert() === d.id"></i>
+            {{ expandedDessert() === d.id ? 'Hide Recipe' : 'View Recipe' }}
+          </button>
+
+          <!-- Expanded Content -->
+          @if (expandedDessert() === d.id) {
+            @let vIdx = getVariantIndex(d.id);
+            @let variant = d.variants[vIdx];
+            <div class="pd-detail">
+
+              <!-- Variant label -->
+              <div class="pd-variant-label" [class.dairy-free]="variant.type === 'Dairy-Free'" [class.reduced]="variant.type === 'Reduced-Sugar'">
+                @if (variant.type === 'Traditional') { 🍶 Traditional Recipe }
+                @if (variant.type === 'Dairy-Free') { 🌱 Dairy-Free Version — {{ variant.milkSubstitute }} }
+                @if (variant.type === 'Reduced-Sugar') { 🍯 Reduced-Sugar Version — {{ variant.sugarSubstitute }} }
+              </div>
+
+              @if (variant.notes) {
+                <div class="pd-note"><i class="bi bi-info-circle"></i> {{ variant.notes }}</div>
+              }
+
+              <h4>Ingredients</h4>
+              <ul class="pd-ing">
+                @for (ing of variant.ingredients; track ing.item) {
+                  <li><strong>{{ ing.quantity }}</strong> — {{ ing.item }}</li>
+                }
+              </ul>
+
+              <h4>Method</h4>
+              <ol class="pd-steps">
+                @for (step of variant.instructions; track $index) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+
+              @let methods = getCookingMethods(d, variant.instructions);
+              @if (methods.oven || methods.pan || methods.pot || methods.airFryer) {
+                <div class="pd-cooking-methods">
+                  <h4>Cooking Methods</h4>
+                  @if (methods.oven; as oven) {
+                    <section><h5>Oven Method</h5><p><strong>Equipment:</strong> {{ oven.equipment }}</p><p><strong>Preheat:</strong> {{ oven.preheat }}</p><p><strong>Temperature:</strong> {{ oven.temperature }}</p><p><strong>Duration:</strong> {{ oven.duration }}</p><p><strong>Rack:</strong> {{ oven.rackPosition }}</p><p><strong>Heat:</strong> {{ oven.heat }}</p><p><strong>Doneness:</strong> {{ oven.doneness }}</p></section>
+                  }
+                  @if (methods.pan; as pan) {
+                    <section><h5>Pan Method</h5><p><strong>Equipment:</strong> {{ pan.equipment }}</p><p><strong>Flame:</strong> {{ pan.flame }}</p><p><strong>Preheat:</strong> {{ pan.preheat }}</p><p><strong>Duration:</strong> {{ pan.duration }}</p><p><strong>Lid:</strong> {{ pan.lid }}</p><p><strong>Doneness:</strong> {{ pan.doneness }}</p></section>
+                  }
+                  @if (methods.pot; as pot) {
+                    <section><h5>Pot Method</h5><p><strong>Equipment:</strong> {{ pot.equipment }}</p><p><strong>Flame:</strong> {{ pot.flame }}</p><p><strong>Duration:</strong> {{ pot.duration }}</p><p><strong>Lid:</strong> {{ pot.lid }}</p><p><strong>Water/steam:</strong> {{ pot.liquid }}</p><p><strong>Doneness:</strong> {{ pot.doneness }}</p></section>
+                  }
+                  @if (methods.airFryer; as air) {
+                    <section><h5>Air Fryer Method</h5><p><strong>Equipment:</strong> {{ air.equipment }}</p><p><strong>Preheat:</strong> {{ air.preheat }}</p><p><strong>Temperature:</strong> {{ air.temperature }}</p><p><strong>Duration:</strong> {{ air.duration }}</p><p><strong>Arrangement:</strong> {{ air.arrangement }}</p><p><strong>Turning:</strong> {{ air.turning }}</p><p><strong>Doneness:</strong> {{ air.doneness }}</p></section>
+                  }
+                </div>
+              }
+
+              @if (d.tips?.length) {
+                <div class="pd-tips">
+                  <strong>💡 Tips:</strong>
+                  <ul>@for (t of d.tips; track t) { <li>{{ t }}</li> }</ul>
+                </div>
+              }
+
+              <!-- Dairy-free warning -->
+              @if (variant.type === 'Traditional' && d.allergens.some(a => a.includes('Dairy'))) {
+                <div class="pd-dairy-warning">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                  This is the <strong>traditional milk-based</strong> version. It is NOT dairy-free. Switch to the 🌱 Dairy-Free tab above for a plant-based alternative.
+                </div>
+              }
+
+            </div>
+          }
+
+        </div>
+      </div>
+    }
+
+    @if (svc.filtered().length === 0) {
+      <div class="pd-empty">
+        <span>🍮</span>
+        <p>No desserts found. Try a different filter.</p>
+      </div>
+    }
+  </div>
+
+</div>

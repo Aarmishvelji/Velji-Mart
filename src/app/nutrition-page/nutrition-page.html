@@ -1,0 +1,352 @@
+<div class="nutrition-page">
+  <app-navbar></app-navbar>
+
+  <main class="page-shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Velji Mart • Sehat AI Nutrition Centre</p>
+        <h1>Everyday nutrition, made easier to explore.</h1>
+        <p>
+          Explore familiar Pakistani foods, compare approximate nutrition facts and build a simple
+          food-intake estimate. Values are educational references, not medical advice.
+        </p>
+        <a class="button button-light" routerLink="/global-cuisine">Explore healthy recipes</a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <span>🥬</span><span>🥭</span><span>🌾</span><span>🥜</span>
+      </div>
+    </section>
+
+    <section class="daily-tip" aria-labelledby="daily-tip-title">
+      <div class="tip-icon" aria-hidden="true">✦</div>
+      <div>
+        <h2 id="daily-tip-title">Today’s small nutrition tip</h2>
+        <p>{{ featuredTip }}</p>
+      </div>
+      <a routerLink="/global-cuisine">Find meal ideas <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="section-block" aria-labelledby="categories-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">Browse by topic</p>
+          <h2 id="categories-title">Nutrition categories</h2>
+        </div>
+        <label class="filter-field">
+          <span>Filter foods by category</span>
+          <select [value]="selectedCategoryId()" (change)="onCategoryChange($event)">
+            <option value="all">All nutrition topics</option>
+            @for (category of categories; track category.id) {
+              <option [value]="category.id">{{ category.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="category-grid">
+        @for (category of categories; track category.id) {
+          <button
+            type="button"
+            class="category-card"
+            [attr.aria-pressed]="selectedCategoryId() === category.id"
+            (click)="selectedCategoryId.set(selectedCategoryId() === category.id ? 'all' : category.id)"
+          >
+            <span class="category-icon" aria-hidden="true">{{ category.icon }}</span>
+            <span class="category-name">{{ category.label }}</span>
+          </button>
+        }
+      </div>
+
+      @if (selectedCategory(); as category) {
+        <article class="category-detail">
+          <div>
+            <span class="category-icon category-icon-large" aria-hidden="true">{{ category.icon }}</span>
+            <h3>{{ category.label }}</h3>
+          </div>
+          <p>{{ category.description }}</p>
+          <dl>
+            <div><dt>When intake is too low</dt><dd>{{ category.lowIntake }}</dd></div>
+            <div><dt>When intake is excessive</dt><dd>{{ category.excess }}</dd></div>
+          </dl>
+        </article>
+      }
+    </section>
+
+    <section class="dashboard section-block" aria-labelledby="dashboard-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">Personal food log</p>
+          <h2 id="dashboard-title">Nutrition estimate</h2>
+          <p class="section-intro">
+            Add foods and quantities to estimate calories, protein, carbohydrates, fat and fibre.
+            No account or personal targets are required.
+          </p>
+        </div>
+      </div>
+
+      <form class="intake-form" (submit)="$event.preventDefault(); addIntakeEntry()">
+        <label>
+          <span>Food</span>
+          <select [value]="selectedFoodId()" (change)="onFoodChange($event)">
+            @for (food of foods; track food.id) {
+              <option [value]="food.id">{{ food.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Amount (grams)</span>
+          <input
+            type="number"
+            min="1"
+            step="1"
+            inputmode="decimal"
+            [value]="gramsInput()"
+            (input)="onGramsChange($event)"
+          />
+        </label>
+        <button class="button button-primary" type="submit">Add food</button>
+      </form>
+
+      <p class="status-message" role="status" aria-live="polite">{{ intakeMessage() }}</p>
+
+      <div class="totals-grid" aria-live="polite" aria-label="Estimated nutrition totals">
+        <article><span>Calories</span><strong>{{ formatNumber(nutritionTotals().calories, 0) }} <small>kcal</small></strong></article>
+        <article><span>Protein</span><strong>{{ formatNumber(nutritionTotals().protein) }} <small>g</small></strong></article>
+        <article><span>Carbohydrates</span><strong>{{ formatNumber(nutritionTotals().carbohydrates) }} <small>g</small></strong></article>
+        <article><span>Total fat</span><strong>{{ formatNumber(nutritionTotals().fat) }} <small>g</small></strong></article>
+        <article><span>Dietary fibre</span><strong>{{ formatNumber(nutritionTotals().fibre) }} <small>g</small></strong></article>
+      </div>
+
+      <div class="micronutrient-summary">
+        <h3>Vitamins and minerals in logged foods</h3>
+        @if (intakeMicronutrients().vitamins.length || intakeMicronutrients().minerals.length) {
+          <p><strong>Vitamins:</strong> {{ intakeMicronutrients().vitamins.length ? intakeMicronutrients().vitamins.join(', ') : 'None listed for these foods' }}</p>
+          <p><strong>Minerals:</strong> {{ intakeMicronutrients().minerals.length ? intakeMicronutrients().minerals.join(', ') : 'None listed for these foods' }}</p>
+          <small>This lists nutrients associated with the selected foods; their amounts are not calculated.</small>
+        } @else {
+          <p>Add foods to see their listed vitamin and mineral sources.</p>
+        }
+      </div>
+
+      @if (intakeRows().length > 0) {
+        <div class="intake-list">
+          <div class="intake-list-heading">
+            <h3>Foods in this estimate</h3>
+            <button type="button" class="text-button" (click)="clearIntake()">Clear estimate</button>
+          </div>
+          <ul>
+            @for (entry of intakeRows(); track entry.index) {
+              <li>
+                <span>{{ entry.food.name }} <small>{{ formatNumber(entry.grams, 0) }} g</small></span>
+                <button
+                  type="button"
+                  class="remove-button"
+                  [attr.aria-label]="'Remove ' + entry.food.name + ' from estimate'"
+                  (click)="removeIntakeEntry(entry.index)"
+                >Remove</button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+      <p class="disclaimer">
+        Estimates use approximate per-100 g reference values and do not account for recipes,
+        cooking oils, brands or individual nutrient requirements.
+      </p>
+    </section>
+
+    <section class="section-block foods-section" aria-labelledby="foods-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">Pakistani natural foods</p>
+          <h2 id="foods-title">Explore food facts</h2>
+          <p class="section-intro">Search the guide and compare two foods at a time.</p>
+        </div>
+        <label class="search-field">
+          <span>Search foods and nutrients</span>
+          <input
+            type="search"
+            placeholder="Try guava, iron, fibre or oats"
+            [value]="searchTerm()"
+            (input)="onSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (comparisonFoods().length === 2) {
+        <section class="comparison-panel" aria-labelledby="comparison-title">
+          <div class="intake-list-heading">
+            <h3 id="comparison-title">Food comparison <small>(per 100 g)</small></h3>
+            <button type="button" class="text-button" (click)="comparisonIds.set([])">Clear comparison</button>
+          </div>
+          <div class="comparison-scroll">
+            <table>
+              <thead>
+                <tr><th scope="col">Nutrient</th><th scope="col">{{ comparisonFoods()[0].name }}</th><th scope="col">{{ comparisonFoods()[1].name }}</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Calories</th><td>{{ comparisonFoods()[0].calories }} kcal</td><td>{{ comparisonFoods()[1].calories }} kcal</td></tr>
+                <tr><th scope="row">Protein</th><td>{{ comparisonFoods()[0].protein }} g</td><td>{{ comparisonFoods()[1].protein }} g</td></tr>
+                <tr><th scope="row">Carbohydrates</th><td>{{ comparisonFoods()[0].carbohydrates }} g</td><td>{{ comparisonFoods()[1].carbohydrates }} g</td></tr>
+                <tr><th scope="row">Total fat</th><td>{{ comparisonFoods()[0].fat }} g</td><td>{{ comparisonFoods()[1].fat }} g</td></tr>
+                <tr><th scope="row">Dietary fibre</th><td>{{ comparisonFoods()[0].fibre }} g</td><td>{{ comparisonFoods()[1].fibre }} g</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+      @if (comparisonMessage()) {
+        <p class="status-message" role="status">{{ comparisonMessage() }}</p>
+      }
+
+      @if (cartMessage()) {
+        <p class="status-message cart-status" role="status" aria-live="polite">
+          {{ cartMessage() }}
+          <a routerLink="/checkout">View cart</a>
+        </p>
+      }
+
+      @if (visibleFoods().length > 0) {
+        <div class="food-grid">
+          @for (food of visibleFoods(); track food.id) {
+            <article class="food-card">
+              <div class="food-content">
+                <div class="food-heading">
+                  <div><h3>{{ food.name }}</h3><span>{{ food.serving }}</span></div>
+                  <strong>{{ food.calories }} <small>kcal</small></strong>
+                </div>
+                <dl class="macro-grid">
+                  <div><dt>Protein</dt><dd>{{ food.protein }} g</dd></div>
+                  <div><dt>Carbs</dt><dd>{{ food.carbohydrates }} g</dd></div>
+                  <div><dt>Total fat</dt><dd>{{ food.fat }} g</dd></div>
+                  <div><dt>Fibre</dt><dd>{{ food.fibre }} g</dd></div>
+                </dl>
+                <p class="benefit-copy">{{ food.benefits }}</p>
+                <details class="food-details">
+                  <summary>Vitamins, minerals & notes</summary>
+                  <dl>
+                    <div><dt>Vitamins</dt><dd>{{ food.vitamins.length ? food.vitamins.join(', ') : 'No significant vitamin source listed' }}</dd></div>
+                    <div><dt>Minerals</dt><dd>{{ food.minerals.join(', ') }}</dd></div>
+                    <div><dt>Natural sources</dt><dd>{{ food.sources }}</dd></div>
+                    <div><dt>Serving basis</dt><dd>{{ food.serving }}</dd></div>
+                    <div><dt>Note</dt><dd>{{ food.caution }}</dd></div>
+                  </dl>
+                  <p class="category-tags">
+                    @for (categoryId of food.categories; track categoryId) {
+                      <span>{{ categoryLabel(categoryId) }}</span>
+                    }
+                  </p>
+                </details>
+                <div class="food-actions">
+                  <button
+                    type="button"
+                    class="button button-outline"
+                    [attr.aria-pressed]="comparisonIds().includes(food.id)"
+                    (click)="toggleComparison(food)"
+                  >{{ comparisonIds().includes(food.id) ? 'Remove comparison' : 'Compare' }}</button>
+                  @if (storeProduct(food); as product) {
+                    <button
+                      type="button"
+                      class="button button-primary"
+                      [disabled]="product.stock <= 0"
+                      (click)="addToCart(food)"
+                    >{{ product.stock > 0 ? 'Add to cart' : 'Out of stock' }}</button>
+                  } @else {
+                    <a class="button button-primary" routerLink="/shop">Browse shop</a>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="empty-state">No foods match that search. Try another food, nutrient or category.</p>
+      }
+    </section>
+
+    <section class="learning-grid section-block" aria-label="Meal suggestions and natural food swaps">
+      <article class="learning-card">
+        <p class="eyebrow eyebrow-dark">Simple ideas</p>
+        <h2>Healthy meal suggestions</h2>
+        <ul class="suggestion-list">
+          @for (meal of mealSuggestions; track meal) {
+            <li>{{ meal }}</li>
+          }
+        </ul>
+        <a class="text-link" routerLink="/global-cuisine">Explore recipes <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="learning-card">
+        <p class="eyebrow eyebrow-dark">Optional ideas</p>
+        <h2>Natural food swaps</h2>
+        <dl class="glossary-list">
+          @for (swap of naturalFoodSwaps; track swap.from) {
+            <div>
+              <dt>{{ swap.from }} <span aria-hidden="true">→</span> {{ swap.to }}</dt>
+              <dd>{{ swap.note }}</dd>
+            </div>
+          }
+        </dl>
+      </article>
+    </section>
+
+    <section class="section-block recipes-section" aria-labelledby="recipes-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark">From the Velji Mart kitchen</p>
+          <h2 id="recipes-title">Healthy meal ideas</h2>
+        </div>
+        <a class="text-link" routerLink="/global-cuisine">View all recipes <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="recipe-grid">
+        @for (recipe of relatedRecipes(); track recipe.id) {
+          <article class="recipe-card">
+            <span class="recipe-label">{{ recipe.mealType || recipe.category }}</span>
+            <h3>{{ recipe.title }}</h3>
+            <p>{{ recipe.description }}</p>
+            @if (recipe.nutrition) {
+              <p class="recipe-nutrition">
+                {{ recipe.nutrition.calories }} kcal · {{ recipe.nutrition.proteinGrams }} g protein per serving
+              </p>
+            }
+            <a routerLink="/global-cuisine">Open recipe <span aria-hidden="true">→</span></a>
+          </article>
+        }
+      </div>
+      <p class="shop-note">
+        Matched ingredients can be found in the <a routerLink="/shop">Velji Mart shop</a> and added to your cart.
+      </p>
+    </section>
+
+    <section class="learning-grid section-block">
+      <article class="learning-card">
+        <p class="eyebrow eyebrow-dark">Quick guide</p>
+        <h2>Nutrition glossary</h2>
+        <dl class="glossary-list">
+          @for (item of glossary; track item.term) {
+            <div><dt>{{ item.term }}</dt><dd>{{ item.definition }}</dd></div>
+          }
+        </dl>
+      </article>
+      <article class="learning-card">
+        <p class="eyebrow eyebrow-dark">Common questions</p>
+        <h2>Nutrition FAQ</h2>
+        @for (item of faq; track item.question) {
+          <details class="faq-item">
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        }
+      </article>
+    </section>
+
+    <section class="ai-callout" aria-label="Sehat AI nutrition assistant">
+      <div>
+        <p class="eyebrow">Need a little help?</p>
+        <h2>Ask Sehat AI about food and nutrition.</h2>
+        <p>Get general food information, natural source ideas and vegetarian meal suggestions.</p>
+        <small>Sehat AI is educational and does not diagnose conditions or replace professional advice.</small>
+      </div>
+      <a class="button button-light" routerLink="/global-cuisine">Browse meal ideas</a>
+    </section>
+  </main>
+</div>

@@ -1,0 +1,238 @@
+<app-navbar></app-navbar>
+
+<div class="settings-page container">
+  <div class="settings-header">
+    <div class="breadcrumbs">
+      <a routerLink="/home">Home</a> / <a routerLink="/shop">Shop</a> / <span>Settings & Themes</span>
+    </div>
+    <h1>Velji Mart Store & Theme Settings</h1>
+    <p class="subtitle">Choose a colour palette, shopping currency, and accessibility preferences.</p>
+  </div>
+
+  <div class="settings-grid">
+
+    <section class="settings-card full-width">
+      <div class="card-title-row">
+        <span class="icon-bubble">🎨</span>
+        <div>
+          <h2>Website colour themes</h2>
+          <p>Choose one of five palettes. Your selection applies instantly across the store and all portals, and is saved on this device.</p>
+        </div>
+      </div>
+
+      <div class="theme-grid">
+        @for (opt of themeOptions; track opt.id) {
+          <div
+            class="theme-card"
+            [class.is-active]="themeService.currentTheme() === opt.id"
+          >
+            <!-- Background & Button Color Previews -->
+            <div class="theme-preview" [style.background]="opt.bg">
+              <div class="swatch-strip">
+                @for (c of opt.previewColors; track c) {
+                  <span class="swatch" [style.background]="c" [title]="c"></span>
+                }
+              </div>
+
+              <div class="preview-mini-card" [style.background]="opt.cardBg" [style.border]="'1px solid ' + opt.borderColor">
+                <span class="mini-tag" [style.color]="opt.text">Preview Surface</span>
+                <button
+                  type="button"
+                  class="mini-btn"
+                  [style.background]="opt.primaryButton"
+                  [style.color]="opt.primaryButtonText"
+                  [style.border]="'1px solid ' + opt.borderColor"
+                >
+                  Action Button
+                </button>
+              </div>
+            </div>
+
+            <div class="theme-info">
+              <div class="theme-title-row">
+                <h3 class="theme-name">{{ opt.name }}</h3>
+                @if (themeService.currentTheme() === opt.id) {
+                  <span class="selected-checkmark">✓ Selected</span>
+                }
+              </div>
+
+              <p class="theme-tagline">{{ opt.tagline }}</p>
+
+              <div class="color-spec-row">
+                <span class="color-pill" [style.background]="opt.bg" [style.color]="opt.text">BG: {{ opt.bg }}</span>
+                <span class="color-pill" [style.background]="opt.primaryButton" [style.color]="opt.primaryButtonText">Btn: {{ opt.primaryButton }}</span>
+              </div>
+
+              <button
+                type="button"
+                class="btn-select-theme"
+                [class.btn-active]="themeService.currentTheme() === opt.id"
+                [attr.aria-pressed]="themeService.currentTheme() === opt.id"
+                (click)="selectTheme(opt.id)"
+              >
+                @if (themeService.currentTheme() === opt.id) {
+                  <span>✓ Active Theme</span>
+                } @else {
+                  <span>Select {{ opt.name }}</span>
+                }
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Region & Country -->
+    <section class="settings-card">
+      <div class="card-title-row">
+        <span class="icon-bubble">🌍</span>
+        <div>
+          <h2>Shopping Region</h2>
+          <p>Default delivery region is Pakistan with local Cash on Delivery.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regionSelect">Country / Region</label>
+        <select
+          id="regionSelect"
+          [ngModel]="settings.currentRegion()"
+          (ngModelChange)="selectRegion($event)"
+          class="form-select"
+        >
+          @for (reg of settings.regions; track reg.code) {
+            <option [value]="reg.code">{{ reg.flag }} {{ reg.name }} ({{ reg.currency }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="info-callout">
+        <strong>Active Country:</strong> {{ settings.getActiveRegionInfo().flag }} {{ settings.getActiveRegionInfo().name }} ·
+        <strong>Shipping:</strong> {{ settings.getActiveRegionInfo().shippingEnabled ? 'Configured' : 'Unavailable (Display only)' }} ·
+        <strong>COD:</strong> {{ settings.getActiveRegionInfo().codSupported ? 'Supported' : 'Not Available' }} ·
+        <strong>Est. Tax:</strong> {{ settings.getActiveRegionInfo().taxRatePercent }}%
+      </div>
+    </section>
+
+    <!-- Language Selector -->
+    <section class="settings-card">
+      <div class="card-title-row">
+        <span class="icon-bubble">🗣️</span>
+        <div>
+          <h2>Language &amp; Layout Direction</h2>
+          <p>Switch among 15 supported languages. Urdu and Arabic automatically activate RTL layout.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="settingsLangSelect">Select Language</label>
+        <select
+          id="settingsLangSelect"
+          [ngModel]="i18n.currentLang()"
+          (ngModelChange)="selectLanguage($event)"
+          class="form-select"
+        >
+          @for (lang of i18n.languages; track lang.code) {
+            <option [value]="lang.code">{{ lang.flag }} {{ lang.nameEn }} ({{ lang.name }})</option>
+          }
+        </select>
+      </div>
+
+      <div class="info-callout">
+        <strong>Active Language:</strong> {{ i18n.currentLangMeta().flag }} {{ i18n.currentLangMeta().nameEn }} ·
+        <strong>Layout:</strong> {{ i18n.isRTL() ? 'RTL (Right-to-Left)' : 'LTR (Left-to-Right)' }}
+      </div>
+    </section>
+
+    <!-- Currency Selector -->
+    <section class="settings-card">
+      <div class="card-title-row">
+        <span class="icon-bubble">💰</span>
+        <div>
+          <h2>Currency Display Mode</h2>
+          <p>Choose between canonical Pakistani Rupees or international estimate conversions.</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="currencySelect">Select Currency</label>
+        <select
+          id="currencySelect"
+          [ngModel]="settings.currentCurrency()"
+          (ngModelChange)="selectCurrency($event)"
+          class="form-select"
+        >
+          @for (curr of settings.getCurrencyList(); track curr.code) {
+            <option [value]="curr.code">{{ curr.code }} ({{ curr.symbol.trim() }}) — {{ curr.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="currency-status">
+        <div class="currency-tag">
+          Active: <strong>{{ settings.getCurrencyInfo().name }}</strong>
+        </div>
+        <p class="currency-note">
+          {{ settings.getCurrencyInfo().notes }} (Rates updated: {{ settings.exchangeRateLastUpdated | date:'mediumDate' }})
+        </p>
+        @if (settings.getCurrencyInfo().isFallback) {
+          <div class="warning-callout">
+            <span class="badge-fallback">Fallback Exchange Rate</span>
+            <span>These conversion rates are fixed fallback estimates and not a live banking feed. Final payment processing is canonical in PKR.</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Cursor & Accessibility Settings -->
+    <section class="settings-card full-width">
+      <div class="card-title-row">
+        <span class="icon-bubble">♿</span>
+        <div>
+          <h2>Experience & Accessibility</h2>
+          <p>Tailor motion and visual indicators to match your device preference.</p>
+        </div>
+      </div>
+
+      <div class="toggles-list">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Custom Trolley Cursor</strong>
+            <p>Animated mini grocery shopping cart following pointer movements.</p>
+          </div>
+          <button
+            type="button"
+            class="switch-btn"
+            [class.is-on]="settings.trolleyCursor()"
+            (click)="toggleCursor()"
+            [attr.aria-pressed]="settings.trolleyCursor()"
+          >
+            {{ settings.trolleyCursor() ? 'Enabled' : 'Disabled' }}
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Reduced Motion Compatibility</strong>
+            <p>Disable drifting animations, rapid 3D spins, and heavy hover transitions.</p>
+          </div>
+          <button
+            type="button"
+            class="switch-btn"
+            [class.is-on]="settings.reducedMotion()"
+            (click)="toggleReducedMotion()"
+            [attr.aria-pressed]="settings.reducedMotion()"
+          >
+            {{ settings.reducedMotion() ? 'Reduced' : 'Standard' }}
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="settings-actions">
+    <a routerLink="/shop" class="btn-primary">Browse Shop</a>
+    <a routerLink="/admin" class="btn-secondary">Admin Dashboard</a>
+    <a routerLink="/home" class="btn-secondary">Back to Home</a>
+  </div>
+</div>

@@ -1,0 +1,58 @@
+<main class="access-shell">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">System Administration</p>
+      <h1>Role &amp; Permission Management</h1>
+      <p>Configure module-level access for Velji Mart business roles.</p>
+    </div>
+    <a routerLink="/business-dashboard" class="back-link">Back to dashboard</a>
+  </header>
+
+  <section class="prototype-warning" role="note">
+    Prototype only: changes are stored in browser local storage. This screen does not enforce API access
+    or create immutable audit records; production permissions must be validated by the backend.
+  </section>
+
+  <label class="role-picker">
+    <span>Role</span>
+    <select [ngModel]="selectedRole()" (ngModelChange)="selectedRole.set($event)">
+      @for (role of roles; track role.id) {
+        <option [value]="role.id">{{ role.name }}</option>
+      }
+    </select>
+  </label>
+
+  <p class="role-description">{{ selectedRoleName() }}</p>
+  @if (status()) { <p class="message success" role="status">{{ status() }}</p> }
+  @if (error()) { <p class="message error" role="alert">{{ error() }}</p> }
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Module</th>
+          @for (action of actions; track action) {
+            <th scope="col">{{ action | titlecase }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (module of modules; track module) {
+          <tr>
+            <th scope="row">{{ module }}</th>
+            @for (action of actions; track action) {
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="allowed(module, action)"
+                  [attr.aria-label]="selectedRoleName() + ' ' + module + ' ' + action"
+                  (change)="update(module, action, $event)"
+                />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</main>

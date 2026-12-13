@@ -1,0 +1,73 @@
+/* ══ Pakistani Desserts Page ══════════════════════════════════════════════ */
+.pd-page { min-height: 100vh; background: #fdf8f0; }
+
+.pd-hero { background: linear-gradient(135deg, #6d1b7b 0%, #9c27b0 60%, #ba68c8 100%); padding: 60px 24px 48px; text-align: center; color: #fff; }
+.pd-hero-badge { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); padding: 6px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.pd-hero h1 { font-size: clamp(24px, 4vw, 40px); font-weight: 800; margin: 0 0 12px; }
+.pd-hero p { max-width: 620px; margin: 0 auto; font-size: 15px; opacity: .88; line-height: 1.65; }
+
+.pd-filters { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #eee; padding: 14px 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.pd-filters-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.pd-search { width: 100%; max-width: 360px; padding: 10px 16px; border: 1.5px solid #ccc; border-radius: 24px; font-size: 14px; outline: none; }
+.pd-search:focus { border-color: #9c27b0; }
+.pd-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.pd-tab { padding: 7px 18px; border: 1.5px solid #d8d8d8; border-radius: 20px; background: #fff; font-size: 13px; cursor: pointer; transition: all .18s; font-weight: 500; }
+.pd-tab:hover { border-color: #9c27b0; color: #9c27b0; }
+.pd-tab.active { background: #9c27b0; color: #fff; border-color: #9c27b0; }
+
+.pd-grid { max-width: 1100px; margin: 32px auto; padding: 0 24px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; align-items: start; }
+
+.pd-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.07); border: 1px solid #eee; transition: transform .2s, box-shadow .2s; }
+.pd-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(156,39,176,.12); }
+.pd-category-chip { display: inline-block; background: rgba(156,39,176,.12); color: #7b1fa2; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-bottom: 10px; }
+
+.pd-card-body { padding: 18px 20px 20px; }
+.pd-title { font-size: 18px; font-weight: 700; color: #3e1a52; margin: 0 0 4px; }
+.pd-urdu { font-size: 16px; color: #666; margin: 0 0 8px; font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; text-align: right; }
+.pd-desc { font-size: 13px; color: #555; line-height: 1.6; margin: 0 0 12px; }
+
+.pd-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.pd-meta span { font-size: 12px; color: #555; display: flex; align-items: center; gap: 4px; }
+.pd-diff[data-d="Easy"] { color: #2e7d32; font-weight: 700; }
+.pd-diff[data-d="Medium"] { color: #e65100; font-weight: 700; }
+.pd-diff[data-d="Hard"] { color: #c62828; font-weight: 700; }
+
+.pd-allergens { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #b71c1c; background: #fff3f3; border-radius: 8px; padding: 7px 10px; margin-bottom: 12px; }
+
+.pd-variants { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pd-variant-btn { padding: 6px 14px; border: 1.5px solid #9c27b0; border-radius: 20px; background: #fff; color: #9c27b0; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .18s; }
+.pd-variant-btn.active { background: #9c27b0; color: #fff; }
+.pd-variant-btn.dairy-free { border-color: #2e7d32; color: #2e7d32; }
+.pd-variant-btn.dairy-free.active { background: #2e7d32; color: #fff; }
+.pd-variant-btn.reduced { border-color: #e65100; color: #e65100; }
+.pd-variant-btn.reduced.active { background: #e65100; color: #fff; }
+
+.pd-expand-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: #f8f0fc; border: 1.5px solid #9c27b0; border-radius: 10px; color: #9c27b0; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .18s; }
+.pd-expand-btn:hover { background: #9c27b0; color: #fff; }
+
+.pd-detail { margin-top: 16px; border-top: 1px solid #eee; padding-top: 16px; }
+.pd-variant-label { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; margin-bottom: 10px; background: #f3e5f5; color: #6a0080; }
+.pd-variant-label.dairy-free { background: #e8f5e9; color: #1b5e20; }
+.pd-variant-label.reduced { background: #fff3e0; color: #bf360c; }
+
+.pd-note { font-size: 12px; color: #795548; background: #fff8e1; border-left: 3px solid #f9a825; padding: 8px 10px; border-radius: 0 6px 6px 0; margin-bottom: 10px; }
+.pd-detail h4 { font-size: 14px; font-weight: 700; color: #3e1a52; margin: 12px 0 6px; }
+.pd-ing { padding-left: 20px; font-size: 13px; line-height: 1.8; color: #333; }
+.pd-steps { padding-left: 20px; font-size: 13px; line-height: 1.9; color: #333; }
+.pd-steps li { margin-bottom: 3px; }
+.pd-cooking-methods { display: grid; gap: 10px; margin-top: 14px; }
+.pd-cooking-methods section { background: #f3f8f1; border: 1px solid #dbe8d8; border-radius: 10px; padding: 12px; }
+.pd-cooking-methods h5 { margin: 0 0 8px; color: #235f35; }
+.pd-cooking-methods p { margin: 4px 0; font-size: 12px; line-height: 1.55; color: #3d4a3f; }
+.pd-tips { background: #f8f9fa; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 13px; }
+.pd-tips ul { padding-left: 18px; margin: 6px 0 0; }
+
+.pd-dairy-warning { display: flex; gap: 10px; align-items: flex-start; background: #fff3e0; border: 1px solid #ffb74d; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 12px; color: #e65100; }
+
+.pd-empty { grid-column: 1/-1; text-align: center; padding: 80px 24px; color: #888; }
+.pd-empty span { font-size: 56px; display: block; margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .pd-hero { padding: 36px 16px; }
+  .pd-grid { padding: 0 12px 40px; gap: 16px; }
+}

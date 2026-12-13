@@ -1,0 +1,115 @@
+@if (isOpen() && product(); as item) {
+  <div class="cart-dialog-backdrop" (click)="onCancel()" role="presentation">
+    <div
+      class="cart-dialog-card"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dialogTitle"
+    >
+      <header class="dialog-header">
+        <h2 id="dialogTitle">Customize & Add to Cart</h2>
+        <button
+          type="button"
+          class="dialog-close-btn"
+          (click)="onCancel()"
+          aria-label="Close dialog"
+        >
+          ✕
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <!-- Product Overview -->
+        <div class="dialog-product-summary">
+          <img [src]="item.image" [alt]="item.name + ' - Velji Mart pure natural product'" (error)="onImageError($event)" class="dialog-product-img" />
+          <div class="dialog-product-info">
+            <span class="category-badge">{{ item.category }}</span>
+            <h3>{{ item.name }}</h3>
+            <p class="unit-price-line">
+              Unit Price: <strong>{{ settings.formatPrice(unitPrice()) }}</strong>
+              <small>/ {{ activeVariant()?.weight || item.unit }}</small>
+            </p>
+            <div class="stock-status-line">
+              @if (availableStock() > 8) {
+                <span class="stock-badge in-stock">✓ In Stock ({{ availableStock() }} available)</span>
+              } @else if (availableStock() > 0) {
+                <span class="stock-badge low-stock">⚠️ Low Stock (Only {{ availableStock() }} left)</span>
+              } @else {
+                <span class="stock-badge out-of-stock">✕ Out of Stock</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Package Weight Variants -->
+        @if (item.packageVariants && item.packageVariants.length > 0) {
+          <div class="variants-section">
+            <label class="section-label">Select Package Size / Weight:</label>
+            <div class="variant-chips-grid">
+              @for (variant of item.packageVariants; track variant.weight; let idx = $index) {
+                <button
+                  type="button"
+                  class="variant-chip"
+                  [class.selected]="selectedVariantIndex() === idx"
+                  [attr.aria-pressed]="selectedVariantIndex() === idx"
+                  (click)="selectVariant(idx)"
+                >
+                  <span class="variant-weight">{{ variant.weight }}</span>
+                  <strong class="variant-price">{{ settings.formatPrice(variant.price) }}</strong>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Quantity Picker -->
+        <div class="qty-section">
+          <label class="section-label">Select Quantity:</label>
+          <div class="qty-controls">
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="decrement()"
+              [disabled]="selectedQuantity() <= 1"
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <span class="qty-number" aria-live="polite">{{ selectedQuantity() }}</span>
+            <button
+              type="button"
+              class="qty-btn"
+              (click)="increment()"
+              [disabled]="selectedQuantity() >= availableStock()"
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+          <span class="subtotal-note">Max: {{ availableStock() }} units</span>
+        </div>
+
+        <!-- Subtotal calculation -->
+        <div class="subtotal-banner">
+          <span>Subtotal:</span>
+          <strong class="subtotal-amount">{{ settings.formatPrice(subtotal()) }}</strong>
+        </div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" class="btn-cancel" (click)="onCancel()">
+          Cancel
+        </button>
+        <button
+          type="button"
+          class="btn-confirm"
+          (click)="onConfirm()"
+          [disabled]="availableStock() <= 0"
+        >
+          {{ availableStock() > 0 ? '✓ Confirm & Add to Cart (' + settings.formatPrice(subtotal()) + ')' : 'Out of Stock' }}
+        </button>
+      </footer>
+    </div>
+  </div>
+}

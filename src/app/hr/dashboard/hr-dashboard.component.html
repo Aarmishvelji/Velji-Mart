@@ -1,0 +1,103 @@
+<div class="erp-layout">
+  <!-- Purple Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">VM</div>
+      <div>
+        <div class="brand-name">Velji Mart ERP</div>
+        <div class="brand-role">HR Module</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      @for (item of navItems; track item.route) {
+        <a [routerLink]="item.route" class="nav-item" routerLinkActive="active">
+          <i [class]="'bi ' + item.icon"></i><span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+    <div class="sidebar-footer">
+      @if (currentUser(); as user) {
+        <div class="user-pill">
+          <i class="bi bi-person-circle avatar"></i>
+          <div>
+            <div class="user-name">{{ user.fullName }}</div>
+            <div class="user-role">{{ user.role }}</div>
+          </div>
+        </div>
+      }
+      <button class="logout-btn" (click)="logout()"><i class="bi bi-box-arrow-right"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <div>
+        <h1>HR Dashboard</h1>
+        <p class="subtitle">Human Resources Management Center</p>
+      </div>
+      <span class="date-badge"><i class="bi bi-calendar3"></i> {{ today }}</span>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      @for (card of kpiCards; track card.label) {
+        <div class="kpi-card" [class]="'kpi-' + card.color">
+          <div class="kpi-icon"><i [class]="'bi ' + card.icon"></i></div>
+          <div class="kpi-info">
+            <div class="kpi-value">{{ card.value }}</div>
+            <div class="kpi-label">{{ card.label }}</div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="content-grid">
+      <!-- Departments -->
+      <div class="card">
+        <h3 class="card-title"><i class="bi bi-diagram-3-fill"></i> Departments</h3>
+        <table class="data-table">
+          <thead><tr><th>Department</th><th>Head</th><th>Employees</th></tr></thead>
+          <tbody>
+            @for (dept of departments; track dept.name) {
+              <tr>
+                <td class="fw-semibold">{{ dept.name }}</td>
+                <td>{{ dept.head }}</td>
+                <td><span class="badge badge-info">{{ dept.employees }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Recent Hires -->
+      <div class="card">
+        <h3 class="card-title"><i class="bi bi-person-plus-fill"></i> Recent Hires</h3>
+        <div class="hire-list">
+          @for (hire of recentHires; track hire.name) {
+            <div class="hire-item">
+              <i class="bi bi-person-circle hire-avatar"></i>
+              <div class="hire-info">
+                <div class="hire-name">{{ hire.name }}</div>
+                <div class="hire-meta">{{ hire.role }} &bull; {{ hire.dept }}</div>
+              </div>
+              <span class="hire-date">{{ hire.date }}</span>
+            </div>
+          }
+        </div>
+        <a routerLink="/hr/employees" class="view-all-link">View All Employees →</a>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mt-24">
+      <h3 class="card-title"><i class="bi bi-lightning-charge-fill"></i> Quick Actions</h3>
+      <div class="quick-actions">
+        <a routerLink="/hr/employees"  class="qa-btn qa-purple"><i class="bi bi-person-plus-fill"></i> Add Employee</a>
+        <a routerLink="/hr/management" class="qa-btn qa-blue">  <i class="bi bi-diagram-3-fill"></i> HR Management</a>
+        <a routerLink="/hr/users"      class="qa-btn qa-teal">  <i class="bi bi-people-fill"></i> Manage Users</a>
+        <a routerLink="/hr/reporting"  class="qa-btn qa-gray">  <i class="bi bi-bar-chart-fill"></i> HR Reports</a>
+      </div>
+    </div>
+  </main>
+</div>

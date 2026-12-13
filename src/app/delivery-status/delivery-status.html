@@ -1,0 +1,27 @@
+<main class="status-page">
+  <section class="status-card" aria-labelledby="status-title">
+    <a class="brand" routerLink="/home">VELJI MART</a>
+    <span class="status-icon" aria-hidden="true">🛵</span>
+    <p class="eyebrow">Delivery partner application</p>
+    <h1 id="status-title">Hello, {{ applicant?.fullName || applicant?.username }}</h1>
+    <p class="status-message">
+      Application status:
+      <strong [class.approved]="status() === 'Approved'" [class.rejected]="status() === 'Rejected'">
+        {{ status() }}
+      </strong>
+    </p>
+    @if (status() === 'Pending Approval') {
+      <p>An administrator is reviewing your registration. Delivery features remain unavailable until approval.</p>
+    } @else if (status() === 'Rejected') {
+      <p>Your application was not approved. Contact Velji Mart support if you need more information.</p>
+    } @else {
+      <p>Your application is approved. Sign in to open the Delivery Dashboard.</p>
+    }
+    @if (status() === 'Approved') {
+      <a class="primary-action" routerLink="/delivery">Open Delivery Dashboard</a>
+    } @else {
+      <a class="primary-action" routerLink="/delivery-login">Sign in later to check status</a>
+    }
+    <button class="secondary-action" type="button" (click)="logout()">Sign out</button>
+  </section>
+</main>

@@ -1,0 +1,230 @@
+﻿<div class="finance-shell">
+  <aside class="finance-sidebar">
+    <div class="sidebar-brand">
+      <span class="brand-mark">💰</span>
+      <div>
+        <strong>Velji Mart</strong>
+        <small>Finance ERP</small>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Finance navigation">
+      @for (item of menuItems; track item.key) {
+        <button type="button" class="nav-item" [class.active]="activeMenu() === item.key" (click)="setActiveMenu(item.key)">
+          <i class="bi" [class]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="logout-btn" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        Logout
+      </button>
+    </div>
+  </aside>
+
+  <main class="finance-main">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Financial Control</p>
+        <h1>{{ pageTitle() }}</h1>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" class="export-btn" (click)="exportReport()">
+          <i class="bi bi-download"></i>
+          Export
+        </button>
+        <div class="user-chip">
+          <span class="avatar">{{ auth.getCurrentUser()?.fullName?.charAt(0) || 'F' }}</span>
+          <div>
+            <strong>{{ auth.getCurrentUser()?.fullName || 'Finance User' }}</strong>
+            <small>{{ currentRole() | titlecase }}</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    @if (activeMenu() === 'overview') {
+      <section class="welcome-panel">
+        <div>
+          <h2>Financial health snapshot</h2>
+          <p>Sample dashboard values only. Connect an authenticated finance API before using business figures or approvals.</p>
+        </div>
+        <div class="badge">Sample Data</div>
+      </section>
+
+      <section class="stats-grid">
+        @for (stat of stats(); track stat.label) {
+          <article class="stat-card" [class]="stat.tone">
+            <div class="stat-icon"><i class="bi" [class]="stat.icon"></i></div>
+            <div>
+              <small>{{ stat.label }}</small>
+              <strong>{{ stat.value }}</strong>
+            </div>
+          </article>
+        }
+      </section>
+
+      <section class="panel-grid two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Monthly Revenue</h3>
+            <span>YTD</span>
+          </div>
+          <div class="bar-chart" aria-label="Monthly revenue chart">
+            @for (point of monthlyRevenue; track point; let i = $index) {
+              <div class="bar-col">
+                <span class="bar" [style.height.%]="point * 1.2"></span>
+                <small>{{ i + 1 }}</small>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Monthly Expenses</h3>
+            <span>Actual</span>
+          </div>
+          <div class="bar-chart expense" aria-label="Monthly expense chart">
+            @for (point of monthlyExpenses; track point; let i = $index) {
+              <div class="bar-col">
+                <span class="bar" [style.height.%]="point * 1.7"></span>
+                <small>{{ i + 1 }}</small>
+              </div>
+            }
+          </div>
+        </article>
+      </section>
+
+      <section class="panel-grid two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Department-wise Performance</h3>
+            <span>Index</span>
+          </div>
+          <div class="progress-list">
+            @for (item of departmentPerformance; track item.name) {
+              <div class="progress-row">
+                <label>{{ item.name }}</label>
+                <div class="progress-bar"><span [style.width.%]="item.value"></span></div>
+                <strong>{{ item.value }}%</strong>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Recent Transactions</h3>
+            <span>Live</span>
+          </div>
+          <div class="table-block">
+            <table>
+              <thead>
+                <tr><th>Ref</th><th>Party</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                @for (row of recentTransactions; track row.ref) {
+                  <tr>
+                    <td>{{ row.ref }}</td>
+                    <td>{{ row.party }}</td>
+                    <td>{{ row.type }}</td>
+                    <td>{{ row.amount }}</td>
+                    <td><span class="status-chip" [class]="row.status.toLowerCase() === 'pending' ? 'pending' : 'approved'">{{ row.status }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    }
+
+    @if (activeMenu() === 'approvals') {
+      <section class="panel full-panel">
+        <div class="panel-header">
+          <h3>Pending Approvals</h3>
+          <span>Review queue</span>
+        </div>
+
+        <div class="approval-list">
+          @for (row of approvals; track row.name) {
+            <div class="approval-card">
+              <div>
+                <strong>{{ row.name }}</strong>
+                <small>{{ row.owner }}</small>
+              </div>
+              <div class="meta">
+                <span class="priority" [class]="row.priority.toLowerCase()">{{ row.priority }}</span>
+                <small>{{ row.due }}</small>
+              </div>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (activeMenu() === 'cashflow') {
+      <section class="panel-grid two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Cash Flow</h3>
+            <span>Forecast</span>
+          </div>
+          <div class="cash-flow">
+            <div class="flow-line positive"><span>Inflow</span><strong>Rs. 48.7M</strong></div>
+            <div class="flow-line negative"><span>Outflow</span><strong>Rs. 31.2M</strong></div>
+            <div class="flow-line net"><span>Net</span><strong>Rs. 17.5M</strong></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Audit Activity</h3>
+            <span>History</span>
+          </div>
+          <ul class="timeline">
+            @for (item of activityHistory; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </article>
+      </section>
+    }
+
+    @if (activeMenu() === 'audit') {
+      <section class="panel-grid two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Audit Findings</h3>
+            <span>Open</span>
+          </div>
+          <div class="findings-list">
+            @for (item of auditFindings; track item.title) {
+              <div class="finding-item">
+                <strong>{{ item.title }}</strong>
+                <small>{{ item.location }}</small>
+                <span class="severity" [class]="item.severity.toLowerCase()">{{ item.severity }}</span>
+              </div>
+            }
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Controls Status</h3>
+            <span>Risk</span>
+          </div>
+          <div class="control-card">
+            <div class="control-row"><span>Approval Workflow</span><strong>Healthy</strong></div>
+            <div class="control-row"><span>Bank Reconciliation</span><strong>On Track</strong></div>
+            <div class="control-row"><span>Inventory Verification</span><strong>Needs Review</strong></div>
+          </div>
+        </article>
+      </section>
+    }
+  </main>
+</div>

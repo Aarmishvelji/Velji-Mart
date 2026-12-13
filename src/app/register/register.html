@@ -1,0 +1,313 @@
+<div class="register-wrapper">
+  <div class="register-card">
+
+    <!-- Role Selection Tabs -->
+    <nav class="role-nav" aria-label="Account Type">
+      <button
+        type="button"
+        class="role-tab"
+        [class.active]="selectedRole() === 'user'"
+        (click)="setRole('user')"
+      >
+        <span>🛒</span> Customer Account
+      </button>
+      <button
+        type="button"
+        class="role-tab"
+        [class.active]="selectedRole() === 'delivery-partner'"
+        (click)="setRole('delivery-partner')"
+      >
+        <span>🛵</span> Delivery Partner
+      </button>
+    </nav>
+
+    <div class="register-header">
+      <div class="register-icon">{{ roleConfig().icon }}</div>
+      <div class="badge-role-pill" [class]="'badge-role-pill ' + roleConfig().badgeClass">
+        {{ roleConfig().badgeText }}
+      </div>
+      <h2 class="register-title">{{ roleConfig().title }}</h2>
+      <p class="register-subtitle">{{ roleConfig().subtitle }}</p>
+    </div>
+
+    <form (ngSubmit)="onRegister()">
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">⚠️ {{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert alert-success" role="status">✅ {{ successMessage }}</div>
+      }
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label class="form-label" for="regFullName">
+          {{ isDelivery() ? 'Full Name *' : 'Full Name (Optional)' }}
+        </label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input
+            id="regFullName"
+            type="text"
+            class="form-input"
+            [placeholder]="isDelivery() ? 'e.g. Tariq Mehmood' : 'e.g. Brahamdagh Khan'"
+            [(ngModel)]="fullName"
+            name="fullName"
+            autocomplete="name"
+            [required]="isDelivery()"
+          />
+        </div>
+      </div>
+
+      <!-- Username -->
+      <div class="form-group">
+        <label class="form-label" for="regUsername">Username *</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🏷️</span>
+          <input
+            id="regUsername"
+            type="text"
+            class="form-input"
+            placeholder="Choose unique username"
+            [(ngModel)]="username"
+            name="username"
+            autocomplete="username"
+            minlength="3"
+            maxlength="30"
+            pattern="[A-Za-z0-9._-]{3,30}"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label class="form-label" for="regEmail">Email Address *</label>
+        <div class="input-wrapper">
+          <span class="input-icon">📧</span>
+          <input
+            id="regEmail"
+            type="email"
+            class="form-input"
+            placeholder="you@example.com"
+            [(ngModel)]="email"
+            name="email"
+            autocomplete="email"
+            maxlength="254"
+            required
+          />
+        </div>
+      </div>
+
+      <!-- Delivery Partner Specific Fields -->
+      @if (isDelivery()) {
+        <div class="form-group">
+          <label class="form-label" for="regPhone">Mobile / WhatsApp Number *</label>
+          <div class="input-wrapper">
+            <span class="input-icon">📞</span>
+            <input
+              id="regPhone"
+              type="tel"
+              class="form-input"
+              placeholder="+92 3XX XXXXXXX"
+              [(ngModel)]="phone"
+              name="phone"
+              autocomplete="tel"
+              maxlength="20"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regCnic">CNIC Number *</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🪪</span>
+            <input
+              id="regCnic"
+              type="text"
+              class="form-input"
+              placeholder="00000-0000000-0"
+              [(ngModel)]="cnic"
+              name="cnic"
+              autocomplete="off"
+              maxlength="15"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regAddress">Home Address *</label>
+          <textarea
+            id="regAddress"
+            class="form-input form-textarea"
+            placeholder="House, street, and area"
+            [(ngModel)]="homeAddress"
+            name="homeAddress"
+            autocomplete="street-address"
+            maxlength="240"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-row-dual">
+          <div class="form-group dual-item">
+            <label class="form-label" for="regCity">City *</label>
+            <input
+              id="regCity"
+              type="text"
+              class="form-input"
+              placeholder="City"
+              [(ngModel)]="city"
+              name="city"
+              autocomplete="address-level2"
+              required
+            />
+          </div>
+          <div class="form-group dual-item">
+            <label class="form-label" for="regZone">Delivery Zone</label>
+            <select id="regZone" class="form-select" [(ngModel)]="zone" name="zone">
+              <option value="Karachi South (Clifton, DHA, Saddar)">Karachi South</option>
+              <option value="Karachi Central (Gulberg, Nazimabad)">Karachi Central</option>
+              <option value="Karachi East (Gulshan, KDA, Bahadurabad)">Karachi East</option>
+              <option value="Karachi Malir & Korangi">Karachi Malir &amp; Korangi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regPhoto">Profile Photo *</label>
+          <input
+            id="regPhoto"
+            type="file"
+            class="form-input file-input"
+            accept="image/jpeg,image/png,image/webp"
+            name="profilePhoto"
+            (change)="onPhotoSelected($event)"
+            required
+          />
+          <small class="field-help">Image files up to 512 KB.</small>
+          @if (photoError) {
+            <p class="field-error" role="alert">{{ photoError }}</p>
+          }
+          @if (profilePhoto) {
+            <img class="profile-preview" [src]="profilePhoto" alt="Selected profile photo preview" />
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="regLicence">Driving Licence Information *</label>
+          <input
+            id="regLicence"
+            type="text"
+            class="form-input"
+            placeholder="Licence number and class"
+            [(ngModel)]="drivingLicence"
+            name="drivingLicence"
+            required
+          />
+        </div>
+
+        <div class="form-row-dual">
+          <div class="form-group dual-item">
+            <label class="form-label" for="regVehicle">Vehicle Type</label>
+            <select id="regVehicle" class="form-select" [(ngModel)]="vehicleType" name="vehicleType" required>
+              <option value="Motorcycle (70cc / 125cc)">Motorcycle (70cc / 125cc)</option>
+              <option value="Bicycle / Electric Bike">Bicycle / Electric Bike</option>
+              <option value="Van / Delivery Car">Van / Delivery Car</option>
+            </select>
+          </div>
+          <div class="form-group dual-item">
+            <label class="form-label" for="regVehicleRegistration">Vehicle Registration Number *</label>
+            <input
+              id="regVehicleRegistration"
+              type="text"
+              class="form-input"
+              placeholder="Vehicle registration"
+              [(ngModel)]="vehicleRegistration"
+              name="vehicleRegistration"
+              required
+            />
+          </div>
+        </div>
+      }
+
+      <!-- Password -->
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password (Min. 6 characters) *</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            id="regPassword"
+            [type]="showPassword ? 'text' : 'password'"
+            class="form-input"
+            placeholder="Create secure password"
+            [(ngModel)]="password"
+            name="password"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="128"
+            required
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+          >
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label class="form-label" for="regConfirm">Confirm Password *</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input
+            id="regConfirm"
+            [type]="showPassword ? 'text' : 'password'"
+            class="form-input"
+            placeholder="Re-type password"
+            [(ngModel)]="confirmPassword"
+            name="confirmPassword"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="128"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-check-row">
+        <label class="checkbox-label">
+          <input type="checkbox" [(ngModel)]="agreeTerms" name="agreeTerms" required />
+          <span>I agree to the Velji Mart Terms of Service & Privacy Policy</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-register" [disabled]="isLoading">
+        @if (!isLoading) {
+          <span>{{ roleConfig().submitLabel }}</span>
+        } @else {
+          <span><span class="spinner"></span>Creating Account...</span>
+        }
+      </button>
+    </form>
+
+    <p class="login-link">
+      {{ roleConfig().loginPrompt }}
+      <a [routerLink]="roleConfig().loginLink">{{ roleConfig().loginText }}</a>
+    </p>
+
+    <div class="portal-links-footer">
+      <div class="footer-pills">
+        <a routerLink="/home" class="footer-link">← Store Home</a>
+        <a routerLink="/delivery-login" class="footer-link">Delivery Login</a>
+        <a routerLink="/login" class="footer-link">Customer Login</a>
+      </div>
+    </div>
+
+  </div>
+</div>

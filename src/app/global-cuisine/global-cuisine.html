@@ -1,0 +1,401 @@
+<app-navbar></app-navbar>
+
+<!-- Hero Banner -->
+<div class="cuisine-hero">
+  <div class="hero-content">
+    <div class="hero-badge">World Kitchen</div>
+    <h1 class="hero-title">Cuisines &amp; Recipes</h1>
+    <p class="hero-sub">Explore {{ stats().totalRecipes }} recipes from {{ stats().countries }} countries across {{ stats().continents }} cuisines, and shop ingredients directly from Velji Mart.</p>
+    <div class="hero-stats">
+      @for (continent of continents.slice(1); track continent) {
+        <div class="stat-pill">{{ continent }}</div>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- Main Layout -->
+<div class="cuisine-layout">
+
+  <!-- Sidebar Filters -->
+  <aside class="filter-sidebar">
+
+    <!-- Search -->
+    <div class="filter-section">
+      <label class="filter-label">Search recipes</label>
+      <input
+        class="search-input"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="Search recipe, country, ingredient…"
+      />
+    </div>
+
+    <!-- Continent -->
+    <div class="filter-section">
+      <label class="filter-label">Cuisine region</label>
+      <div class="filter-chips">
+        @for (c of continents; track c) {
+          <button
+            class="chip"
+            [class.active]="selectedContinent() === c"
+            (click)="setContinent(c)"
+          >
+            {{ c }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <label class="filter-label" for="recipeCategory">Recipe category</label>
+      <select id="recipeCategory" class="search-input"
+        [ngModel]="selectedCategory()"
+        (ngModelChange)="selectedCategory.set($event)">
+        @for (category of allCategories(); track category) {
+          <option [value]="category">{{ category }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="filter-section">
+      <label class="filter-label" for="primaryIngredient">Primary ingredient</label>
+      <select id="primaryIngredient" class="search-input"
+        [ngModel]="selectedIngredient()"
+        (ngModelChange)="selectedIngredient.set($event)">
+        @for (ingredient of allIngredients(); track ingredient) {
+          <option [value]="ingredient">{{ ingredient }}</option>
+        }
+      </select>
+    </div>
+
+    <!-- Dietary -->
+    <div class="filter-section">
+      <label class="filter-label">Dietary filter</label>
+      <div class="filter-chips">
+        @for (d of dietaryLabels(); track d) {
+          <button
+            class="chip"
+            [class.active]="selectedDietary() === d"
+            type="button"
+            (click)="selectedDietary.set(d)"
+          >{{ d }}</button>
+        }
+      </div>
+    </div>
+
+    <!-- Difficulty -->
+    <div class="filter-section">
+      <label class="filter-label">Difficulty</label>
+      <div class="filter-chips">
+        @for (diff of difficulties; track diff) {
+          <button
+            class="chip"
+            [class.active]="selectedDifficulty() === diff"
+            type="button"
+            (click)="setDifficulty(diff)"
+          >{{ diff }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <label class="filter-label" for="timeFilter">Max total time ({{ maxPrepTime() }} min)</label>
+      <input id="timeFilter" class="time-filter" type="range" min="10" step="5"
+        [max]="maxTotalMinutes()"
+        [ngModel]="maxPrepTime()"
+        (ngModelChange)="maxPrepTime.set($event)" />
+    </div>
+
+  </aside>
+
+  <!-- Main Content -->
+  <main class="cuisine-main">
+
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn" [class.active]="activeTab()==='explore'" (click)="activeTab.set('explore')">
+        Explore all
+      </button>
+      <button class="tab-btn" [class.active]="activeTab()==='popular'" (click)="activeTab.set('popular')">
+        Popular
+      </button>
+      <button class="tab-btn" [class.active]="activeTab()==='saved'" (click)="activeTab.set('saved')">
+        Saved ({{ savedRecipes().length }})
+      </button>
+    </div>
+
+    @if (activeTab() === 'explore') {
+      <div class="results-header">
+        <span class="results-count">{{ filteredRecipes().length }} recipes found</span>
+        @if (selectedContinent() !== 'All' || selectedCategory() !== 'All' || selectedIngredient() !== 'All' || selectedDietary() !== 'All' || selectedDifficulty() !== 'All' || searchQuery() || maxPrepTime() < maxTotalMinutes()) {
+          <button class="clear-btn" type="button" (click)="resetFilters()">
+            Clear filters
+          </button>
+        }
+      </div>
+    }
+
+    @if (displayedRecipes().length === 0) {
+      <div class="empty-state">
+        <h3>{{ activeTab() === 'saved' ? 'No saved recipes yet' : 'No recipes found' }}</h3>
+        <p>{{ activeTab() === 'saved' ? 'Open any recipe and choose “Save Recipe” to bookmark it here.' : 'Try a different search or remove some filters.' }}</p>
+      </div>
+    } @else {
+      @for (group of displayedRecipeGroups(); track group.category) {
+        <section class="recipe-category-group" [attr.aria-label]="group.category + ' recipes'">
+          <h2 class="category-heading">{{ group.category }}</h2>
+          <div class="recipe-grid">
+            @for (recipe of group.recipes; track recipe.id) {
+              <article class="card cuisine-card">
+                <div class="card-body">
+                  <div class="card-topline">
+                    <span class="badge cuisine-category">{{ recipe.category }}</span>
+                    @if (recipe.mealType) {
+                      <span class="badge saved-badge">{{ recipe.mealType }}</span>
+                    }
+                    @if (activeTab() === 'popular' && recipe.rating) {
+                      <span class="badge popular-badge">Popular · {{ recipe.rating }}/5</span>
+                    } @else if (activeTab() === 'saved' || isSaved(recipe.id)) {
+                      <span class="badge saved-badge">Saved</span>
+                    }
+                  </div>
+
+                  <p class="card-meta">
+                    @if (recipe.flag) { <span aria-hidden="true">{{ recipe.flag }} </span> }
+                    @if (recipe.country) { {{ recipe.country }} }
+                    @if (recipe.region) { <span aria-hidden="true"> · </span>{{ recipe.region }} }
+                    @if (!recipe.country && !recipe.region) { {{ recipe.primaryIngredient }} }
+                  </p>
+                  <h3 class="card-title">{{ recipe.name }}</h3>
+                  @if (recipe.localName) {
+                    <p class="card-local">{{ recipe.localName }}</p>
+                  }
+                  <p class="card-text card-desc">{{ recipe.description }}</p>
+
+                  <div class="card-details">
+                    <span>{{ cookTime(recipe) }}</span>
+                    <span>{{ recipe.servings }} servings</span>
+                    @if (recipe.difficulty) {
+                      <span class="card-diff" [class]="difficultyClass(recipe.difficulty)">{{ recipe.difficulty }}</span>
+                    }
+                    @if (recipe.estimatedCostPkr) {
+                      <span>Est. PKR {{ recipe.estimatedCostPkr }}</span>
+                    }
+                  </div>
+
+                  <div class="card-dietary">
+                    @for (d of recipe.dietary.slice(0, 3); track d) {
+                      <span class="dietary-tag">{{ d }}</span>
+                    }
+                  </div>
+
+                  <button class="btn btn-success btn-view-recipe" type="button" (click)="openRecipe(recipe)">
+                    View recipe
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    }
+
+  </main>
+</div>
+
+<!-- ═══ Recipe Detail Modal ═══════════════════════════════════════════════ -->
+@if (activeRecipe(); as recipe) {
+  <div class="modal-backdrop" (click)="closeRecipe()">
+    <div class="modal-panel" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="recipe.name">
+      <header class="modal-header">
+        <div>
+          <div class="modal-kicker">{{ recipe.category }}@if (recipe.country) { · @if (recipe.flag) { {{ recipe.flag }} } {{ recipe.country }} }</div>
+          <h2 class="modal-title">{{ recipe.name }}</h2>
+          @if (recipe.localName) { <p class="modal-local">{{ recipe.localName }}</p> }
+        </div>
+        <button class="modal-close" type="button" (click)="closeRecipe()" aria-label="Close recipe">✕</button>
+      </header>
+
+      <div class="modal-body">
+
+        <!-- Meta row -->
+        <div class="modal-meta-row">
+          @if (recipe.country) {
+            <div class="meta-item"><span>Country</span><span>@if (recipe.flag) { {{ recipe.flag }} } {{ recipe.country }}</span></div>
+          }
+          <div class="meta-item"><span>Time</span><span>{{ cookTime(recipe) }} total</span></div>
+          <div class="meta-item"><span>Serves</span><span>{{ recipe.servings }}</span></div>
+          @if (recipe.difficulty) {
+            <div class="meta-item"><span>Difficulty</span>
+              <span class="modal-diff" [class]="difficultyClass(recipe.difficulty)">{{ recipe.difficulty }}</span>
+            </div>
+          }
+          @if (recipe.rating) {
+            <div class="meta-item"><span>Rating</span><span>{{ recipe.rating }}/5</span></div>
+          }
+        </div>
+
+        <!-- Time breakdown -->
+        <div class="time-row">
+          <div class="time-box"><span class="time-label">Prep</span><span class="time-val">{{ recipe.prepTimeMinutes }} min</span></div>
+          <div class="time-box"><span class="time-label">Cook</span><span class="time-val">{{ recipe.cookTimeMinutes }} min</span></div>
+          <div class="time-box total"><span class="time-label">Total</span><span class="time-val">{{ recipe.prepTimeMinutes + recipe.cookTimeMinutes }} min</span></div>
+        </div>
+
+        <p class="modal-desc">{{ recipe.description }}</p>
+        @if (recipe.primaryIngredient) {
+          <p class="modal-primary-ingredient">Primary ingredient: {{ recipe.primaryIngredient }}</p>
+        }
+
+        @if (recipe.source === 'traditional') {
+          <div class="servings-scale-card">
+            <div>
+              <strong>Adjust serving size</strong>
+              <small> Ingredient quantities scale proportionally.</small>
+            </div>
+            <div class="servings-stepper">
+              <button type="button" (click)="adjustServings(-1)" [disabled]="customServings() <= 1" aria-label="Decrease servings">−</button>
+              <span>{{ customServings() }} servings</span>
+              <button type="button" (click)="adjustServings(1)" [disabled]="customServings() >= 20" aria-label="Increase servings">+</button>
+            </div>
+          </div>
+        }
+
+        <!-- Dietary & Allergens -->
+        <div class="label-row">
+          @for (d of recipe.dietary; track d) {
+            <span class="dietary-tag green">{{ d }}</span>
+          }
+          @for (a of recipe.allergens; track a) {
+            <span class="dietary-tag orange">⚠️ {{ a }}</span>
+          }
+        </div>
+
+        <!-- Two columns: ingredients + instructions -->
+        <div class="modal-columns">
+
+          <!-- Ingredients -->
+          <div class="modal-col">
+            <h3 class="col-title">Ingredients</h3>
+            <ul class="ingredient-list">
+              @for (ing of recipe.ingredients; track ing.name) {
+                <li class="ingredient-item">
+                  <div class="ingredient-main">
+                    @if (ing.productId) {
+                      <input type="checkbox"
+                        [checked]="isIngredientSelected(ing.productId)"
+                        (change)="toggleIngredientSelection(ing.productId)"
+                        [disabled]="!isAvailable(ing.productId)"
+                        [id]="'cuisine-ing-' + recipe.id + '-' + ing.productId" />
+                    }
+                    <span class="ing-qty">{{ getScaledAmount(ing, recipe) }}</span>
+                    <span class="ing-name">{{ ing.name }}</span>
+                  </div>
+                  @if (ing.substitute) {
+                    <span class="ing-sub">Sub: {{ ing.substitute }}</span>
+                  }
+                  @if (ing.productId) {
+                    <span class="ing-available" [class.unavailable]="!isAvailable(ing.productId)">
+                      {{ isAvailable(ing.productId) ? 'Available' : 'Unavailable' }}
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+
+            <!-- Available Velji Mart Products -->
+            @if (getAvailableProducts(recipe).length > 0) {
+              <div class="vm-products">
+                <h4 class="vm-prod-title">Available at Velji Mart</h4>
+                @for (item of getAvailableProducts(recipe); track item.product.id) {
+                  <div class="vm-prod-item">
+                    <span class="vm-prod-name">{{ item.product.name }}</span>
+                    <span class="vm-prod-price">PKR {{ item.product.price }}</span>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- Cart Actions -->
+            @if (cartMsg()) {
+              <div class="cart-msg">{{ cartMsg() }}</div>
+            }
+            <div class="modal-actions">
+              <button class="btn-add-cart" type="button" (click)="addSelectedIngredients()">
+                Add selected ingredients ({{ selectedIngredientIds().length }})
+              </button>
+              <button class="btn-add-all" type="button" (click)="addToCart(recipe)">
+                Add all available ingredients
+              </button>
+              <button class="btn-save" type="button" [class.saved]="isSaved(recipe.id)" (click)="toggleSave(recipe)">
+                {{ isSaved(recipe.id) ? 'Saved' : 'Save recipe' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Instructions -->
+          <div class="modal-col">
+            <h3 class="col-title">Instructions</h3>
+            <ol class="instruction-list">
+              @for (step of recipe.instructions; track $index) {
+                <li class="instruction-step">
+                  <span class="step-num">{{ $index + 1 }}</span>
+                  <span class="step-text">{{ step }}</span>
+                </li>
+              }
+            </ol>
+
+            @let methods = getCookingMethods(recipe);
+            @if (methods.oven || methods.pan || methods.pot || methods.airFryer) {
+              <div class="cooking-methods-box">
+                <h4 class="col-title">Cooking Methods</h4>
+                @if (methods.oven; as oven) {
+                  <section><h5>Oven Method</h5><p><strong>Equipment:</strong> {{ oven.equipment }}</p><p><strong>Preheat:</strong> {{ oven.preheat }}</p><p><strong>Temperature:</strong> {{ oven.temperature }}</p><p><strong>Duration:</strong> {{ oven.duration }}</p><p><strong>Rack:</strong> {{ oven.rackPosition }}</p><p><strong>Heat:</strong> {{ oven.heat }}</p><p><strong>Doneness:</strong> {{ oven.doneness }}</p></section>
+                }
+                @if (methods.pan; as pan) {
+                  <section><h5>Pan Method</h5><p><strong>Equipment:</strong> {{ pan.equipment }}</p><p><strong>Flame:</strong> {{ pan.flame }}</p><p><strong>Preheat:</strong> {{ pan.preheat }}</p><p><strong>Duration:</strong> {{ pan.duration }}</p><p><strong>Lid:</strong> {{ pan.lid }}</p><p><strong>Doneness:</strong> {{ pan.doneness }}</p></section>
+                }
+                @if (methods.pot; as pot) {
+                  <section><h5>Pot Method</h5><p><strong>Equipment:</strong> {{ pot.equipment }}</p><p><strong>Flame:</strong> {{ pot.flame }}</p><p><strong>Duration:</strong> {{ pot.duration }}</p><p><strong>Lid:</strong> {{ pot.lid }}</p><p><strong>Water/steam:</strong> {{ pot.liquid }}</p><p><strong>Doneness:</strong> {{ pot.doneness }}</p></section>
+                }
+                @if (methods.airFryer; as air) {
+                  <section><h5>Air Fryer Method</h5><p><strong>Equipment:</strong> {{ air.equipment }}</p><p><strong>Preheat:</strong> {{ air.preheat }}</p><p><strong>Temperature:</strong> {{ air.temperature }}</p><p><strong>Duration:</strong> {{ air.duration }}</p><p><strong>Arrangement:</strong> {{ air.arrangement }}</p><p><strong>Turning:</strong> {{ air.turning }}</p><p><strong>Doneness:</strong> {{ air.doneness }}</p></section>
+                }
+              </div>
+            }
+
+            <!-- Nutrition (if verified) -->
+            @if (recipe.nutrition) {
+              <div class="nutrition-box">
+                <h4 class="nutrition-title">Approximate nutrition (per serving)</h4>
+                <div class="nutrition-grid">
+                  <div class="nut-item"><span class="nut-val">{{ recipe.nutrition.calories }}</span><span class="nut-label">kcal</span></div>
+                  <div class="nut-item"><span class="nut-val">{{ recipe.nutrition.proteinGrams }}g</span><span class="nut-label">Protein</span></div>
+                  <div class="nut-item"><span class="nut-val">{{ recipe.nutrition.carbsGrams }}g</span><span class="nut-label">Carbs</span></div>
+                  <div class="nut-item"><span class="nut-val">{{ recipe.nutrition.fatsGrams }}g</span><span class="nut-label">Fats</span></div>
+                  <div class="nut-item"><span class="nut-val">{{ recipe.nutrition.fiberGrams }}g</span><span class="nut-label">Fibre</span></div>
+                </div>
+                <p class="nut-disclaimer">Nutritional values are approximate estimates for reference only. Actual values depend on specific ingredients and quantities used.</p>
+              </div>
+            }
+            @if (recipe.cookingTips) {
+              <div class="tips-box"><strong>Cooking tip</strong><p>{{ recipe.cookingTips }}</p></div>
+            }
+            @if (recipe.alternatives) {
+              <div class="tips-box alt-box"><strong>Alternatives</strong><p>{{ recipe.alternatives }}</p></div>
+            }
+
+            <!-- Tags -->
+            <div class="tags-row">
+              @for (tag of recipe.tags; track tag) {
+                <span class="tag-pill">#{{ tag }}</span>
+              }
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+}

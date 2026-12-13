@@ -1,0 +1,101 @@
+<div class="wishlist-page">
+  <app-navbar></app-navbar>
+
+  <main class="container page-shell">
+    <div class="page-header">
+      <div>
+        <span class="eyebrow">Saved Favorites</span>
+        <h1>My Natural Wishlist</h1>
+        <p class="subtitle">Keep track of your favorite organic foods, pure seeds, and daily essentials.</p>
+      </div>
+
+      @if (!isEmpty()) {
+        <div class="header-actions">
+          <button type="button" class="action-btn move-all-btn" (click)="moveAllToCart()">
+            🛒 Move All to Cart
+          </button>
+          <button type="button" class="action-btn clear-btn" (click)="clearWishlist()">
+            🗑️ Clear Wishlist
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (isEmpty()) {
+      <div class="empty-wishlist-card">
+        <div class="empty-icon">🤍</div>
+        <h2>Your Wishlist is Empty</h2>
+        <p>Explore our 131 natural food items, fresh farm produce, raw seeds, and pure dairy products to save your favorites here.</p>
+        <a class="primary-button" routerLink="/shop">
+          Browse Natural Shop
+        </a>
+      </div>
+    } @else {
+      <div class="wishlist-summary-bar">
+        <span>You have <strong>{{ count() }}</strong> saved item(s) in your wishlist.</span>
+      </div>
+
+      <div class="wishlist-grid">
+        @for (item of items(); track item.productId) {
+          <article class="wishlist-card">
+            <div class="image-wrapper">
+              <img
+                [src]="item.image"
+                [alt]="item.name + ' - Saved wishlist natural item'"
+                class="product-img"
+                loading="lazy"
+                (error)="onImageError($event)"
+              />
+              <button
+                type="button"
+                class="remove-icon-btn"
+                (click)="removeFromWishlist(item)"
+                title="Remove from wishlist"
+                [attr.aria-label]="'Remove ' + item.name + ' from wishlist'"
+              >
+                ✕
+              </button>
+              <span
+                class="stock-pill"
+                [class.in-stock]="isAvailable(item)"
+                [class.out-of-stock]="!isAvailable(item)"
+              >
+                {{ isAvailable(item) ? 'In Stock' : 'Out of Stock' }}
+              </span>
+            </div>
+
+            <div class="card-content">
+              <span class="category-tag">{{ item.category }}</span>
+              <h3 class="product-title">
+                <a [routerLink]="['/product', item.productId]">{{ item.name }}</a>
+              </h3>
+
+              <div class="price-row">
+                <strong class="item-price">{{ formatPrice(item.price) }}</strong>
+                <span class="item-unit">/ {{ item.unit }}</span>
+              </div>
+
+              <div class="button-group">
+                <button
+                  type="button"
+                  class="btn-add-cart"
+                  (click)="addToCart(item)"
+                  [disabled]="!isAvailable(item)"
+                >
+                  {{ isAvailable(item) ? '🛒 Add to Cart' : 'Out of Stock' }}
+                </button>
+                <button
+                  type="button"
+                  class="btn-remove"
+                  (click)="removeFromWishlist(item)"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </main>
+</div>

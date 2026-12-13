@@ -1,0 +1,306 @@
+<div class="price-page">
+  <header class="topbar">
+    <a class="brand" routerLink="/home" aria-label="VeljiMart home">
+      <span class="brand-mark">V</span>
+      <span>Velji<span>Mart</span></span>
+    </a>
+    <div class="topbar-links">
+      <span class="location">Karachi, Sindh</span>
+      @if (isAdmin) {
+        <a routerLink="/prices">Customer catalog</a>
+      } @else {
+        <a routerLink="/admin/prices">Admin pricing</a>
+      }
+      <a routerLink="/home">Home</a>
+    </div>
+  </header>
+
+  <main class="page-content">
+    <section class="intro">
+      <div>
+        <p class="eyebrow">{{ isAdmin ? 'VeljiMart · Authorized administration' : 'VeljiMart · Karachi, Sindh' }}</p>
+        <h1>{{ isAdmin ? 'Government price control' : 'Everyday essentials, priced transparently.' }}</h1>
+        <p class="intro-copy">
+          @if (isAdmin) {
+            Maintain verified government notifications, selling limits, stock, and a clear audit trail.
+          } @else {
+            Controlled items are priced from recorded official notifications. We never guess: unverified prices stay unavailable.
+          }
+        </p>
+      </div>
+      <div class="transparency-card">
+        <span class="transparency-icon">✓</span>
+        <div>
+          <strong>Transparent prices</strong>
+          <span>Official source and effective date shown for controlled items</span>
+        </div>
+      </div>
+    </section>
+
+    @if (message()) {
+      <div class="notice success" role="status">{{ message() }}</div>
+    }
+    @if (error()) {
+      <div class="notice error" role="alert">{{ error() }}</div>
+    }
+
+    <section class="catalog-panel">
+      <div class="catalog-heading">
+        <div>
+          <p class="eyebrow">{{ isAdmin ? 'Catalog management' : 'Essential goods' }}</p>
+          <h2>{{ isAdmin ? 'Product price records' : 'Shop the essentials' }}</h2>
+        </div>
+        @if (isAdmin) {
+          <button type="button" class="button button-primary" (click)="openNewProduct()">＋ Add product</button>
+        } @else {
+          <div class="cart-count">{{ catalog.cart().length }} items in cart</div>
+        }
+      </div>
+
+      <div class="filters">
+        <label class="search-field">
+          <span class="sr-only">Search products</span>
+          <span aria-hidden="true">⌕</span>
+          <input type="search" placeholder="Search products, brand, or reference" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+        </label>
+        <label>
+          <span class="sr-only">Filter by category</span>
+          <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+            <option value="All">All categories</option>
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Filter by price type</span>
+          <select [ngModel]="pricingFilter()" (ngModelChange)="pricingFilter.set($event)">
+            <option value="All">All price statuses</option>
+            <option value="controlled">Government notified</option>
+            <option value="market">Market price</option>
+            <option value="unverified">Requires verification</option>
+          </select>
+        </label>
+      </div>
+
+      @if (isAdmin) {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Price status</th>
+                <th>Government price</th>
+                <th>Selling price</th>
+                <th>Effective / reference</th>
+                <th>Stock</th>
+                <th>Availability</th>
+                <th>Manage</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of products(); track trackProduct($index, product)) {
+                <tr [class.inactive]="!product.active">
+                  <td>
+                    <strong>{{ product.name }}</strong>
+                    <span class="cell-subtitle">{{ product.category }} · {{ product.brand || 'Unbranded' }} · {{ product.unit }}</span>
+                  </td>
+                  <td><span class="price-badge" [class]="priceBadgeClass(product.pricingType)">{{ priceLabel(product) }}</span></td>
+                  <td>{{ formatPrice(product.governmentPrice) }}</td>
+                  <td>{{ formatPrice(product.sellingPrice) }}</td>
+                  <td>
+                    @if (product.effectiveDate) {
+                      <strong>{{ product.effectiveDate | date: 'mediumDate' }}</strong>
+                    } @else {
+                      <span>—</span>
+                    }
+                    <span class="cell-subtitle">{{ product.reference || 'No official reference recorded' }}</span>
+                    @if (product.documentName && product.documentDataUrl) {
+                      <a class="document-link" [href]="product.documentDataUrl" [download]="product.documentName">View notification</a>
+                    }
+                  </td>
+                  <td>{{ product.stock === null ? 'Not set' : product.stock }}</td>
+                  <td><span class="availability" [class.disabled]="!product.active">{{ product.active ? 'Active' : 'Inactive' }}</span></td>
+                  <td>
+                    <div class="row-actions">
+                      <button type="button" class="button button-small" (click)="editProduct(product)">Edit</button>
+                      <button type="button" class="button button-small button-quiet" (click)="toggleHistory(product.id)">
+                        {{ historyProductId() === product.id ? 'Hide history' : 'History' }}
+                      </button>
+                      <button type="button" class="button button-small button-quiet" (click)="toggleActive(product.id)">
+                        {{ product.active ? 'Deactivate' : 'Activate' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                @if (historyProductId() === product.id) {
+                  <tr class="history-row">
+                    <td colspan="8">
+                      <strong>Previous prices · {{ product.name }}</strong>
+                      @if (product.history.length) {
+                        <div class="history-list">
+                          @for (entry of product.history; track $index) {
+                            <span>
+                              {{ entry.changedAt | date: 'medium' }} · {{ entry.pricingType === 'controlled' ? 'Government notified' : entry.pricingType === 'market' ? 'Market price' : 'Requires verification' }}
+                              · Gov {{ formatPrice(entry.governmentPrice) }} · Sell {{ formatPrice(entry.sellingPrice) }}
+                              · Effective {{ entry.effectiveDate || '—' }} · {{ entry.reference || 'No reference' }}
+                            </span>
+                          }
+                        </div>
+                      } @else {
+                        <p>No previous price changes are recorded.</p>
+                      }
+                    </td>
+                  </tr>
+                }
+              } @empty {
+                <tr><td colspan="8" class="empty-state">No products match these filters.</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="product-grid">
+          @for (product of products(); track trackProduct($index, product)) {
+            <article class="product-card">
+              <div class="card-topline">
+                <span class="category-label">{{ product.category }}</span>
+                <span class="availability" [class.out]="product.stock === 0" [class.pending]="product.stock === null">
+                  {{ product.stock === null ? 'Stock not updated' : product.stock === 0 ? 'Out of stock' : product.stock + ' in stock' }}
+                </span>
+              </div>
+              <h3>{{ product.name }}</h3>
+              <p class="product-meta">{{ product.brand || 'Unbranded' }} <span>·</span> {{ product.unit }}</p>
+              <span class="price-badge" [class]="priceBadgeClass(product.pricingType)">{{ priceLabel(product) }}</span>
+              <div class="price-display">
+                <strong>{{ formatPrice(product.sellingPrice) }}</strong>
+                <span>per {{ product.unit }}</span>
+              </div>
+              @if (product.pricingType === 'controlled') {
+                <div class="notice-details">
+                  <span>Notified price: <strong>{{ formatPrice(product.governmentPrice) }}</strong> / {{ product.unit }}</span>
+                  <span>Effective: {{ product.effectiveDate | date: 'mediumDate' }}</span>
+                  <span>Reference: {{ product.reference }}</span>
+                  @if (product.documentName && product.documentDataUrl) {
+                    <a [href]="product.documentDataUrl" [download]="product.documentName">Open official notification ↗</a>
+                  }
+                </div>
+              } @else if (product.pricingType === 'market') {
+                <div class="notice-details"><span>Admin-set market price · No notified price recorded</span></div>
+              } @else {
+                <div class="notice-details"><span>No verified current government source is recorded. Price unavailable.</span></div>
+              }
+              <div class="purchase-row">
+                <label class="quantity-control">
+                  <span class="sr-only">Quantity in {{ product.unit }}</span>
+                  <input type="number" min="1" [max]="product.stock ?? 1" [ngModel]="getQuantity(product.id)" (ngModelChange)="setQuantity(product.id, $event)" />
+                  <span>{{ product.unit }}</span>
+                </label>
+                <button
+                  type="button"
+                  class="button button-primary"
+                  [disabled]="product.sellingPrice === null || product.stock === null || product.stock < 1"
+                  (click)="addToCart(product)"
+                >
+                  Add to cart
+                </button>
+              </div>
+            </article>
+          } @empty {
+            <p class="empty-state">No products match your search.</p>
+          }
+        </div>
+      }
+    </section>
+
+    @if (!isAdmin) {
+      <section class="cart-panel">
+        <div class="catalog-heading">
+          <div>
+            <p class="eyebrow">Your basket</p>
+            <h2>Review and place your order</h2>
+          </div>
+          <strong class="cart-total">Total {{ formatPrice(cartTotal()) }}</strong>
+        </div>
+        @if (catalog.cart().length) {
+          <div class="cart-lines">
+            @for (item of catalog.cart(); track item.productId) {
+              <div class="cart-line">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.quantity }} × {{ formatPrice(item.unitPrice) }} / {{ item.unit }} · {{ item.pricingType === 'controlled' ? 'Government Notified Price' : 'Market Price' }}</span>
+                  @if (item.reference) { <span>Ref: {{ item.reference }} · Effective {{ item.effectiveDate }}</span> }
+                </div>
+                <label class="quantity-control">
+                  <span class="sr-only">Quantity for {{ item.name }}</span>
+                  <input type="number" min="1" [ngModel]="item.quantity" (ngModelChange)="updateCartQuantity(item.productId, $event)" />
+                  <span>{{ item.unit }}</span>
+                </label>
+                <button type="button" class="text-button" (click)="removeFromCart(item.productId)">Remove</button>
+              </div>
+            }
+          </div>
+          <form class="checkout-form" (ngSubmit)="placeOrder()">
+            <label>Full name<input name="customerName" [ngModel]="customerName()" (ngModelChange)="customerName.set($event)" required /></label>
+            <label>Phone number<input name="phone" type="tel" [ngModel]="phone()" (ngModelChange)="phone.set($event)" required /></label>
+            <label class="address-field">Delivery address<input name="address" [ngModel]="address()" (ngModelChange)="address.set($event)" required /></label>
+            <button type="submit" class="button button-primary">Place order · {{ formatPrice(cartTotal()) }}</button>
+          </form>
+        } @else {
+          <p class="empty-state">Your basket is empty. Add an available item above to get started.</p>
+        }
+        <p class="privacy-note">Prices and stock are rechecked when you place the order. The order record keeps the applicable unit price and notification reference.</p>
+      </section>
+    }
+  </main>
+
+  @if (isAdmin && editorOpen()) {
+    <div class="modal-backdrop" role="presentation" (click)="editorOpen.set(false)">
+      <section class="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-title" (click)="$event.stopPropagation()">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">Product record</p>
+            <h2 id="editor-title">{{ editingId() ? 'Edit product' : 'Add product' }}</h2>
+          </div>
+          <button type="button" class="close-button" aria-label="Close" (click)="editorOpen.set(false)">×</button>
+        </div>
+        <form class="editor-form" (ngSubmit)="saveProduct()">
+          <label>Product name<input name="name" [(ngModel)]="form.name" required /></label>
+          <label>Category
+            <select name="category" [(ngModel)]="form.category" required>
+              @for (category of categories; track category) { <option [value]="category">{{ category }}</option> }
+            </select>
+          </label>
+          <label>Brand (optional)<input name="brand" [(ngModel)]="form.brand" /></label>
+          <label>Unit / quantity<input name="unit" placeholder="e.g. kg, litre, dozen, piece" [(ngModel)]="form.unit" required /></label>
+          <label>Price type
+            <select name="pricingType" [ngModel]="form.pricingType" (ngModelChange)="onPricingTypeChange($event)">
+              <option value="unverified">Price not available / requires verification</option>
+              <option value="controlled">Government-notified price</option>
+              <option value="market">Market price</option>
+            </select>
+          </label>
+          @if (form.pricingType === 'controlled') {
+            <label>Government-notified price (Rs.)<input type="number" min="0.01" step="0.01" name="governmentPrice" [(ngModel)]="form.governmentPrice" required /></label>
+            <label>VeljiMart selling price (Rs.)<input type="number" min="0.01" step="0.01" name="sellingPrice" [(ngModel)]="form.sellingPrice" required /></label>
+            <label>Effective date<input type="date" name="effectiveDate" [(ngModel)]="form.effectiveDate" required /></label>
+            <label>Government notification/reference<input name="reference" [(ngModel)]="form.reference" placeholder="Notification number or official URL" required /></label>
+          } @else if (form.pricingType === 'market') {
+            <label>Admin-defined market price (Rs.)<input type="number" min="0.01" step="0.01" name="sellingPrice" [(ngModel)]="form.sellingPrice" required /></label>
+          } @else {
+            <p class="form-help full-width">No price will be shown or accepted until an official source is verified or an administrator enters a market price.</p>
+          }
+          <label>Stock quantity<input type="number" min="0" step="1" name="stock" [(ngModel)]="form.stock" placeholder="Leave blank if unknown" /></label>
+          <label class="file-field">Government notification document<input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onDocumentSelected($event)" />@if (form.documentName) { <span>{{ form.documentName }}</span> }</label>
+          <label class="checkbox-field"><input type="checkbox" name="active" [(ngModel)]="form.active" /> Product active</label>
+          <p class="form-help full-width">Controlled selling prices cannot be higher than the government-notified price. Confirm the notification and date before saving.</p>
+          @if (error()) { <p class="form-error full-width" role="alert">{{ error() }}</p> }
+          <div class="form-actions full-width">
+            <button type="button" class="button button-quiet" (click)="editorOpen.set(false)">Cancel</button>
+            <button type="submit" class="button button-primary">Save verified record</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
+</div>

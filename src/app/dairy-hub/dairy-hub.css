@@ -1,0 +1,658 @@
+/* ============================================================
+   DAIRY HUB — Velji Mart
+   Blue-white milk theme
+   ============================================================ */
+
+:host { display: block; }
+
+/* ---------- PAGE WRAPPER ---------- */
+.dairy-page {
+  min-height: 100vh;
+  background: #f0f7ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ---------- HERO ---------- */
+.dairy-hero {
+  background: linear-gradient(135deg, #1565c0 0%, #0288d1 50%, #00acc1 100%);
+  color: #fff;
+  padding: 60px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.dairy-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.hero-content { position: relative; z-index: 1; }
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 50px;
+  padding: 6px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  margin: 0 0 12px;
+}
+
+.hero-subtitle {
+  font-size: 16px;
+  opacity: 0.9;
+  max-width: 560px;
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+
+.hero-stats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+}
+
+.stat-item { text-align: center; padding: 0 24px; }
+.stat-num { display: block; font-size: 32px; font-weight: 800; }
+.stat-label { font-size: 12px; opacity: 0.85; letter-spacing: 0.5px; text-transform: uppercase; }
+.stat-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.3); }
+.hero-visual { font-size: 100px; opacity: 0.2; user-select: none; flex-shrink: 0; }
+
+/* ---------- LACTOSE BANNER ---------- */
+.lactose-banner {
+  background: #fff;
+  border-bottom: 2px solid #e3f2fd;
+  padding: 32px 40px;
+}
+
+.lactose-banner-inner h3 {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1565c0;
+  margin: 0 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lactose-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.lc-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.lc-card p { margin: 4px 0 0; color: #555; font-size: 13px; line-height: 1.4; }
+.lc-card strong { font-size: 14px; }
+
+.lc-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.lc-high { background: #fff5f5; border: 1px solid #ffcdd2; }
+.lc-high .lc-dot { background: #e53935; }
+.lc-low  { background: #fffde7; border: 1px solid #fff59d; }
+.lc-low  .lc-dot { background: #f9a825; }
+.lc-free { background: #f1f8e9; border: 1px solid #c5e1a5; }
+.lc-free .lc-dot { background: #43a047; }
+.lc-dairy { background: #e3f2fd; border: 1px solid #90caf9; }
+.lc-dairy .lc-dot { background: #1e88e5; }
+
+/* ---------- LAYOUT ---------- */
+.dairy-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 0;
+  min-height: calc(100vh - 300px);
+}
+
+/* ---------- SIDEBAR ---------- */
+.dairy-sidebar {
+  background: #fff;
+  border-right: 1px solid #e3f2fd;
+  padding: 24px;
+  position: sticky;
+  top: 70px;
+  height: calc(100vh - 70px);
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e3f2fd;
+}
+
+.sidebar-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1565c0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-clear {
+  background: none;
+  border: 1px solid #1565c0;
+  color: #1565c0;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-clear:hover { background: #1565c0; color: #fff; }
+
+.filter-group { margin-bottom: 24px; }
+.filter-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #546e7a;
+  margin-bottom: 10px;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #f0f7ff;
+  border: 1.5px solid #bbdefb;
+  border-radius: 8px;
+  padding: 8px 12px;
+  gap: 8px;
+  color: #1565c0;
+}
+
+.search-input {
+  border: none;
+  background: none;
+  outline: none;
+  flex: 1;
+  font-size: 14px;
+  color: #1a1a2e;
+}
+
+.filter-pills { display: flex; flex-direction: column; gap: 6px; }
+.pill {
+  background: #f0f7ff;
+  border: 1.5px solid #bbdefb;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s;
+  color: #333;
+}
+.pill:hover { border-color: #1565c0; color: #1565c0; }
+.pill-active { background: #1565c0; border-color: #1565c0; color: #fff !important; }
+
+.filter-select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1.5px solid #bbdefb;
+  border-radius: 8px;
+  background: #f0f7ff;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+.toggle-row input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; accent-color: #1565c0; }
+
+.results-count {
+  margin-top: 20px;
+  padding: 12px;
+  background: #e3f2fd;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1565c0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- MAIN CONTENT ---------- */
+.dairy-main { padding: 32px; }
+
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  color: #666;
+}
+.empty-icon { font-size: 60px; margin-bottom: 20px; }
+.empty-state h3 { font-size: 22px; color: #333; margin-bottom: 8px; }
+.empty-state p { font-size: 15px; margin-bottom: 24px; }
+
+/* ---------- PRODUCTS GRID ---------- */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+/* ---------- PRODUCT CARD ---------- */
+.product-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(21,101,192,0.08);
+  transition: transform 0.25s, box-shadow 0.25s;
+  cursor: pointer;
+  border: 1.5px solid #e3f2fd;
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(21,101,192,0.18);
+}
+
+.card-image {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+}
+
+.card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.unavailable-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.unavailable-overlay span {
+  background: #e53935;
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.vegan-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #2e7d32;
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+
+.card-category {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #1565c0;
+  margin-bottom: 6px;
+}
+
+.card-title { font-size: 17px; font-weight: 700; color: #1a1a2e; margin: 0 0 2px; line-height: 1.3; }
+.card-urdu { font-size: 15px; color: #0288d1; direction: rtl; margin-bottom: 8px; }
+.card-desc { font-size: 13px; color: #555; line-height: 1.4; flex: 1; margin-bottom: 12px; }
+
+.card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+/* Lactose badges */
+.lactose-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.badge-lactose-high { background: #ffebee; color: #c62828; }
+.badge-lactose-low  { background: #fff9c4; color: #f57f17; }
+.badge-lactose-free { background: #e8f5e9; color: #2e7d32; }
+.badge-dairy-free   { background: #e3f2fd; color: #1565c0; }
+.badge-unknown      { background: #f5f5f5; color: #666; }
+
+.organic-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+
+.allergen-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #e65100;
+  margin-bottom: 10px;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid #e3f2fd;
+}
+
+.price-range { font-size: 13px; font-weight: 700; color: #1565c0; }
+
+.btn-cart {
+  background: #1565c0;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+}
+.btn-cart:hover { background: #0d47a1; }
+.btn-cart.btn-added { background: #2e7d32; }
+
+.btn-unavailable {
+  font-size: 12px;
+  color: #9e9e9e;
+  font-style: italic;
+}
+
+/* ---------- BUTTONS ---------- */
+.btn-primary {
+  background: #1565c0;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-primary:hover { background: #0d47a1; }
+
+/* ---------- MODAL ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-panel {
+  background: #fff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 820px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  animation: slideUp 0.25s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.modal-close {
+  position: sticky;
+  top: 16px;
+  left: calc(100% - 48px);
+  float: right;
+  background: #fff;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+  z-index: 1;
+  margin: 16px 16px 0 0;
+}
+.modal-close:hover { background: #f44336; color: #fff; border-color: #f44336; }
+
+.modal-content { padding: 0 32px 32px; }
+
+.modal-header {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+
+.modal-img {
+  width: 220px;
+  height: 160px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.modal-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.modal-title-block {}
+.modal-category { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #1565c0; margin-bottom: 6px; }
+.modal-title-block h2 { font-size: 26px; font-weight: 800; color: #1a1a2e; margin: 0 0 4px; }
+.modal-urdu { font-size: 18px; color: #0288d1; direction: rtl; margin-bottom: 8px; }
+.modal-origin { font-size: 13px; color: #666; display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
+
+.modal-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+.availability-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.avail   { background: #e8f5e9; color: #2e7d32; }
+.unavail { background: #ffebee; color: #c62828; }
+
+/* Modal sections */
+.modal-section { margin-bottom: 24px; border-top: 1px solid #e3f2fd; padding-top: 20px; }
+.modal-section:first-child { border-top: none; }
+.modal-section h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1565c0;
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lactose-section { background: #f8fbff; border-radius: 10px; padding: 16px; margin: 0 -4px 24px; }
+
+.lactose-detail { display: flex; gap: 24px; flex-wrap: wrap; }
+.ld-item { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.ld-label { font-weight: 600; color: #555; }
+.ld-value { color: #333; }
+
+.nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 12px;
+}
+
+.nut-item {
+  background: #f0f7ff;
+  border: 1px solid #bbdefb;
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.nut-val { display: block; font-size: 20px; font-weight: 800; color: #1565c0; }
+.nut-label { display: block; font-size: 11px; color: #666; margin-top: 2px; }
+
+.allergen-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.allergen-tag {
+  background: #fff3e0;
+  color: #e65100;
+  border: 1px solid #ffcc80;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.no-allergen { font-size: 14px; color: #2e7d32; font-style: italic; }
+
+.benefits-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.benefits-list li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #333; }
+.benefits-list li i { color: #2e7d32; flex-shrink: 0; }
+
+.storage-grid { display: flex; flex-direction: column; gap: 10px; }
+.sg-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #333; line-height: 1.4; }
+.sg-item i { color: #1565c0; margin-top: 2px; flex-shrink: 0; }
+
+.modal-cta {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f0f7ff;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.price-display { flex: 1; }
+.price-label { font-size: 13px; color: #666; display: block; }
+.price-value { font-size: 22px; font-weight: 800; color: #1565c0; }
+
+.btn-primary-lg {
+  background: #1565c0;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary-lg:hover { background: #0d47a1; }
+.btn-primary-lg.btn-added { background: #2e7d32; }
+
+.btn-secondary-lg {
+  background: #fff;
+  color: #1565c0;
+  border: 2px solid #1565c0;
+  border-radius: 10px;
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-secondary-lg:hover { background: #e3f2fd; }
+
+.unavailable-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #c62828;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 1024px) {
+  .dairy-layout { grid-template-columns: 240px 1fr; }
+}
+
+@media (max-width: 768px) {
+  .dairy-layout { grid-template-columns: 1fr; }
+  .dairy-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid #e3f2fd; }
+  .dairy-hero { padding: 40px 20px; flex-direction: column; }
+  .hero-visual { display: none; }
+  .lactose-banner { padding: 24px 20px; }
+  .dairy-main { padding: 20px; }
+  .modal-header { grid-template-columns: 1fr; }
+  .modal-img { width: 100%; height: 200px; }
+  .benefits-list { grid-template-columns: 1fr; }
+  .modal-cta { flex-direction: column; align-items: flex-start; }
+}

@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background-color: var(--vm-bg, #f8f7f0);
+  color: var(--vm-text, #26352a);
+}
+
+.app-shell {
+  min-height: 100vh;
+  position: relative;
+  background-color: var(--vm-bg, #f8f7f0);
+}

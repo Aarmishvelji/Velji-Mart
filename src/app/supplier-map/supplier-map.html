@@ -1,0 +1,113 @@
+<div class="supplier-map-page">
+  <app-navbar></app-navbar>
+
+  <main class="container page-shell">
+    <section class="supplier-hero">
+      <span class="eyebrow">Direct From Nature • Honest Origins</span>
+      <h1>Verified Supplier & Farm Origins</h1>
+      <p class="hero-sub">
+        Explore where your food comes from. All featured suppliers are registered agricultural partners and artisanal mills who have consented to public traceability.
+      </p>
+    </section>
+
+    <!-- Toolbar Filters -->
+    <section class="supplier-filters-bar">
+      <div class="search-input-wrap">
+        <span class="icon">🔍</span>
+        <input
+          type="search"
+          placeholder="Search by supplier name, location, or product..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event); onFilterChange()"
+          aria-label="Search suppliers"
+        />
+      </div>
+
+      <div class="category-filter-wrap">
+        <label for="supplierCat">Category:</label>
+        <select
+          id="supplierCat"
+          [ngModel]="selectedCategory()"
+          (ngModelChange)="selectedCategory.set($event); onFilterChange()"
+        >
+          @for (c of categoryOptions; track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+      </div>
+    </section>
+
+    <!-- Map & Supplier Directory Layout -->
+    <div class="map-layout">
+      <!-- Interactive Leaflet Map -->
+      <section class="map-view-container">
+        <div id="supplierMap" class="leaflet-map-element" role="region" aria-label="Interactive supplier map"></div>
+        <div class="map-helper-tip">
+          💡 Click any green marker on the map to view verified farm and milling details.
+        </div>
+      </section>
+
+      <!-- Supplier Directory Cards List -->
+      <aside class="supplier-list-sidebar">
+        <div class="sidebar-header">
+          <h3>Approved Suppliers ({{ filteredSuppliers().length }})</h3>
+        </div>
+
+        @if (filteredSuppliers().length === 0) {
+          <div class="no-suppliers-state">
+            <span class="empty-icon">📍</span>
+            <h4>No suppliers found</h4>
+            <p>No verified suppliers match your current search query or category filter.</p>
+            <button
+              type="button"
+              class="btn-reset-filters"
+              (click)="searchQuery.set(''); selectedCategory.set('All'); onFilterChange()"
+            >
+              Reset Filters
+            </button>
+          </div>
+        } @else {
+          <div class="supplier-cards-scroll">
+            @for (s of filteredSuppliers(); track s.id) {
+              <article
+                class="supplier-card"
+                [class.selected]="selectedSupplier()?.id === s.id"
+                (click)="focusSupplier(s)"
+              >
+                <div class="card-head">
+                  <span class="badge-partner">{{ s.badge }}</span>
+                  <span class="verified-year">Since {{ s.verifiedSince }}</span>
+                </div>
+
+                <h4 class="supplier-name">{{ s.name }}</h4>
+                <p class="supplier-loc">📍 {{ s.location }}</p>
+                <p class="supplier-desc">{{ s.description }}</p>
+
+                <div class="products-tag-group">
+                  <strong>Key Products:</strong>
+                  <div class="tags-row">
+                    @for (p of s.productsSupplied; track p) {
+                      <span class="product-tag">{{ p }}</span>
+                    }
+                  </div>
+                </div>
+
+                @if (s.publicContact) {
+                  <div class="contact-line">
+                    <small>📞 {{ s.publicContact }}</small>
+                  </div>
+                }
+
+                <div class="card-action-row">
+                  <button type="button" class="btn-focus-map">
+                    🔍 Focus on Map
+                  </button>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  </main>
+</div>

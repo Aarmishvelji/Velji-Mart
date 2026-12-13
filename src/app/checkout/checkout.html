@@ -1,0 +1,291 @@
+<main class="checkout-page">
+  <header class="checkout-header container">
+    <a routerLink="/home" class="brand">
+      <img src="assets/images/velji-mart-icon.svg" alt="Velji Mart Natural Living" class="brand-mark-img" width="36" height="36" />
+      <span>VELJI MART</span>
+      <span class="brand-tag">Fresh Food. Natural Living.</span>
+    </a>
+    <div class="header-links">
+      <a routerLink="/delivery" class="settings-link">Delivery Portal</a>
+      <a routerLink="/settings" class="settings-link">⚙️ Settings</a>
+      <a routerLink="/shop" class="back-link">← Continue shopping</a>
+    </div>
+  </header>
+
+  @if (placedOrder; as order) {
+    
+    <section class="confirmation container" aria-live="polite">
+      <div class="confirmation-badge-wrap">
+        <span class="confirmation-mark" aria-hidden="true">&#10003;</span>
+      </div>
+      <p class="eyebrow">Order Placed Successfully</p>
+      <h1>Thank you, {{ order.customerName }}!</h1>
+      <p class="confirmation-text">
+        Your natural products order <strong>#{{ order.id }}</strong> has been confirmed and scheduled for Karachi delivery.
+      </p>
+
+    
+      <div class="order-summary-box">
+        <div class="summary-line">
+          <span>Order Number:</span>
+          <strong>#{{ order.id }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Order Date & Time:</span>
+          <strong>{{ order.createdAt | date:'medium' }}</strong>
+        </div>
+        <div class="summary-line">
+          <span>Delivery Address:</span>
+          <span>{{ order.address }}, {{ order.city }}</span>
+        </div>
+        <div class="summary-line">
+          <span>Payment Method:</span>
+          <strong>💵 Cash on Delivery (COD)</strong>
+        </div>
+        <div class="summary-line">
+          <span>Payment Status:</span>
+          <span class="badge bg-warning-subtle text-dark">Pending (Pay to rider upon delivery)</span>
+        </div>
+        <div class="summary-line">
+          <span>Order Dispatch Status:</span>
+          <span class="status-pill">{{ order.status }}</span>
+        </div>
+        <div class="summary-line">
+          <span>Estimated Delivery:</span>
+          <span class="text-success fw-semibold">Same-day / Next morning via Velji Express</span>
+        </div>
+        @if (order.notes) {
+          <div class="summary-line">
+            <span>Delivery Instructions:</span>
+            <em>{{ order.notes }}</em>
+          </div>
+        }
+      </div>
+
+      
+      <div class="confirmation-items-card">
+        <h3><i class="bi bi-box2-heart me-2 text-success"></i>Ordered Products ({{ order.items.length }})</h3>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Product</th>
+                <th>Pack Size</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-center">Qty</th>
+                <th class="text-end">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.productId + ':' + (item.selectedWeight ?? '')) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img [src]="item.image" [alt]="item.name + ' - Velji Mart pure natural item'" class="item-thumb" (error)="handleImgError($event)" />
+                      <div>
+                        <strong>{{ item.name }}</strong>
+                        <small class="d-block text-muted">{{ item.category }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ item.unit }}</td>
+                  <td class="text-end">{{ formatPrice(item.price) }}</td>
+                  <td class="text-center fw-semibold">{{ item.quantity }}</td>
+                  <td class="text-end fw-bold text-success">{{ formatPrice(item.price * item.quantity) }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot class="table-group-divider">
+              <tr>
+                <td colspan="4" class="text-end fw-semibold">Final Payable Amount (COD):</td>
+                <td class="text-end fw-bold fs-5 text-success">Rs. {{ order.total | number }} PKR</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Working Action Buttons -->
+      <div class="confirmation-actions">
+        <button
+          type="button"
+          class="btn-action-primary"
+          (click)="downloadInvoice()"
+          [disabled]="pdfDownloading()"
+        >
+          @if (pdfDownloading()) {
+            <span class="spinner-border spinner-border-sm me-1"></span> Generating PDF...
+          } @else {
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i> Download Invoice PDF
+          }
+        </button>
+
+        <button
+          type="button"
+          class="btn-action-outline"
+          (click)="viewOrderDetails()"
+        >
+          <i class="bi bi-receipt me-1"></i> View Order Details
+        </button>
+
+        <button
+          type="button"
+          class="btn-action-outline"
+          (click)="trackOrder()"
+        >
+          <i class="bi bi-truck me-1"></i> Track Order
+        </button>
+
+        <button
+          type="button"
+          class="btn-action-secondary"
+          (click)="continueShopping()"
+        >
+          <i class="bi bi-bag-plus me-1"></i> Continue Shopping
+        </button>
+      </div>
+    </section>
+  } @else {
+    <div class="checkout-heading container">
+      <p class="eyebrow">Secure Natural Order • Cash on Delivery</p>
+      <h1>{{ i18n.t('checkout.title') }} &amp; Delivery Details</h1>
+      <p class="subtitle">Review your natural basket items below.</p>
+    </div>
+
+    @if (!items.length) {
+      <section class="empty-state container">
+        <div class="empty-icon">🛒</div>
+        <h2>Your basket is empty</h2>
+        <p>Choose natural seeds, dry fruits, herbs, dairy, or produce to get started.</p>
+        <a routerLink="/shop" class="primary-button">Browse Natural Products</a>
+      </section>
+    } @else {
+      <div class="checkout-layout container">
+        <section class="basket-panel" aria-labelledby="basket-title">
+          <h2 id="basket-title">Your Basket <span>({{ items.length }} items)</span></h2>
+
+          <div class="items-list">
+            @for (item of items; track item.productId + ':' + (item.selectedWeight ?? '')) {
+              <article class="basket-item">
+                <img [src]="item.image" [alt]="item.name + ' - Velji Mart pure natural item'" (error)="handleImgError($event)" />
+                <div class="item-details">
+                  <h3>{{ item.name }}</h3>
+                  <p class="item-meta">{{ item.unit }} · {{ formatPrice(item.price) }}</p>
+                  <div class="quantity-control" [attr.aria-label]="'Quantity for ' + item.name + (item.selectedWeight ? ' ' + item.selectedWeight : '')">
+                    <button type="button" (click)="changeQuantity(item, -1)" [attr.aria-label]="'Decrease ' + item.name + (item.selectedWeight ? ' ' + item.selectedWeight : '')">−</button>
+                    <span>{{ item.quantity }}</span>
+                    <button type="button" (click)="changeQuantity(item, 1)" [attr.aria-label]="'Increase ' + item.name + (item.selectedWeight ? ' ' + item.selectedWeight : '')">+</button>
+                  </div>
+                </div>
+                <div class="item-total">
+                  <strong class="total-price">{{ formatPrice(item.price * item.quantity) }}</strong>
+                  <button type="button" class="remove-button" (click)="removeItem(item)" [attr.aria-label]="'Remove ' + item.name + (item.selectedWeight ? ' ' + item.selectedWeight : '')">Remove</button>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+
+        <section class="form-panel" aria-labelledby="delivery-title">
+          <h2 id="delivery-title">Delivery & Contact Details</h2>
+          <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate>
+            <div class="form-row">
+              <label>{{ i18n.t('checkout.name') }}
+                <input formControlName="name" autocomplete="name" placeholder="Enter recipient full name" />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>Email Address
+                <input formControlName="email" type="email" autocomplete="email" placeholder="name@example.com" />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>{{ i18n.t('checkout.phone') }} (for rider verification)
+                <input formControlName="phone" type="tel" autocomplete="tel" placeholder="+92 300 1234567" />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>Karachi Delivery Area
+                <select formControlName="area" class="form-select-area">
+                  @for (area of karachiAreas; track area) {
+                    <option [value]="area">{{ area }}</option>
+                  }
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>{{ i18n.t('checkout.address') }}
+                <textarea formControlName="address" rows="3" autocomplete="street-address" placeholder="House/Apartment #, Street, Nearby Landmark"></textarea>
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>City
+                <input formControlName="city" autocomplete="address-level2" value="Karachi" />
+              </label>
+            </div>
+
+            <div class="form-row">
+              <label>Delivery Instructions <span class="optional">(Optional)</span>
+                <textarea formControlName="notes" rows="2" placeholder="e.g. Ring bell, deliver in afternoon"></textarea>
+              </label>
+            </div>
+
+            <div class="payment-method">
+              <span class="pay-title">Payment Method</span>
+              <strong>💵 Cash on Delivery (COD)</strong>
+              <small>Pay in cash directly to our delivery partner upon receiving your package in Karachi.</small>
+            </div>
+
+            <div class="totals-breakdown">
+              <div class="total-row">
+                <span>Subtotal ({{ items.length }} items)</span>
+                <strong>{{ formatPrice(subtotal()) }}</strong>
+              </div>
+              <div class="total-row">
+                <span>Delivery Charges</span>
+                <strong>
+                  @if (deliveryCharge() === 0) {
+                    <span class="free-delivery">FREE (Order &gt; Rs. 2,500)</span>
+                  } @else {
+                    {{ formatPrice(deliveryCharge()) }}
+                  }
+                </strong>
+              </div>
+              <div class="total-row grand-total">
+                <div>
+                  <strong>Total Due on Delivery</strong>
+                  @if (settings.currentCurrency() !== 'PKR') {
+                    <small class="canonical-note">(Canonical: Rs. {{ total() | number }} PKR)</small>
+                  }
+                </div>
+                <strong class="grand-price">{{ formatPrice(total()) }}</strong>
+              </div>
+            </div>
+
+            @if (errorMessage) {
+              <p class="error-message" role="alert">⚠️ {{ errorMessage }}</p>
+            }
+
+            <button
+              class="primary-button submit-button"
+              type="submit"
+              [disabled]="isSubmitting() || !items.length"
+            >
+              @if (isSubmitting()) {
+                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                Processing Order...
+              } @else {
+                Place Cash on Delivery Order
+              }
+            </button>
+          </form>
+        </section>
+      </div>
+    }
+  }
+</main>

@@ -1,0 +1,248 @@
+@if (accessDenied) {
+  <main class="invoice-access-denied" role="alert">
+    <h1>Invoice unavailable</h1>
+    <p>Sign in to the account that placed this order, or open the invoice from your current guest checkout session.</p>
+    <a routerLink="/home">Return to the store</a>
+  </main>
+} @else {
+<div class="invoice-page">
+
+  <div class="toolbar no-print">
+    <div class="d-flex align-items-center gap-3">
+      <a routerLink="/shop" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to Shop
+      </a>
+      <h3 class="toolbar-title mb-0">
+        <i class="bi bi-receipt me-2 text-success"></i>
+        Official Tax Invoice / Memo
+      </h3>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="btn btn-outline-primary me-2" (click)="addLine()">
+        <i class="bi bi-plus-lg me-1"></i>Add Item
+      </button>
+
+      <button class="btn btn-outline-dark me-2" (click)="printInvoice()">
+        <i class="bi bi-printer me-1"></i>Print A4
+      </button>
+
+      <button class="btn btn-success" (click)="downloadPdf()" [disabled]="isGenerating">
+        @if (!isGenerating) {
+          <span><i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF</span>
+        } @else {
+          <span><span class="spinner-border spinner-border-sm me-1"></span>Generating PDF...</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== EDITOR FORM ==================== -->
+  <div class="card editor-card no-print">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-pencil-square me-2 text-primary"></i>Invoice & Customer Parameters</span>
+      <span class="badge bg-secondary">Editable View</span>
+    </div>
+
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Customer Name</label>
+          <input type="text" class="form-control" [(ngModel)]="customerName" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Customer Email</label>
+          <input type="email" class="form-control" [(ngModel)]="customerEmail" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Customer Phone</label>
+          <input type="text" class="form-control" [(ngModel)]="customerPhone" />
+        </div>
+
+        <div class="col-md-8">
+          <label class="form-label small fw-semibold">Delivery Address</label>
+          <input type="text" class="form-control" [(ngModel)]="customerAddress" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Invoice #</label>
+          <input type="text" class="form-control" [(ngModel)]="invoiceNumber" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Delivery Fee (PKR)</label>
+          <input type="number" class="form-control" [(ngModel)]="deliveryFee" min="0" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Discount (PKR)</label>
+          <input type="number" class="form-control" [(ngModel)]="discount" min="0" />
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Order Status</label>
+          <input type="text" class="form-control" [(ngModel)]="orderStatus" />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Notes</label>
+          <textarea class="form-control" rows="2" [(ngModel)]="notes"></textarea>
+        </div>
+      </div>
+
+      <hr />
+
+      <h6 class="line-items-title">
+        <i class="bi bi-list-ul me-2"></i>Line Items Breakdown
+      </h6>
+
+      <table class="table table-sm align-middle line-items-table">
+        <thead>
+          <tr>
+            <th>Item Name & Pack</th>
+            <th width="110">Qty</th>
+            <th width="130">Price (PKR)</th>
+            <th width="140" class="text-end">Total</th>
+            <th width="60"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items; track item.id; let i = $index) {
+            <tr>
+              <td>
+                <input type="text" class="form-control form-control-sm" [(ngModel)]="item.name" />
+              </td>
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.quantity" min="1" />
+              </td>
+              <td>
+                <input type="number" class="form-control form-control-sm" [(ngModel)]="item.price" min="0" />
+              </td>
+              <td class="text-end fw-semibold">
+                {{ formatCurrency(item.quantity * item.price) }}
+              </td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger" (click)="removeLine(i)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    </div>
+
+  <!-- ==================== INVOICE PREVIEW (PDF / PRINTABLE) ==================== -->
+  <div #invoiceContent class="invoice-preview">
+
+    <!-- Header -->
+    <div class="invoice-header">
+      <div class="company-info">
+        <h2 class="company-name">VELJI MART</h2>
+        <div class="company-tagline text-muted small fw-semibold">Fresh Food. Natural Living.</div>
+        <div class="company-details">
+          Karachi Central Hub, Sindh, Pakistan<br />
+          Phone: +92 300 1234567 &nbsp;|&nbsp; contact@veljimart.com
+        </div>
+      </div>
+
+      <div class="invoice-info">
+        <h1 class="invoice-title">TAX INVOICE</h1>
+        <div class="invoice-meta">
+          <div><strong>Invoice:</strong> {{ invoiceNumber }}</div>
+          <div><strong>Order Date:</strong> {{ invoiceDate | date:'medium' }}</div>
+          <div><strong>Payment:</strong> Cash on Delivery (COD)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bill To Section -->
+    <div class="bill-section">
+      <div class="bill-to">
+        <div class="section-label">Deliver & Bill To:</div>
+        <div class="customer-name">{{ customerName }}</div>
+        <div class="customer-detail"><i class="bi bi-telephone me-1"></i>{{ customerPhone }}</div>
+        <div class="customer-detail"><i class="bi bi-envelope me-1"></i>{{ customerEmail }}</div>
+        <div class="customer-detail"><i class="bi bi-geo-alt me-1"></i>{{ customerAddress }}</div>
+      </div>
+
+      <div class="status-section">
+        <div class="section-label">Order & COD Status:</div>
+        <span class="badge bg-success status-badge me-1">{{ orderStatus }}</span>
+        <span class="badge bg-warning-subtle text-dark border status-badge">{{ paymentStatus }} (COD)</span>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <table class="table table-bordered items-table">
+      <thead class="table-light">
+        <tr>
+          <th width="50">#</th>
+          <th>Description & Pack Size</th>
+          <th class="text-center" width="80">Qty</th>
+          <th class="text-end" width="130">Unit Price</th>
+          <th class="text-end" width="130">Line Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of items; track item.id; let i = $index) {
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td class="fw-semibold">{{ item.name || 'Natural Product' }}</td>
+            <td class="text-center">{{ item.quantity }}</td>
+            <td class="text-end">{{ formatCurrency(item.price) }}</td>
+            <td class="text-end fw-semibold">{{ formatCurrency(item.quantity * item.price) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <!-- Totals -->
+    <div class="totals-section">
+      <div class="totals-box">
+        <table class="totals-table">
+          <tr>
+            <td class="total-label">Subtotal:</td>
+            <td class="total-value">{{ formatCurrency(subtotal) }}</td>
+          </tr>
+          <tr>
+            <td class="total-label">Delivery Fee:</td>
+            <td class="total-value">{{ deliveryFee === 0 ? 'FREE' : formatCurrency(deliveryFee) }}</td>
+          </tr>
+          @if (discount > 0) {
+            <tr>
+              <td class="total-label">Discount:</td>
+              <td class="total-value discount-value">- {{ formatCurrency(discount) }}</td>
+            </tr>
+          }
+          <tr class="grand-total-row">
+            <td class="grand-total-label">Grand Total (COD):</td>
+            <td class="grand-total-value">{{ formatCurrency(grandTotal) }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    @if (notes) {
+      <div class="notes-section">
+        <div class="section-label">Delivery & Usage Notes:</div>
+        <div class="notes-text">{{ notes }}</div>
+      </div>
+    }
+
+    <div class="invoice-footer">
+      <p class="footer-line">
+        <em>This is an official computer-generated invoice for VELJI MART Karachi operations. No physical signature is required.</em>
+      </p>
+      <p class="footer-contact">
+        Helpline: +92 300 1234567 &nbsp;|&nbsp; contact@veljimart.com &nbsp;|&nbsp; Karachi, Pakistan
+      </p>
+    </div>
+
+  </div>
+
+</div>
+}

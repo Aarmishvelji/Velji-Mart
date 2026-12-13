@@ -1,0 +1,399 @@
+<header class="site-header" role="banner">
+  <!-- Top Announcement Promo Bar -->
+  <div class="promo-bar">
+    <div class="container promo-content">
+      <span class="promo-text">
+        <span class="badge-pill">Fresh &amp; Transparent Choices</span>
+        Free delivery on orders above Rs. 2,000 &bull; Cash on Delivery across Pakistan &bull; Affordable everyday packs under Rs. 500
+      </span>
+      <div class="promo-meta d-none d-md-flex">
+        <span class="helpline"><i class="bi bi-telephone-fill"></i> +92 300 0000000</span>
+        <span class="divider">|</span>
+        <span class="city-delivery"><i class="bi bi-geo-alt-fill"></i> Same-Day Dispatch in Karachi</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <nav class="navbar-main" aria-label="Main Navigation">
+    <div class="container nav-container">
+      <!-- 1. Healthy Body Logo & Brand Identity (Left) -->
+      <a class="brand" routerLink="/home" (click)="closeMobileMenu()" aria-label="Velji Mart Home Page">
+        <img
+          src="IMAGE/Velji%20Mart%20Healthy%20Living%20Logo.png"
+          alt="Velji Mart - Healthy Living, Naturally"
+          class="brand-logo-img"
+          width="1152"
+          height="768"
+        />
+      </a>
+
+      <!-- 2. Integrated Search Bar (Desktop / Tablet) -->
+      <div class="nav-search-wrapper d-none d-md-block">
+        <form class="nav-search-form" (submit)="onSearch($event)" role="search">
+          <label for="desktopNavSearch" class="sr-only">Search catalog</label>
+          <i class="bi bi-search search-icon" aria-hidden="true"></i>
+          <input
+            id="desktopNavSearch"
+            type="search"
+            class="search-input"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            name="q"
+            placeholder="Search natural foods, dry fruits, herbs..."
+            autocomplete="off"
+          />
+          @if (searchQuery()) {
+            <button
+              type="button"
+              class="clear-search-btn"
+              (click)="clearSearch()"
+              aria-label="Clear search input"
+            >
+              <i class="bi bi-x-circle-fill"></i>
+            </button>
+          }
+          <button type="submit" class="search-submit-btn" aria-label="Submit search">
+            Search
+          </button>
+        </form>
+      </div>
+
+      <!-- 3. Desktop Navigation Links -->
+      <div class="nav-links d-none d-xl-flex">
+        <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ i18n.t('nav.home') }}</a>
+        <a routerLink="/shop" routerLinkActive="active">{{ i18n.t('nav.shop') }}</a>
+        <a routerLink="/sales" routerLinkActive="active">{{ i18n.t('nav.deals') }}</a>
+        <a routerLink="/global-cuisine" routerLinkActive="active">{{ i18n.t('nav.cuisine') }}</a>
+        <a routerLink="/sunnah-recipes" routerLinkActive="active">{{ i18n.t('nav.sunnah') }}</a>
+        <a routerLink="/pakistani-desserts" routerLinkActive="active">{{ i18n.t('nav.desserts') }}</a>
+        <a routerLink="/atta-bakery" routerLinkActive="active">{{ i18n.t('nav.bakery') }}</a>
+        <a routerLink="/plants" routerLinkActive="active">{{ i18n.t('nav.plants') }}</a>
+        <a routerLink="/dairy-hub" routerLinkActive="active">{{ i18n.t('nav.dairy') }}</a>
+        <a routerLink="/monthly-packages" routerLinkActive="active">Packages</a>
+        <a routerLink="/suppliers" routerLinkActive="active">Suppliers</a>
+        <a routerLink="/nutrition" routerLinkActive="active">{{ i18n.t('nav.nutrition') }}</a>
+        <a routerLink="/contact" routerLinkActive="active">{{ i18n.t('nav.contact') }}</a>
+        @for (item of businessNavigation(); track item.label) {
+          <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+        }
+      </div>
+
+      <!-- 4. Quick Action Icons (Currency, Wishlist, Cart, Account, Settings, Hamburger) -->
+      <div class="nav-actions">
+        <!-- Currency Selector -->
+        <div class="currency-selector-box d-none d-sm-block">
+          <label for="navCurrencySelect" class="sr-only">Display Currency</label>
+          <select
+            id="navCurrencySelect"
+            class="currency-select"
+            [ngModel]="settings.currentCurrency()"
+            (ngModelChange)="onCurrencyChange($event)"
+            title="Switch Currency"
+          >
+            @for (entry of settings.regions; track entry.code) {
+              <option [value]="entry.currency">{{ entry.currency }} · {{ entry.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="lang-selector-box d-none d-sm-block">
+          <label for="navLangSelect" class="sr-only">Language</label>
+          <select
+            id="navLangSelect"
+            class="currency-select lang-select"
+            [ngModel]="i18n.currentLang()"
+            (ngModelChange)="onLangChange($event)"
+            title="Switch Language"
+          >
+            @for (lang of i18n.languages; track lang.code) {
+              <option [value]="lang.code">{{ lang.flag }} {{ lang.nameEn }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Wishlist Button -->
+        <a
+          class="action-btn wishlist-btn"
+          routerLink="/wishlist"
+          title="My Saved Items"
+          aria-label="Wishlist items"
+        >
+          <i class="bi bi-heart-fill action-icon"></i>
+          @if (wishlist.itemCount() > 0) {
+            <span class="action-badge" aria-label="{{ wishlist.itemCount() }} wishlist items">
+              {{ wishlist.itemCount() }}
+            </span>
+          }
+        </a>
+
+        <!-- Cart Button -->
+        <a
+          class="action-btn cart-btn"
+          routerLink="/cart"
+          title="Shopping Cart"
+          aria-label="Shopping Cart"
+        >
+          <i class="bi bi-bag-check-fill action-icon"></i>
+          <span class="action-badge cart-badge" aria-label="{{ cartService.cartCount() }} items in cart">
+            {{ cartService.cartCount() }}
+          </span>
+          <span class="cart-label d-none d-lg-inline">{{ i18n.t('nav.cart') }}</span>
+        </a>
+
+        <!-- Account Profile / Sign In -->
+        @if (currentUser(); as user) {
+          <div class="account-pill-wrapper">
+            <a
+              [routerLink]="dashboardPath()"
+              class="account-pill"
+              [title]="'Logged in as ' + (user.fullName || user.username) + ' (' + roleLabel() + ')'"
+            >
+              <i class="bi bi-person-check-fill"></i>
+              <span class="user-name d-none d-md-inline">{{ user.fullName || user.username }}</span>
+              <span class="role-badge">{{ roleLabel() }}</span>
+            </a>
+            <button
+              type="button"
+              class="logout-inline-btn"
+              (click)="logout()"
+              title="Sign Out"
+              aria-label="Sign out of account"
+            >
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+          </div>
+        } @else {
+          <a
+            routerLink="/login"
+            class="action-btn account-login-btn"
+            title="Sign In or Register"
+            aria-label="Account Login"
+          >
+            <i class="bi bi-person-circle action-icon"></i>
+            <span class="d-none d-lg-inline">Account</span>
+          </a>
+        }
+
+        <!-- Settings Quick Link -->
+        <a
+          routerLink="/settings"
+          class="action-btn settings-btn"
+          title="Theme &amp; Settings"
+          aria-label="Theme and Display Settings"
+        >
+          <i class="bi bi-gear-fill action-icon"></i>
+        </a>
+
+        <!-- Mobile Hamburger Button -->
+        <button
+          type="button"
+          class="hamburger-btn d-xl-none"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          aria-controls="mobileNavDrawer"
+          aria-label="Toggle navigation menu"
+        >
+          <span class="hamburger-bar" [class.open]="isMobileMenuOpen()"></span>
+          <span class="hamburger-bar" [class.open]="isMobileMenuOpen()"></span>
+          <span class="hamburger-bar" [class.open]="isMobileMenuOpen()"></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Navigation Drawer & Backdrop -->
+  @if (isMobileMenuOpen()) {
+    <div
+      class="mobile-backdrop"
+      (click)="closeMobileMenu()"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      id="mobileNavDrawer"
+      class="mobile-drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Mobile Navigation Menu"
+    >
+      <!-- Mobile Drawer Header -->
+      <div class="drawer-header">
+        <a class="brand brand-mobile" routerLink="/home" (click)="closeMobileMenu()">
+          <img
+            src="IMAGE/Velji%20Mart%20Healthy%20Living%20Logo.png"
+            alt="Velji Mart - Healthy Living, Naturally"
+            class="brand-logo-img"
+            width="1152"
+            height="768"
+          />
+        </a>
+        <button
+          type="button"
+          class="drawer-close-btn"
+          (click)="closeMobileMenu()"
+          aria-label="Close navigation menu"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+      <!-- Mobile Search Form -->
+      <div class="drawer-search">
+        <form (submit)="onSearch($event)" role="search">
+          <div class="drawer-search-input-box">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input
+              type="search"
+              class="drawer-search-input"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+              name="mobileQ"
+              placeholder="Search natural foods..."
+            />
+            <button type="submit" class="drawer-search-btn" aria-label="Search">
+              Go
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Mobile Navigation Links List -->
+      <nav class="drawer-nav">
+        <a
+          routerLink="/home"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="closeMobileMenu()"
+        >
+          <i class="bi bi-house-door-fill nav-icon"></i>
+          <span>Home</span>
+        </a>
+        <a routerLink="/shop" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-shop nav-icon"></i>
+          <span>Shop Catalog (186 Items)</span>
+        </a>
+        <a routerLink="/sales" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-tag-fill nav-icon"></i>
+          <span>Deals &amp; Special Sales</span>
+        </a>
+        <a routerLink="/global-cuisine" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-globe2 nav-icon"></i>
+          <span>Cuisines &amp; Recipes</span>
+        </a>
+        <a routerLink="/sunnah-recipes" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-moon-stars-fill nav-icon"></i>
+          <span>🕌 Sunnah Recipes</span>
+        </a>
+        <a routerLink="/pakistani-desserts" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-cup-hot-fill nav-icon"></i>
+          <span>🍮 Pakistani Desserts</span>
+        </a>
+        <a routerLink="/atta-bakery" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-basket-fill nav-icon"></i>
+          <span>🍞 Atta Bakery</span>
+        </a>
+        <a routerLink="/plants" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-flower1 nav-icon"></i>
+          <span>Plants &amp; Gardening 🌿</span>
+        </a>
+        <a routerLink="/dairy-hub" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-droplet-fill nav-icon"></i>
+          <span>Dairy Hub 🥛</span>
+        </a>
+        <a routerLink="/monthly-packages" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-box-seam-fill nav-icon"></i>
+          <span>Household Packages (1–6 Person)</span>
+        </a>
+        <a routerLink="/suppliers" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-geo-alt-fill nav-icon"></i>
+          <span>Organic Farm Suppliers Map</span>
+        </a>
+        <a routerLink="/nutrition" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-heart-pulse-fill nav-icon"></i>
+          <span>Nutrition &amp; Diet Guide</span>
+        </a>
+        <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-envelope-fill nav-icon"></i>
+          <span>Contact &amp; Customer Support</span>
+        </a>
+        @for (item of businessNavigation(); track item.label) {
+          <a [routerLink]="item.path" routerLinkActive="active" (click)="closeMobileMenu()">
+            <i class="bi bi-grid-1x2-fill nav-icon"></i>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+        <a routerLink="/wishlist" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-heart-fill nav-icon"></i>
+          <span>Wishlist ({{ wishlist.itemCount() }})</span>
+        </a>
+        <a routerLink="/cart" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-bag-check-fill nav-icon"></i>
+          <span>Shopping Cart ({{ cartService.cartCount() }})</span>
+        </a>
+        <a routerLink="/settings" routerLinkActive="active" (click)="closeMobileMenu()">
+          <i class="bi bi-palette-fill nav-icon"></i>
+          <span>Themes &amp; Settings</span>
+        </a>
+      </nav>
+
+      <!-- Mobile User Status & Account Section -->
+      <div class="drawer-footer">
+        @if (currentUser(); as user) {
+          <div class="drawer-user-card">
+            <div class="drawer-user-info">
+              <i class="bi bi-person-circle avatar-icon"></i>
+              <div>
+                <div class="drawer-user-name">{{ user.fullName || user.username }}</div>
+                <div class="drawer-user-role">{{ roleLabel() }} Account</div>
+              </div>
+            </div>
+            <div class="drawer-user-actions">
+              <a [routerLink]="dashboardPath()" (click)="closeMobileMenu()" class="drawer-portal-link">
+                My Dashboard &rarr;
+              </a>
+              <button type="button" class="drawer-logout-btn" (click)="logout()">
+                Log Out
+              </button>
+            </div>
+          </div>
+        } @else {
+          <a routerLink="/login" (click)="closeMobileMenu()" class="drawer-signin-btn">
+            <i class="bi bi-box-arrow-in-right"></i> Sign In to Account
+          </a>
+        }
+
+        <!-- Mobile Currency Selector -->
+        <div class="drawer-currency">
+          <label for="mobileCurrencySelect">Display Currency:</label>
+          <select
+            id="mobileCurrencySelect"
+            [ngModel]="settings.currentCurrency()"
+            (ngModelChange)="onCurrencyChange($event)"
+            class="currency-select-mobile"
+          >
+            @for (entry of settings.regions; track entry.code) {
+              <option [value]="entry.currency">{{ entry.flag }} {{ entry.currency }} · {{ entry.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Mobile Language Selector -->
+        <div class="drawer-currency">
+          <label for="mobileLangSelect">Language:</label>
+          <select
+            id="mobileLangSelect"
+            [ngModel]="i18n.currentLang()"
+            (ngModelChange)="onLangChange($event)"
+            class="currency-select-mobile"
+          >
+            @for (lang of i18n.languages; track lang.code) {
+              <option [value]="lang.code">{{ lang.flag }} {{ lang.nameEn }} ({{ lang.name }})</option>
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+  }
+</header>

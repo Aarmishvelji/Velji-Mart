@@ -1,0 +1,187 @@
+﻿<div class="login-wrapper">
+  <div class="login-card">
+    <nav class="portal-nav" aria-label="Portal Selection">
+      <button type="button" class="portal-tab" [class.active]="portal() === 'user'" (click)="setPortal('user')"><span>🛒</span> Customer</button>
+      <button type="button" class="portal-tab" [class.active]="portal() === 'delivery'" (click)="setPortal('delivery')"><span>🛵</span> Delivery</button>
+      <button type="button" class="portal-tab" [class.active]="portal() === 'supplier'" (click)="setPortal('supplier')"><span>🏢</span> Supplier</button>
+      <button type="button" class="portal-tab" [class.active]="portal() === 'admin'" (click)="setPortal('admin')"><span>🛡️</span> Admin</button>
+      <button type="button" class="portal-tab" [class.active]="portal() === 'finance'" (click)="setPortal('finance')"><span>💰</span> Finance</button>
+      <button type="button" class="portal-tab" [class.active]="portal() === 'staff'" (click)="setPortal('staff')"><span>🏢</span> Staff</button>
+    </nav>
+
+    @if (portal() === 'staff') {
+      <div class="finance-role-switcher" aria-label="Business role selector">
+        <select
+          [ngModel]="staffRole()"
+          (ngModelChange)="staffRole.set($event)"
+          name="staffRole"
+          aria-label="Select business role"
+        >
+          <option value="finance-manager">Finance Manager</option>
+          <option value="accounts">Accounts</option>
+          <option value="hr-manager">HR Manager</option>
+          <option value="purchase-manager">Purchase Manager</option>
+          <option value="sales-manager">Sales Manager</option>
+          <option value="store-keeper">Store Keeper</option>
+          <option value="inventory-controller">Inventory Controller</option>
+          <option value="inquiry-support">Inquiry / Support</option>
+          <option value="internal-auditor">Internal Auditor</option>
+          <option value="external-auditor">External Auditor</option>
+          <option value="compliance-officer">Compliance Officer</option>
+          <option value="report-viewer">Report Viewer</option>
+          <option value="employee">User / Employee</option>
+        </select>
+      </div>
+    }
+
+    @if (portal() === 'finance') {
+      <div class="finance-role-switcher" aria-label="Finance role selector">
+        <button type="button" [class.active]="financeRole() === 'cfo'" (click)="financeRole.set('cfo')">CFO</button>
+        <button type="button" [class.active]="financeRole() === 'accountant'" (click)="financeRole.set('accountant')">Accountant</button>
+        <button type="button" [class.active]="financeRole() === 'auditor'" (click)="financeRole.set('auditor')">Auditor</button>
+      </div>
+    }
+
+    <div class="login-header">
+      <div class="login-icon">{{ portalConfig().icon }}</div>
+      <div class="badge-role-pill" [class]="'badge-role-pill ' + portalConfig().badgeClass">{{ portalConfig().badgeText }}</div>
+      <h2 class="login-title">{{ portalConfig().title }}</h2>
+      <p class="login-subtitle">{{ portalConfig().subtitle }}</p>
+    </div>
+
+    <form (ngSubmit)="onLogin()">
+      @if (errorMessage) {
+        <div class="alert alert-danger" role="alert">⚠️ {{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="alert alert-success" role="status">✅ {{ successMessage }}</div>
+      }
+      @if (resetMessage) {
+        <div class="alert alert-success" role="status">{{ resetMessage }}</div>
+      }
+
+      <div class="form-group">
+        <label class="form-label" for="loginUsername">Username or Email</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input id="loginUsername" type="text" class="form-input" [placeholder]="portalConfig().placeholderId" [(ngModel)]="username" name="username" autocomplete="username" required />
+        </div>
+        <div class="forgot-password-row">
+          <button type="button" class="forgot-password" (click)="showForgotPasswordMessage()">Forgot password?</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input id="loginPassword" [type]="showPassword ? 'text' : 'password'" class="form-input" placeholder="Enter your password" [(ngModel)]="password" name="password" autocomplete="current-password" required />
+          <button type="button" class="toggle-password" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">{{ showPassword ? '🙈' : '👁️' }}</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login" [disabled]="isLoading">
+        @if (!isLoading) {
+          <span>Sign In to Portal</span>
+        } @else {
+          <span><span class="spinner"></span>Authenticating...</span>
+        }
+      </button>
+    </form>
+
+    <p class="register-link">
+      {{ portalConfig().registerPrompt }}
+      <a [routerLink]="portalConfig().registerLink">{{ portalConfig().registerText }}</a>
+    </p>
+
+    <div class="demo-section">
+      <p class="demo-title">Quick-Fill Demonstration Accounts</p>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge user">CUSTOMER</span>
+          <div class="demo-text"><strong>brahamdagh&#64;user.com</strong> / user123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillUser()">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge delivery">RIDER</span>
+          <div class="demo-text"><strong>delivery&#64;veljimart.com</strong> / delivery123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillDelivery()">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge supplier">VENDOR</span>
+          <div class="demo-text"><strong>supply&#64;greenvalley.pk</strong> / supplier123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillSupplier()">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge admin">SUPER ADMIN</span>
+          <div class="demo-text"><strong>superadmin&#64;veljimart.com</strong> / super-admin123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillSuperAdmin()">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge admin">ADMIN</span>
+          <div class="demo-text"><strong>aarmish&#64;admin.com</strong> / admin123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillAdmin()">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge finance">CFO</span>
+          <div class="demo-text"><strong>cfo&#64;veljimart.com</strong> / cfo123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillFinance('cfo')">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge finance">ACCOUNTANT</span>
+          <div class="demo-text"><strong>accountant&#64;veljimart.com</strong> / accountant123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillFinance('accountant')">Fill</button>
+      </div>
+
+      <div class="demo-row">
+        <div class="demo-info">
+          <span class="demo-badge finance">AUDITOR</span>
+          <div class="demo-text"><strong>auditor&#64;veljimart.com</strong> / auditor123</div>
+        </div>
+        <button type="button" class="btn-fill" (click)="fillFinance('auditor')">Fill</button>
+      </div>
+
+      @for (account of staffDemoAccounts; track account.role) {
+        <div class="demo-row">
+          <div class="demo-info">
+            <span class="demo-badge finance">{{ account.label }}</span>
+            <div class="demo-text"><strong>{{ account.username }}</strong> / {{ account.password }}</div>
+          </div>
+          <button type="button" class="btn-fill" (click)="fillStaff(account)">Fill</button>
+        </div>
+      }
+    </div>
+
+    <div class="portal-links-footer">
+      <div class="footer-pills">
+        <a routerLink="/welcome" class="footer-link">Welcome</a>
+        <a routerLink="/home" class="footer-link">← Store Home</a>
+        <a routerLink="/delivery-login" class="footer-link">Rider Portal</a>
+        <a routerLink="/supplier-login" class="footer-link">Supplier Portal</a>
+        <a routerLink="/admin-login" class="footer-link">Admin Portal</a>
+        <a routerLink="/finance-login" class="footer-link">Finance Portal</a>
+        <a routerLink="/staff-login" class="footer-link">Staff Portal</a>
+      </div>
+    </div>
+  </div>
+</div>

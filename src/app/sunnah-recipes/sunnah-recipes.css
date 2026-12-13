@@ -1,0 +1,234 @@
+/* ══ Sunnah Recipes Page ══════════════════════════════════════════════════ */
+
+.sr-page { min-height: 100vh; background: #fafaf8; }
+
+/* ── Hero ──────────────────────────────────────────────────────────────── */
+.sr-hero {
+  background: linear-gradient(135deg, #1a4731 0%, #2d7a4f 60%, #3d9e6a 100%);
+  padding: 60px 24px 48px;
+  text-align: center;
+  color: #fff;
+}
+.sr-hero-badge {
+  display: inline-block;
+  background: rgba(255,255,255,.18);
+  border: 1px solid rgba(255,255,255,.35);
+  padding: 6px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  letter-spacing: .5px;
+}
+.sr-hero h1 {
+  font-size: clamp(28px, 5vw, 46px);
+  font-weight: 800;
+  margin: 0 0 12px;
+}
+.sr-hero-sub {
+  max-width: 680px;
+  margin: 0 auto 20px;
+  font-size: 15px;
+  line-height: 1.65;
+  opacity: .88;
+}
+.sr-disclaimer-box {
+  display: inline-flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 10px;
+  padding: 12px 18px;
+  max-width: 700px;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: left;
+}
+.sr-disclaimer-box i { margin-top: 2px; flex-shrink: 0; }
+
+/* ── Filters ───────────────────────────────────────────────────────────── */
+.sr-filters {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid #e8e8e8;
+  padding: 14px 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.sr-filters-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sr-search {
+  width: 100%;
+  max-width: 380px;
+  padding: 10px 16px;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 24px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s;
+}
+.sr-search:focus { border-color: #2d7a4f; }
+.sr-cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-cat-btn {
+  padding: 7px 16px;
+  border: 1.5px solid #d8d8d8;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all .18s;
+  font-weight: 500;
+}
+.sr-cat-btn:hover { border-color: #2d7a4f; color: #2d7a4f; }
+.sr-cat-btn.active { background: #2d7a4f; color: #fff; border-color: #2d7a4f; }
+
+/* ── Grid ──────────────────────────────────────────────────────────────── */
+.sr-grid {
+  max-width: 1200px;
+  margin: 32px auto;
+  padding: 0 24px 60px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* ── Card ──────────────────────────────────────────────────────────────── */
+.sr-card {
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,.07);
+  border: 1px solid #eee;
+  transition: box-shadow .2s, transform .2s;
+}
+.sr-card:hover { box-shadow: 0 6px 24px rgba(45,122,79,.15); transform: translateY(-2px); }
+.sr-card--expanded { grid-column: span 1; }
+
+.sr-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sr-card-badge {
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #2d7a4f;
+  color: #fff;
+  white-space: nowrap;
+}
+.sr-card-badge.modern { background: #7b5ea7; }
+
+.sr-card-body { padding: 18px 20px 20px; }
+.sr-card-cat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: #2d7a4f; }
+.sr-card-title { font-size: 18px; font-weight: 700; color: #1a2e1a; margin: 0 0 4px; }
+.sr-card-urdu { font-size: 16px; color: #666; margin: 0 0 12px; font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; text-align: right; }
+
+.sr-meta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.sr-meta { font-size: 12px; color: #555; display: flex; align-items: center; gap: 4px; }
+.sr-diff[data-diff="Easy"] { color: #2e7d32; font-weight: 700; }
+.sr-diff[data-diff="Medium"] { color: #e65100; font-weight: 700; }
+.sr-diff[data-diff="Hard"] { color: #c62828; font-weight: 700; }
+
+.sr-ref {
+  font-size: 12px;
+  color: #5c4033;
+  background: #fff8e1;
+  border-left: 3px solid #f9a825;
+  padding: 8px 10px;
+  border-radius: 0 6px 6px 0;
+  margin-bottom: 4px;
+}
+.sr-ref-label { font-weight: 700; }
+.sr-ref-note { font-size: 12px; color: #795548; font-style: italic; margin: 4px 0 12px; line-height: 1.5; }
+
+.sr-expand-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: #f1f8f4;
+  border: 1.5px solid #2d7a4f;
+  border-radius: 10px;
+  color: #2d7a4f;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all .18s;
+  margin-top: 8px;
+}
+.sr-expand-btn:hover { background: #2d7a4f; color: #fff; }
+
+/* ── Expanded Details ─────────────────────────────────────────────────── */
+.sr-details { margin-top: 16px; border-top: 1px solid #eee; padding-top: 16px; }
+.sr-details h4 { font-size: 14px; font-weight: 700; color: #1a2e1a; margin: 14px 0 8px; }
+.sr-ingredients { padding-left: 20px; font-size: 13px; line-height: 1.8; color: #333; }
+.sr-ing-note { color: #888; }
+.sr-steps { padding-left: 20px; font-size: 13px; line-height: 1.9; color: #333; }
+.sr-steps li { margin-bottom: 4px; }
+.sr-cooking-methods { display: grid; gap: 10px; margin-top: 14px; }
+.sr-cooking-methods section { background: #f3f8f1; border: 1px solid #dbe8d8; border-radius: 10px; padding: 12px; }
+.sr-cooking-methods h5 { margin: 0 0 8px; color: #235f35; }
+.sr-cooking-methods p { margin: 4px 0; font-size: 12px; line-height: 1.55; color: #3d4a3f; }
+
+.sr-nutrition { background: #f8f9fa; border-radius: 10px; padding: 14px; margin-top: 12px; }
+.sr-nut-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 8px; }
+.sr-nut-item { background: #fff; border-radius: 8px; padding: 10px; text-align: center; border: 1px solid #e8e8e8; }
+.sr-nut-item span { display: block; font-size: 11px; color: #888; margin-bottom: 4px; }
+.sr-nut-item strong { font-size: 13px; color: #1a2e1a; }
+
+.sr-allergens {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #b71c1c;
+  background: #ffebee;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 12px;
+}
+.sr-allergens i { margin-top: 1px; flex-shrink: 0; }
+
+.sr-disclaimer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #33691e;
+  background: #f1f8e9;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+/* ── Empty ─────────────────────────────────────────────────────────────── */
+.sr-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 80px 24px;
+  color: #888;
+}
+.sr-empty span { font-size: 56px; display: block; margin-bottom: 16px; }
+.sr-empty p { font-size: 16px; }
+
+@media (max-width: 600px) {
+  .sr-hero { padding: 40px 16px 32px; }
+  .sr-grid { padding: 0 12px 40px; gap: 16px; }
+  .sr-filters { padding: 10px 12px; }
+}

@@ -1,0 +1,410 @@
+<div class="dairy-page">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="dairy-hero">
+    <div class="hero-content">
+      <div class="hero-badge">🥛 Velji Mart Dairy Hub</div>
+      <h1 class="hero-title">Dairy &amp; Milk Collection</h1>
+      <p class="hero-subtitle">
+        From fresh desi dahi to plant-based milks — explore our complete dairy guide with lactose
+        information, allergen labels, and nutritional facts.
+      </p>
+
+      <!-- Hero Stats -->
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">{{ stats().total }}</span>
+          <span class="stat-label">Products</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">{{ stats().available }}</span>
+          <span class="stat-label">In Stock</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">{{ stats().vegan }}</span>
+          <span class="stat-label">Plant-Based</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-num">{{ stats().lactoseFree }}</span>
+          <span class="stat-label">Lactose-Free</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">🥛</div>
+  </section>
+
+  <!-- ===== LACTOSE INFO BANNER ===== -->
+  <section class="lactose-banner">
+    <div class="lactose-banner-inner">
+      <h3><i class="bi bi-info-circle-fill"></i> Understanding Lactose</h3>
+      <div class="lactose-cards">
+        <div class="lc-card lc-high">
+          <span class="lc-dot"></span>
+          <div>
+            <strong>Contains Lactose</strong>
+            <p>Standard dairy. May cause discomfort in lactose-intolerant individuals.</p>
+          </div>
+        </div>
+        <div class="lc-card lc-low">
+          <span class="lc-dot"></span>
+          <div>
+            <strong>Low Lactose</strong>
+            <p>Fermented or reduced-lactose products (dahi, paneer). Often tolerated better.</p>
+          </div>
+        </div>
+        <div class="lc-card lc-free">
+          <span class="lc-dot"></span>
+          <div>
+            <strong>Lactose-Free</strong>
+            <p>Dairy-based but lactase enzyme added or removed to eliminate lactose.</p>
+          </div>
+        </div>
+        <div class="lc-card lc-dairy">
+          <span class="lc-dot"></span>
+          <div>
+            <strong>Dairy-Free</strong>
+            <p>No animal milk. Plant-based alternatives like almond, oat, soy, coconut.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <div class="dairy-layout">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="dairy-sidebar">
+      <div class="sidebar-header">
+        <h3><i class="bi bi-funnel-fill"></i> Filters</h3>
+        <button class="btn-clear" (click)="clearFilters()">Clear All</button>
+      </div>
+
+      <!-- Search -->
+      <div class="filter-group">
+        <label class="filter-label">Search</label>
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input
+            type="text"
+            class="search-input"
+            [(ngModel)]="searchTerm"
+            placeholder="Milk, dahi, ghee..."
+          />
+        </div>
+      </div>
+
+      <!-- Category -->
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        <div class="filter-pills">
+          <button
+            class="pill"
+            [class.pill-active]="selectedCategory === 'All'"
+            (click)="selectedCategory = 'All'"
+          >All</button>
+          @for (cat of dairy.categories; track cat) {
+            <button
+              class="pill"
+              [class.pill-active]="selectedCategory === cat"
+              (click)="selectedCategory = cat"
+            >{{ cat }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- Lactose Status -->
+      <div class="filter-group">
+        <label class="filter-label">Lactose Status</label>
+        <select class="filter-select" [(ngModel)]="selectedLactoseStatus">
+          <option value="All">All</option>
+          @for (status of dairy.lactoseStatuses; track status) {
+            <option [value]="status">{{ status }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Toggles -->
+      <div class="filter-group">
+        <label class="filter-label">Quick Filters</label>
+        <label class="toggle-row">
+          <input type="checkbox" [(ngModel)]="showVeganOnly" />
+          <span>Plant-Based / Vegan Only</span>
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" [(ngModel)]="showAvailableOnly" />
+          <span>In Stock at Velji Mart</span>
+        </label>
+      </div>
+
+      <!-- Results count -->
+      <div class="results-count">
+        <i class="bi bi-box-seam-fill"></i>
+        {{ filteredProducts().length }} product{{ filteredProducts().length !== 1 ? 's' : '' }} found
+      </div>
+    </aside>
+
+    <!-- PRODUCTS GRID -->
+    <main class="dairy-main">
+
+      @if (filteredProducts().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No products match your filters</h3>
+          <p>Try adjusting your search or clearing the filters.</p>
+          <button class="btn-primary" (click)="clearFilters()">Clear Filters</button>
+        </div>
+      }
+
+      @if (cartMessage()) {
+        <div class="results-count" role="status">{{ cartMessage() }}</div>
+      }
+
+      <div class="products-grid">
+        @for (product of filteredProducts(); track product.id) {
+          <article class="product-card" (click)="openModal(product)">
+
+            <!-- Product Image -->
+            <div class="card-image">
+              <img
+                [src]="getImageUrl(product.imageQuery)"
+                [alt]="product.name + ' - Natural dairy product'"
+                loading="lazy"
+                onerror="this.src='/assets/images/placeholder.svg'"
+              />
+              @if (!product.availableAt) {
+                <div class="unavailable-overlay">
+                  <span>Not Available</span>
+                </div>
+              }
+              @if (product.isVegan) {
+                <div class="vegan-badge">🌱 Vegan</div>
+              }
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <div class="card-category">{{ product.category }}</div>
+              <h3 class="card-title">{{ product.name }}</h3>
+              <p class="card-urdu">{{ product.urduName }}</p>
+              <p class="card-desc">{{ product.description.slice(0, 90) }}...</p>
+
+              <!-- Lactose Badge -->
+              <div class="card-badges">
+                <span class="lactose-badge" [class]="getLactoseBadgeClass(product.lactoseStatus)">
+                  {{ product.lactoseStatus }}
+                </span>
+                @if (product.isOrganic) {
+                  <span class="organic-badge">Organic</span>
+                }
+              </div>
+
+              <!-- Allergens -->
+              @if (product.allergens.length > 0) {
+                <div class="allergen-row">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                  <span>{{ product.allergens.join(', ') }}</span>
+                </div>
+              }
+
+              <!-- Price & Cart -->
+              <div class="card-footer">
+                <span class="price-range">{{ product.priceRange }}</span>
+                @if (product.availableAt) {
+                  <button
+                    class="btn-cart"
+                    [class.btn-added]="addedToCartId() === product.id"
+                    (click)="$event.stopPropagation(); addToCart(product)"
+                  >
+                    @if (addedToCartId() === product.id) {
+                      <i class="bi bi-check-lg"></i> Added
+                    } @else {
+                      <i class="bi bi-cart-plus-fill"></i> Add
+                    }
+                  </button>
+                } @else {
+                  <span class="btn-unavailable">Unavailable</span>
+                }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </main>
+  </div>
+
+  <!-- ===== DETAIL MODAL ===== -->
+  @if (selectedProduct(); as product) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeModal()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+
+        <div class="modal-content">
+          <!-- Modal Header -->
+          <div class="modal-header">
+            <div class="modal-img">
+              <img
+                [src]="getImageUrl(product.imageQuery)"
+                [alt]="product.name + ' - Natural dairy product'"
+                onerror="this.src='/assets/images/placeholder.svg'"
+              />
+            </div>
+            <div class="modal-title-block">
+              <div class="modal-category">{{ product.category }} · {{ product.subCategory }}</div>
+              <h2>{{ product.name }}</h2>
+              <p class="modal-urdu">{{ product.urduName }}</p>
+              <p class="modal-origin"><i class="bi bi-geo-alt-fill"></i> {{ product.origin }}</p>
+
+              <div class="modal-badges">
+                <span class="lactose-badge" [class]="getLactoseBadgeClass(product.lactoseStatus)">
+                  {{ product.lactoseStatus }}
+                </span>
+                @if (product.isVegan) { <span class="organic-badge" style="background:#e8f5e9;color:#1b5e20">🌱 Vegan</span> }
+                @if (product.isOrganic) { <span class="organic-badge">🌿 Organic</span> }
+                <span [class]="product.availableAt ? 'availability-badge avail' : 'availability-badge unavail'">
+                  {{ product.availableAt ? '✓ Available at Velji Mart' : '✗ Not Currently Available' }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="modal-body">
+
+            <!-- Description -->
+            <div class="modal-section">
+              <h4>About</h4>
+              <p>{{ product.description }}</p>
+            </div>
+
+            <!-- Lactose Detail -->
+            <div class="modal-section lactose-section">
+              <h4><i class="bi bi-droplet-fill"></i> Lactose Information</h4>
+              <div class="lactose-detail">
+                <div class="ld-item">
+                  <span class="ld-label">Status</span>
+                  <span class="lactose-badge" [class]="getLactoseBadgeClass(product.lactoseStatus)">
+                    {{ product.lactoseStatus }}
+                  </span>
+                </div>
+                @if (product.lactoseLevel >= 0) {
+                  <div class="ld-item">
+                    <span class="ld-label">Lactose Content</span>
+                    <span class="ld-value">
+                      {{ product.lactoseLevel === 0 ? 'None (0g)' : product.lactoseLevel + 'g per 100ml/100g' }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Nutrition -->
+            <div class="modal-section">
+              <h4><i class="bi bi-bar-chart-fill"></i> Nutrition Per 100ml/100g</h4>
+              <div class="nutrition-grid">
+                <div class="nut-item">
+                  <span class="nut-val">{{ product.nutritionPer100.calories }}</span>
+                  <span class="nut-label">Calories (kcal)</span>
+                </div>
+                <div class="nut-item">
+                  <span class="nut-val">{{ product.nutritionPer100.protein }}g</span>
+                  <span class="nut-label">Protein</span>
+                </div>
+                <div class="nut-item">
+                  <span class="nut-val">{{ product.nutritionPer100.fat }}g</span>
+                  <span class="nut-label">Fat</span>
+                </div>
+                <div class="nut-item">
+                  <span class="nut-val">{{ product.nutritionPer100.carbs }}g</span>
+                  <span class="nut-label">Carbs</span>
+                </div>
+                <div class="nut-item">
+                  <span class="nut-val">{{ product.nutritionPer100.calcium }}mg</span>
+                  <span class="nut-label">Calcium</span>
+                </div>
+                @if (product.nutritionPer100.vitaminD) {
+                  <div class="nut-item">
+                    <span class="nut-val">{{ product.nutritionPer100.vitaminD }} IU</span>
+                    <span class="nut-label">Vitamin D</span>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <!-- Allergens -->
+            <div class="modal-section">
+              <h4><i class="bi bi-exclamation-triangle-fill"></i> Allergen Information</h4>
+              <div class="allergen-tags">
+                @for (a of product.allergens; track a) {
+                  <span class="allergen-tag">{{ a }}</span>
+                }
+                @if (product.allergens.length === 0) {
+                  <span class="no-allergen">No major allergens listed</span>
+                }
+              </div>
+            </div>
+
+            <!-- Benefits -->
+            <div class="modal-section">
+              <h4><i class="bi bi-stars"></i> Key Properties</h4>
+              <ul class="benefits-list">
+                @for (b of product.benefits; track b) {
+                  <li><i class="bi bi-check-circle-fill"></i> {{ b }}</li>
+                }
+              </ul>
+            </div>
+
+            <!-- Storage & Shelf Life -->
+            <div class="modal-section">
+              <h4><i class="bi bi-thermometer-half"></i> Storage &amp; Shelf Life</h4>
+              <div class="storage-grid">
+                <div class="sg-item">
+                  <i class="bi bi-clock-history"></i>
+                  <span><strong>Shelf Life:</strong> {{ product.shelfLife }}</span>
+                </div>
+                <div class="sg-item">
+                  <i class="bi bi-box-seam"></i>
+                  <span><strong>Storage:</strong> {{ product.storageInfo }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Price & CTA -->
+            <div class="modal-cta">
+              <div class="price-display">
+                <span class="price-label">Price Range:</span>
+                <span class="price-value">{{ product.priceRange }}</span>
+              </div>
+              @if (product.availableAt) {
+                <button
+                  class="btn-primary-lg"
+                  [class.btn-added]="addedToCartId() === product.id"
+                  (click)="addToCart(product)"
+                >
+                  @if (addedToCartId() === product.id) {
+                    <i class="bi bi-check-circle-fill"></i> Added to Cart!
+                  } @else {
+                    <i class="bi bi-cart-plus-fill"></i> Add to Cart
+                  }
+                </button>
+                <a routerLink="/shop" class="btn-secondary-lg" (click)="closeModal()">
+                  <i class="bi bi-shop"></i> Browse Shop
+                </a>
+              } @else {
+                <div class="unavailable-msg">
+                  <i class="bi bi-exclamation-circle-fill"></i>
+                  This product is not currently stocked at Velji Mart.
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,186 @@
+<div class="inventory-management-page">
+  <header class="topbar">
+    <nav class="navbar container">
+      <a class="brand" routerLink="/home">
+        <span class="brand-mark">V</span>
+        <span>Velji Mart</span>
+      </a>
+      <div class="nav-links">
+        <a routerLink="/home" routerLinkActive="active">Home</a>
+        <a routerLink="/shop" routerLinkActive="active">Shop</a>
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+        <a routerLink="/inventory" routerLinkActive="active">Inventory</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container page-shell">
+    <section class="page-header">
+      <div>
+        <span class="eyebrow">Operations</span>
+        <h1>Inventory Management</h1>
+      </div>
+      <a class="back-link" routerLink="/admin">Back to dashboard</a>
+    </section>
+
+    <section class="summary-grid">
+      <article class="stat-card">
+        <span>Total active products</span>
+        <strong>{{ summaryData.totalActiveProducts }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Total stock quantity</span>
+        <strong>{{ summaryData.totalStockQuantity }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Low-stock products</span>
+        <strong>{{ summaryData.lowStockProducts }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Out-of-stock products</span>
+        <strong>{{ summaryData.outOfStockProducts }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Awaiting approval</span>
+        <strong>{{ summaryData.productsAwaitingApproval }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Recently received</span>
+        <strong>{{ summaryData.recentlyReceivedProducts }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Expiring / perishable</span>
+        <strong>{{ summaryData.expiringProducts }}</strong>
+      </article>
+      <article class="stat-card accent">
+        <span>Total inventory purchase value</span>
+        <strong>{{ formatCurrency(summaryData.totalInventoryPurchaseValue) }}</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Inventory overview</h2>
+        <button type="button" class="primary-button" (click)="startNewProduct()">Add product</button>
+      </div>
+
+      <div class="filters-row">
+        <label>
+          Search
+          <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="refresh()" placeholder="Search by product or SKU" />
+        </label>
+        <label>
+          Category
+          <select [(ngModel)]="selectedCategory" (ngModelChange)="refresh()">
+            @for (category of categories; track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Supplier
+          <select [(ngModel)]="selectedSupplier" (ngModelChange)="refresh()">
+            @for (supplier of suppliers; track supplier) {
+              <option [value]="supplier">{{ supplier }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Stock status
+          <select [(ngModel)]="selectedStatus" (ngModelChange)="refresh()">
+            <option value="All">All</option>
+            <option value="In Stock">In Stock</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </label>
+      </div>
+
+      @if (isProductFormOpen) {
+        <form class="product-editor" (ngSubmit)="saveProduct()">
+          <div class="product-editor-heading">
+            <h3>{{ productForm.id === null ? 'Add product' : 'Edit ' + productForm.name }}</h3>
+            <button type="button" class="secondary-button" (click)="cancelProductEdit()">Cancel</button>
+          </div>
+          <div class="product-editor-grid">
+            <label>Product name<input name="productName" [(ngModel)]="productForm.name" required /></label>
+            <label>Category
+              <select name="productCategory" [(ngModel)]="productForm.category" required>
+                @for (category of categories; track category) {
+                  @if (category !== 'All') {
+                    <option [value]="category">{{ category }}</option>
+                  }
+                }
+              </select>
+            </label>
+            <label>Price (PKR)<input name="productPrice" type="number" min="1" max="500" [(ngModel)]="productForm.price" required /></label>
+            <label>Unit<input name="productUnit" [(ngModel)]="productForm.unit" required /></label>
+            <label>Stock quantity<input name="productStock" type="number" min="0" [(ngModel)]="productForm.stock" required /></label>
+            <label>Image URL or path<input name="productImage" [(ngModel)]="productForm.image" /></label>
+            <label>SKU<input name="productSku" [(ngModel)]="productForm.sku" /></label>
+            <label>Barcode<input name="productBarcode" [(ngModel)]="productForm.barcode" /></label>
+            <label>Cheese type<input name="cheeseType" [(ngModel)]="productForm.cheeseType" /></label>
+            <label>Texture<input name="productTexture" [(ngModel)]="productForm.texture" /></label>
+            <label>Milk source<input name="productMilkSource" [(ngModel)]="productForm.milkSource" /></label>
+            <label>Country of origin<input name="productOrigin" [(ngModel)]="productForm.countryOfOrigin" /></label>
+            <label>Available weights (comma separated)<input name="productWeights" [(ngModel)]="productForm.availableWeights" /></label>
+            <label>Uses (comma separated)<input name="productUses" [(ngModel)]="productForm.uses" /></label>
+            <label>Manufacturing date<input name="manufacturingDate" type="date" [(ngModel)]="productForm.manufacturingDate" /></label>
+            <label>Expiry date<input name="expiryDate" type="date" [(ngModel)]="productForm.expiryDate" /></label>
+            <label>Supplier information<input name="supplierInfo" [(ngModel)]="productForm.supplierInfo" /></label>
+            <label>Allergen information<input name="allergenInfo" [(ngModel)]="productForm.allergenInfo" /></label>
+            <label class="wide-field">Short description<textarea name="productDescription" [(ngModel)]="productForm.description" required></textarea></label>
+            <label class="wide-field">Detailed description<textarea name="detailedDescription" [(ngModel)]="productForm.detailedDescription"></textarea></label>
+            <label class="wide-field">Ingredients<textarea name="productIngredients" [(ngModel)]="productForm.ingredients" required></textarea></label>
+            <label class="wide-field">Storage instructions<textarea name="storageInstructions" [(ngModel)]="productForm.storageInstructions"></textarea></label>
+          </div>
+          <p class="form-message" aria-live="polite">{{ productFormMessage }}</p>
+          <button type="submit" class="primary-button">{{ productForm.id === null ? 'Add product' : 'Save changes' }}</button>
+        </form>
+      } @else if (productFormMessage) {
+        <p class="form-message" aria-live="polite">{{ productFormMessage }}</p>
+      }
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th>Unit</th>
+              <th>Qty</th>
+              <th>Reorder</th>
+              <th>Purchase cost</th>
+              <th>Selling price</th>
+              <th>Status</th>
+              <th>Last movement</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products; track product.productId) {
+              <tr>
+                <td><img [src]="product.image || 'assets/images/velji-mart-icon.svg'" [alt]="product.name + ' - Velji Mart inventory product'" (error)="onImageError($event)" /></td>
+                <td>{{ product.name }}</td>
+                <td>{{ product.sku }}</td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.supplier }}</td>
+                <td>{{ product.unit }}</td>
+                <td>{{ product.availableQuantity }}</td>
+                <td>{{ product.reorderLevel }}</td>
+                <td>{{ formatCurrency(product.purchaseCost) }}</td>
+                <td>{{ formatCurrency(product.sellingPrice) }}</td>
+                <td><span class="status-pill" [class]="getStatusClass(product.stockStatus)">{{ product.stockStatus }}</span></td>
+                <td>{{ product.lastStockMovement }}</td>
+                <td><button type="button" class="secondary-button" (click)="editProduct(product.productId)">Edit</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>

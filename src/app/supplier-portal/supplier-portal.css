@@ -1,0 +1,367 @@
+.supplier-portal-page {
+  min-height: 100vh;
+  background-color: var(--vm-bg);
+  color: var(--vm-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.portal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--vm-border);
+  margin-bottom: 1.5rem;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.brand-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--vm-text);
+  letter-spacing: 0.5px;
+}
+
+.brand-sub {
+  font-size: 0.78rem;
+  color: var(--vm-primary);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.supplier-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  padding: 4px 10px;
+  background: var(--vm-card);
+  border: 1px solid var(--vm-border);
+  border-radius: 999px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.header-link {
+  color: var(--vm-text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.btn-logout {
+  padding: 0.4rem 0.9rem;
+  background: transparent;
+  color: #ef4444;
+  border: 1px solid #ef4444;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-logout:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+.portal-heading h1 {
+  margin: 0 0 6px;
+  font-size: 1.6rem;
+  color: var(--vm-text);
+}
+
+.portal-heading p {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: var(--vm-text-muted);
+}
+
+/* Metrics Grid */
+.portal-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metric-card {
+  background: var(--vm-card);
+  border: 1px solid var(--vm-border);
+  border-radius: 12px;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--vm-text-muted);
+}
+
+.metric-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--vm-text);
+  margin: 4px 0 2px;
+}
+
+.metric-sub {
+  font-size: 0.74rem;
+  color: var(--vm-text-muted);
+}
+
+.metric-card.highlight {
+  border-left: 4px solid var(--vm-primary);
+}
+
+/* Nav Tabs */
+.portal-tabs-nav {
+  display: flex;
+  gap: 6px;
+  background: var(--vm-card);
+  border: 1px solid var(--vm-border);
+  padding: 6px;
+  border-radius: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.portal-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.6rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--vm-text-muted);
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.portal-tab-btn.active {
+  background: var(--vm-primary);
+  color: var(--vm-primary-text);
+}
+
+/* Order Cards */
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order-card {
+  background: var(--vm-card);
+  border: 1px solid var(--vm-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.po-code {
+  font-family: monospace;
+  font-weight: 800;
+  font-size: 0.88rem;
+  background: var(--vm-border);
+  padding: 2px 7px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+
+.status-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+
+.order-total {
+  font-size: 1.15rem;
+  color: var(--vm-text);
+}
+
+.order-meta-row {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--vm-text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.order-notes-box {
+  background: var(--vm-bg);
+  padding: 0.6rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-style: italic;
+  margin-bottom: 0.75rem;
+}
+
+.order-items-table table,
+.portal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.order-items-table th,
+.order-items-table td,
+.portal-table th,
+.portal-table td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--vm-border);
+  text-align: left;
+}
+
+.order-items-table th,
+.portal-table th {
+  background: var(--vm-table-header-bg);
+  font-weight: 700;
+}
+
+.order-footer {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--vm-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-dispatch {
+  padding: 0.6rem 1.25rem;
+  background: var(--vm-primary);
+  color: var(--vm-primary-text);
+  border: 1px solid var(--vm-primary);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.dispatch-msg {
+  color: #0284c7;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+.delivered-msg {
+  color: #16a34a;
+  font-weight: 600;
+  font-size: 0.86rem;
+}
+
+/* Profile Form */
+.profile-card {
+  background: var(--vm-card);
+  border: 1px solid var(--vm-border);
+  border-radius: 12px;
+  padding: 1.75rem;
+}
+
+.profile-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.3rem;
+  color: var(--vm-text);
+}
+
+.form-row-dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .form-row-dual {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--vm-input-border);
+  background: var(--vm-input-bg);
+  color: var(--vm-input-text);
+  border-radius: 6px;
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.banking-summary {
+  background: var(--vm-bg);
+  border: 1px solid var(--vm-border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1.5rem 0;
+}
+
+.banking-summary h3 {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--vm-text);
+}
+
+.banking-summary p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  color: var(--vm-text-muted);
+}
+
+.bank-details-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+  font-size: 0.84rem;
+}
+
+.btn-save-profile {
+  padding: 0.7rem 1.5rem;
+  background: var(--vm-primary);
+  color: var(--vm-primary-text);
+  border: 1px solid var(--vm-primary);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}

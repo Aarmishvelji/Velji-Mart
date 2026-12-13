@@ -1,0 +1,48 @@
+<main class="business-shell">
+  <header class="business-header">
+    <div>
+      <p class="eyebrow">Velji Mart Business Portal</p>
+      <h1>{{ roleName() }} Dashboard</h1>
+      <p class="summary">{{ role()?.summary ?? 'Role-specific business workspace.' }}</p>
+    </div>
+    <a class="sign-out" routerLink="/login" (click)="logout()">Sign out</a>
+  </header>
+
+  <nav class="module-nav" aria-label="Authorized business modules">
+    @for (item of navigation(); track item.label) {
+      <a [routerLink]="item.path">{{ item.label }}</a>
+    }
+  </nav>
+
+  <section class="notice" role="note">
+    <strong>Prototype mode:</strong>
+    permissions and dashboard navigation are stored in this browser. Sensitive business data and access
+    decisions must be served and verified by an authenticated backend before production use.
+  </section>
+
+  <section class="responsibility-grid" aria-label="Role responsibilities">
+    @for (card of responsibilityCards(); track card.label) {
+      <article class="responsibility-card">
+        <h2>{{ card.label }}</h2>
+        <p>{{ card.detail }}</p>
+      </article>
+    }
+  </section>
+
+  <section class="module-grid" aria-label="Modules available to this role">
+    @for (module of modules(); track module.name) {
+      <a class="module-card" [routerLink]="module.path">
+        <span class="module-name">{{ module.name }}</span>
+        <span class="module-actions">
+          @if (module.actions.length) {
+            Permitted: {{ module.actions.join(', ') }}
+          } @else {
+            Read-only
+          }
+        </span>
+      </a>
+    } @empty {
+      <p class="empty-state">No business modules are assigned to this role.</p>
+    }
+  </section>
+</main>

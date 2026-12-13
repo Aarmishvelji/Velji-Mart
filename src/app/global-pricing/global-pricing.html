@@ -1,0 +1,418 @@
+<div class="global-pricing-shell">
+  <header class="workspace-header">
+    <a class="brand" routerLink="/admin" aria-label="Velji Mart ERP home">
+      <span class="brand-mark">V</span>
+      <span>Velji<span>Mart</span><small>ERP · Global Pricing</small></span>
+    </a>
+    <div class="header-actions">
+      <span class="prototype-tag">LOCAL PROTOTYPE · NOT PRODUCTION ENFORCED</span>
+      <span class="user-chip">{{ currentUser()?.username }} · {{ currentUser()?.role }}</span>
+      <a routerLink="/admin" class="back-link">Admin home</a>
+    </div>
+  </header>
+
+  <div class="workspace-layout">
+    <aside class="workspace-sidebar">
+      <div class="sidebar-title">Pricing operations</div>
+      <nav aria-label="Global pricing navigation">
+        @for (tab of tabs; track tab.id) {
+          <button type="button" class="side-link" [class.active]="activeTab() === tab.id" (click)="setTab(tab.id)">
+            <span class="nav-dot" [class.active-dot]="activeTab() === tab.id"></span>
+            {{ tab.label }}
+            @if (tab.id === 'approvals' && stats().pending > 0) {
+              <span class="nav-count">{{ stats().pending }}</span>
+            }
+          </button>
+        }
+      </nav>
+      <div class="sidebar-warning">
+        <strong>Prototype mode</strong>
+        <span>Records are stored in this browser only. Server authorization, SQL transactions and shared approval controls are not active.</span>
+      </div>
+    </aside>
+
+    <main class="workspace-main">
+      <section class="page-toolbar">
+        <div>
+          <p class="eyebrow">ERP / Government Pricing</p>
+          <h1>Global Government Price Management</h1>
+          <p class="page-subtitle">Country-specific price lists, source review, bulk previews and maker-checker workflow.</p>
+        </div>
+        <label class="country-picker">
+          <span>Pricing country</span>
+          <select [ngModel]="selectedCountryCode()" (ngModelChange)="selectCountry($event)">
+            @for (country of pricing.countries(); track country.id) {
+              <option [value]="country.id">{{ country.name }} · {{ country.currency }}</option>
+            }
+          </select>
+        </label>
+      </section>
+
+      @if (message()) { <div class="flash success" role="status">{{ message() }}</div> }
+      @if (error()) { <div class="flash danger" role="alert">{{ error() }}</div> }
+      @if (importMessage()) { <div class="flash info" role="status">{{ importMessage() }}</div> }
+
+      @if (activeTab() === 'dashboard') {
+        <section class="dashboard-view">
+          <div class="regulation-banner">
+            <div class="banner-icon">◎</div>
+            <div>
+              <strong>{{ currentCountry()?.name }} · {{ currentCountry()?.isoCode }} · {{ currentCountry()?.currency }}</strong>
+              <p>
+                @if (currentCountry()?.authority) {
+                  Authority: {{ currentCountry()?.authority }}
+                } @else {
+                  Authority not configured. No government price data is presumed for this country.
+                }
+              </p>
+            </div>
+            <button type="button" class="button button-outline" (click)="setTab('countries')">Configure country</button>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card"><span>Countries configured</span><strong>{{ stats().countries }}</strong><small>Authority and source URL recorded</small></article>
+            <article class="stat-card"><span>Regulated product records</span><strong>{{ stats().regulatedProducts }}</strong><small>Country-specific approved records</small></article>
+            <article class="stat-card"><span>Official price records</span><strong>{{ stats().officialRecords }}</strong><small>Approved with a reference</small></article>
+            <article class="stat-card highlight"><span>Pending updates</span><strong>{{ stats().pending }}</strong><small>Awaiting an independent checker</small></article>
+            <article class="stat-card"><span>Approved changes</span><strong>{{ stats().approved }}</strong><small>Historical approval record retained</small></article>
+            <article class="stat-card"><span>Rejected changes</span><strong>{{ stats().rejected }}</strong><small>Reason retained in history</small></article>
+            <article class="stat-card warning"><span>Expired price records</span><strong>{{ stats().expired }}</strong><small>Review before applying</small></article>
+            <article class="stat-card"><span>Need price review</span><strong>{{ stats().review }}</strong><small>No country price recorded</small></article>
+          </div>
+
+          <div class="dashboard-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><p class="eyebrow">Trend</p><h2>Approved price changes · last 6 months</h2></div><span class="chart-caption">Approved events</span></div>
+              <div class="month-chart">
+                @for (month of monthlyBars(); track month.label) {
+                  <div class="month-column">
+                    <span class="bar-count">{{ month.count }}</span>
+                    <div class="month-track"><span class="month-bar" [style.height.%]="month.count / maxMonthlyCount() * 100"></span></div>
+                    <span class="month-label">{{ month.label }}</span>
+                  </div>
+                }
+              </div>
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><p class="eyebrow">Coverage</p><h2>Country-wise approved changes</h2></div></div>
+              @if (countryBars().length) {
+                <div class="horizontal-chart">
+                  @for (bar of countryBars(); track bar.label) {
+                    <div class="chart-row"><span>{{ bar.label }}</span><div class="chart-track"><i [style.width.%]="bar.width"></i></div><strong>{{ bar.count }}</strong></div>
+                  }
+                </div>
+              } @else { <p class="empty-note">Approved price changes will appear here. No sample values are included.</p> }
+            </article>
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><p class="eyebrow">Product mix</p><h2>Category-wise price changes</h2></div></div>
+              @if (categoryBars().length) {
+                <div class="horizontal-chart">
+                  @for (bar of categoryBars(); track bar.label) {
+                    <div class="chart-row"><span>{{ bar.label }}</span><div class="chart-track"><i [style.width.%]="bar.width"></i></div><strong>{{ bar.count }}</strong></div>
+                  }
+                </div>
+              } @else { <p class="empty-note">Category trend data appears after approved changes.</p> }
+            </article>
+            <article class="panel action-panel">
+              <div class="panel-heading"><div><p class="eyebrow">Country register</p><h2>Configured markets</h2></div><button class="text-action" type="button" (click)="setTab('countries')">Manage →</button></div>
+              <div class="country-list">
+                @for (country of pricing.countries(); track country.id) {
+                  <button type="button" class="country-row" (click)="selectCountry(country.id); setTab('prices')">
+                    <span class="country-code">{{ country.isoCode }}</span>
+                    <span><strong>{{ country.name }}</strong><small>{{ country.currency }} · {{ country.authority || 'Authority not configured' }}</small></span>
+                    <span class="chevron">›</span>
+                  </button>
+                }
+              </div>
+            </article>
+          </div>
+          <p class="chart-footnote">Charts report only saved local prototype approval events. They are not sourced from government systems.</p>
+        </section>
+      }
+
+      @if (activeTab() === 'countries') {
+        <section class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">Jurisdiction register</p><h2>Countries, authorities & official sources</h2></div>
+            @if (canManage()) { <button type="button" class="button button-primary" (click)="openCountry()">＋ Add country</button> }
+          </div>
+          <p class="section-note">Country/currency metadata is a setup list only. Authorities, regulations, price controls and official source links remain blank until configured and verified by your team.</p>
+          <div class="country-table-wrap">
+            <table class="data-table country-table">
+              <thead><tr><th>Country</th><th>Currency</th><th>Government authority</th><th>Price control</th><th>Regulation period</th><th>Official source / reference</th><th>Manage</th></tr></thead>
+              <tbody>
+                @for (country of pricing.countries(); track country.id) {
+                  <tr>
+                    <td><strong>{{ country.name }}</strong><small>{{ country.isoCode }}</small></td>
+                    <td>{{ country.currencySymbol }} <small>{{ country.currency }}</small></td>
+                    <td>{{ country.authority || 'Not configured' }}</td>
+                    <td><span class="status-pill neutral">{{ country.controlType === 'unconfigured' ? 'Not configured' : country.controlType }}</span><small>{{ country.applicableCategories.length }} categories · {{ country.verificationStatus }}</small></td>
+                    <td>{{ country.effectiveDate || '—' }}<small>Expires: {{ country.expiryDate || 'Not set' }}</small></td>
+                    <td>
+                      @if (country.sourceUrl) { <a [href]="country.sourceUrl" target="_blank" rel="noopener noreferrer">{{ country.sourceUrl }}</a> }
+                      @else { <span>Source URL not recorded</span> }
+                      <small>{{ country.notificationReference || 'No notification reference' }}</small>
+                      @if (country.documentName && country.documentDataUrl) { <a [href]="country.documentDataUrl" [download]="country.documentName">Notification document</a> }
+                    </td>
+                    <td>
+                      @if (canManage()) { <button class="button button-small" type="button" (click)="openCountry(country)">Edit configuration</button> }
+                      @else { <span class="muted">View only</span> }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="source-workflow">
+            <div><span class="step-number">01</span><strong>Connect/import</strong><small>Configure a trusted source or stage a country CSV.</small></div>
+            <div><span class="step-number">02</span><strong>Verify</strong><small>Confirm jurisdiction, currency, dates and notification.</small></div>
+            <div><span class="step-number">03</span><strong>Approve</strong><small>Finance checker reviews before any country record updates.</small></div>
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 'prices') {
+        <section class="panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">{{ currentCountry()?.name }} · {{ currentCountry()?.currency }}</p><h2>Country product price list</h2></div>
+            <div class="heading-actions"><button type="button" class="button button-outline" (click)="downloadCountryCsv()">Export CSV</button><button type="button" class="button button-outline" (click)="setTab('bulk')">Import / bulk update</button></div>
+          </div>
+          <div class="filter-grid">
+            <label class="search-control"><span>Search product / SKU / brand / supplier / source</span><input type="search" [ngModel]="searchText()" (ngModelChange)="searchText.set($event)" placeholder="Search catalogue" /></label>
+            <label><span>Category</span><select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)"><option>All</option>@for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }</select></label>
+            <label><span>Brand</span><select [ngModel]="brandFilter()" (ngModelChange)="brandFilter.set($event)"><option>All</option>@for (brand of brands(); track brand) { <option [value]="brand">{{ brand }}</option> }</select></label>
+            <label><span>Supplier</span><select [ngModel]="supplierFilter()" (ngModelChange)="supplierFilter.set($event)"><option>All</option>@for (supplier of suppliers(); track supplier) { <option [value]="supplier">{{ supplier }}</option> }</select></label>
+            <label><span>Government authority</span><select [ngModel]="authorityFilter()" (ngModelChange)="authorityFilter.set($event)"><option>All</option>@if (currentCountry()?.authority) { <option [value]="currentCountry()?.authority">{{ currentCountry()?.authority }}</option> }</select></label>
+            <label><span>Price status</span><select [ngModel]="priceStatusFilter()" (ngModelChange)="priceStatusFilter.set($event)"><option>All</option><option value="unverified">Unverified</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="expired">Expired</option><option value="market">Market</option></select></label>
+            <label><span>Regulation type</span><select [ngModel]="regulationFilter()" (ngModelChange)="regulationFilter.set($event)"><option>All</option><option value="maximum">Maximum</option><option value="minimum">Minimum</option><option value="fixed">Fixed</option><option value="controlled">Controlled</option><option value="market">Market</option><option value="unconfigured">Not configured</option></select></label>
+            <label><span>Currency</span><select [ngModel]="currencyFilter()" (ngModelChange)="currencyFilter.set($event)"><option>All</option><option [value]="currentCountry()?.currency">{{ currentCountry()?.currency }}</option></select></label>
+            <label><span>State / province scope</span><input [ngModel]="province()" (ngModelChange)="province.set($event)" placeholder="Countrywide if blank" /></label>
+            <label><span>City scope</span><input [ngModel]="city()" (ngModelChange)="city.set($event)" placeholder="All cities if blank" /></label>
+            <label><span>Effective from</span><input type="date" [ngModel]="effectiveFromFilter()" (ngModelChange)="effectiveFromFilter.set($event)" /></label>
+            <label><span>Effective to</span><input type="date" [ngModel]="effectiveToFilter()" (ngModelChange)="effectiveToFilter.set($event)" /></label>
+          </div>
+          <div class="selection-toolbar">
+            <span>{{ filteredProducts().length }} products · {{ selectedProductIds().length }} selected</span>
+            <div><button type="button" class="text-action" (click)="selectAllVisible()">Select all visible</button><button type="button" class="text-action" (click)="clearSelection()">Deselect all</button></div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table price-table">
+              <thead><tr><th class="check-cell">Select</th><th>Product / SKU</th><th>Category / brand / supplier</th><th>Location scope</th><th>Current selling</th><th>Official price / limits</th><th>Tax / duty</th><th>Currency</th><th>Regulation / source</th><th>Effective / expiry</th><th>Status</th></tr></thead>
+              <tbody>
+                @for (row of paginatedRows(); track trackProduct($index, row.product)) {
+                  <tr>
+                    <td class="check-cell"><input type="checkbox" [checked]="selectedProductIds().includes(row.product.id)" [disabled]="!canManage()" (change)="toggleProduct(row.product.id)" [attr.aria-label]="'Select ' + row.product.name" /></td>
+                    <td><strong>{{ row.product.name }}</strong><small>{{ row.product.sku || 'SKU not set' }} · {{ row.product.barcode || 'Barcode not set' }}</small></td>
+                    <td>{{ row.product.category }}<small>{{ row.product.brand || 'Unbranded' }} · {{ row.product.supplierInfo || 'Supplier not set' }}</small></td>
+                    <td>{{ row.record?.province || 'Countrywide' }}<small>{{ row.record?.city || 'All cities' }}</small></td>
+                    <td class="price-cell">{{ formatPrice(row.record?.sellingPrice, row.record?.currency || currentCountry()?.currency) }}</td>
+                    <td>
+                      @if (row.record?.controlType === 'maximum') { Max {{ formatPrice(row.record?.maximumPrice ?? row.record?.governmentPrice, row.record?.currency || currentCountry()?.currency) }} }
+                      @else if (row.record?.controlType === 'minimum') { Min {{ formatPrice(row.record?.minimumPrice ?? row.record?.governmentPrice, row.record?.currency || currentCountry()?.currency) }} }
+                      @else if (row.record?.controlType === 'fixed' || row.record?.controlType === 'controlled') { {{ formatPrice(row.record?.governmentPrice, row.record?.currency || currentCountry()?.currency) }} }
+                      @else { — }
+                    </td>
+                    <td>{{ row.record?.taxRate === null || row.record?.taxRate === undefined ? '—' : row.record?.taxRate + '%' }}<small>Duty: {{ row.record?.importDutyRate === null || row.record?.importDutyRate === undefined ? '—' : row.record?.importDutyRate + '%' }}</small></td>
+                    <td>{{ row.record?.currency || currentCountry()?.currency }}</td>
+                    <td>
+                      <span class="regulation-label">{{ pricingLabel(row.record) }}</span>
+                      <small>{{ row.record?.reference || 'No official reference' }}</small>
+                      @if (row.record?.sourceUrl) { <a [href]="row.record?.sourceUrl" target="_blank" rel="noopener noreferrer">Open source ↗</a> }
+                      @if (row.record?.documentName && row.record?.documentDataUrl) { <a [href]="row.record?.documentDataUrl" [download]="row.record?.documentName">Notification document</a> }
+                    </td>
+                    <td>{{ row.record?.effectiveDate || '—' }}<small>Expires: {{ row.record?.expiryDate || '—' }}</small></td>
+                    <td><span class="status-pill" [class]="priceStatus(row.product.id).toLowerCase()">{{ priceStatus(row.product.id) }}</span></td>
+                  </tr>
+                } @empty { <tr><td colspan="11" class="empty-cell">No products match these filters.</td></tr> }
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination-controls">
+            <span>Showing {{ displayFrom() }}–{{ displayTo() }} of {{ productRows().length }}</span>
+            <div><button type="button" class="button button-small button-outline" [disabled]="displayPage() <= 1" (click)="goToPage(displayPage() - 1)">Previous</button><span>Page {{ displayPage() }} of {{ totalPages() }}</span><button type="button" class="button button-small button-outline" [disabled]="displayPage() >= totalPages()" (click)="goToPage(displayPage() + 1)">Next</button></div>
+          </div>
+          <p class="table-footnote">Price records use existing VeljiMart Product IDs. Original product prices, supplier costs and other countries' records are never overwritten by this module.</p>
+        </section>
+      }
+
+      @if (activeTab() === 'bulk') {
+        <section class="bulk-layout">
+          <article class="panel bulk-form-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Change set · {{ currentCountry()?.name }}</p><h2>Build a price update</h2></div></div>
+            <p class="section-note">Select products in Product prices, then preview. Government lists imported from CSV are always staged as unverified. No update is published before finance approval.</p>
+            <div class="bulk-fields">
+              <label>Target country<select [ngModel]="selectedCountryCode()" (ngModelChange)="selectCountry($event)">@for (country of pricing.countries(); track country.id) { <option [value]="country.id">{{ country.name }} · {{ country.currency }}</option> }</select></label>
+              <label>Adjustment type<select [ngModel]="bulkMode()" (ngModelChange)="bulkMode.set($event)"><option value="set">Set selling price</option><option value="percentage">Percentage change</option><option value="fixed">Fixed amount change</option></select></label>
+              <label>{{ bulkMode() === 'percentage' ? 'Change (%)' : bulkMode() === 'fixed' ? 'Change amount (positive or negative)' : 'New selling price' }}<input type="number" step="0.01" [ngModel]="bulkValue()" (ngModelChange)="bulkValue.set($event === '' ? null : +$event)" /></label>
+              <label>Effective date<input type="date" [ngModel]="effectiveDate()" (ngModelChange)="effectiveDate.set($event)" /></label>
+              <label>Province / state scope<input [ngModel]="province()" (ngModelChange)="province.set($event)" placeholder="Leave blank for countrywide" /></label>
+              <label>City scope<input [ngModel]="city()" (ngModelChange)="city.set($event)" placeholder="Leave blank for all cities" /></label>
+            </div>
+            <div class="bulk-explanation">
+              @if (bulkMode() === 'percentage' || bulkMode() === 'fixed') {
+                A current approved country price is required for every selected product. Legal limits are checked again by the approval workflow.
+              } @else {
+                New unregulated entries are explicitly classified as Market Price. Use the official CSV import for product-specific government prices.
+              }
+            </div>
+            <div class="bulk-actions">
+              @if (canManage()) { <button type="button" class="button button-primary" (click)="previewBulkUpdate()">Preview selected products</button> }
+              @else { <span class="muted">Your role can view but cannot create price updates.</span> }
+              <button type="button" class="button button-outline" (click)="setTab('prices')">Select products</button>
+            </div>
+          </article>
+
+          <article class="panel import-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Official source intake</p><h2>Import a country price list</h2></div><span class="file-icon">CSV</span></div>
+            <p>Map each row to an existing Product ID or SKU. Imported official values are not trusted or published until an authorized reviewer verifies source, country and dates.</p>
+            <div class="import-actions">
+              <button type="button" class="button button-outline" (click)="exportTemplate()">Download CSV template</button>
+              <label class="file-button">Choose CSV<input type="file" accept=".csv,text/csv" (change)="onCsvSelected($event)" /></label>
+            </div>
+            <label class="document-upload">Attach notification document (optional, max 2 MB)<input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onNotificationSelected($event)" />@if (notificationName()) { <small>{{ notificationName() }} attached</small> }</label>
+            <details class="csv-help"><summary>Required CSV columns and controls</summary><code>productId, sellingPrice, controlType, effectiveDate</code><p>Optional: countryCode, sku, province, city, governmentPrice, minimumPrice, maximumPrice, notificationReference, sourceUrl, announcedAt, expiryDate, taxRate, importDutyRate, exchangeRateReference. Valid control types: maximum, minimum, fixed, controlled, market. Upload is parsed locally; no external source is fetched.</p></details>
+          </article>
+        </section>
+
+        @if (previewRows().length) {
+          <section class="panel preview-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Review before submission</p><h2>Price comparison preview</h2></div><span class="status-pill pending">Not published</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Product</th><th>Country / scope</th><th>Old price</th><th>Proposed selling</th><th>Official limit</th><th>Difference</th><th>Change %</th><th>Source / status</th></tr></thead>
+                <tbody>
+                  @for (row of previewRows(); track row.product.id + '-' + row.input.province + '-' + row.input.city) {
+                    <tr>
+                      <td><strong>{{ row.product.name }}</strong><small>{{ row.product.sku || 'SKU not set' }}</small></td>
+                      <td>{{ countryName(row.input.countryCode) }}<small>{{ row.input.province || 'Countrywide' }} · {{ row.input.city || 'All cities' }}</small></td>
+                      <td>{{ formatPrice(row.oldPrice, currentCountry()?.currency) }}</td>
+                      <td>{{ formatPrice(row.input.sellingPrice, currentCountry()?.currency) }}</td>
+                      <td>{{ formatPrice(row.input.maximumPrice ?? row.input.governmentPrice ?? row.input.minimumPrice, currentCountry()?.currency) }}</td>
+                      <td [class]="differenceClass(row.difference)">{{ row.difference === null ? 'New record' : formatPrice(row.difference, currentCountry()?.currency) }}</td>
+                      <td>{{ row.differencePercent === null ? '—' : row.differencePercent + '%' }}</td>
+                      <td><span class="status-pill" [class.unverified]="!row.input.sourceVerified">{{ row.input.sourceVerified ? 'Verified existing source' : 'Needs source review' }}</span><small>{{ row.input.reference || 'No notification reference' }}</small></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <div class="preview-confirm">
+              <p>Submitting creates pending proposals only. The existing country price remains unchanged until an eligible finance checker approves each proposal.</p>
+              <button type="button" class="button button-primary" [disabled]="!canManage()" (click)="submitPreview()">Submit {{ previewRows().length }} for approval</button>
+            </div>
+          </section>
+        }
+      }
+
+      @if (activeTab() === 'approvals') {
+        <section class="panel">
+          <div class="panel-heading"><div><p class="eyebrow">Maker-checker</p><h2>Price approval center</h2></div><span class="status-pill pending">{{ filteredProposals().filter(p => p.status === 'pending').length }} pending · {{ currentCountry()?.name }}</span></div>
+          <p class="section-note">The creator cannot approve or reject their own proposal. Government-regulated proposals require a separate manual source-verification step and must satisfy the applicable floor/ceiling.</p>
+          <div class="table-wrap">
+            <table class="data-table approval-table">
+              <thead><tr><th>Product / maker</th><th>Price comparison</th><th>Control / notification</th><th>Dates / location</th><th>Source review</th><th>Review action</th></tr></thead>
+              <tbody>
+                @for (proposal of filteredProposals(); track trackProposal($index, proposal)) {
+                  <tr>
+                    <td><strong>{{ proposalProductName(proposal) }}</strong><small>{{ proposal.id }} · Maker: {{ proposal.maker }}</small></td>
+                    <td>{{ formatPrice(proposal.oldSellingPrice, proposal.currency) }} → <strong>{{ formatPrice(proposal.sellingPrice, proposal.currency) }}</strong><small>{{ proposal.oldSellingPrice === null ? 'New country price' : ((proposal.sellingPrice - proposal.oldSellingPrice) / proposal.oldSellingPrice * 100 | number: '1.0-2') + '%' }}</small></td>
+                    <td><span class="regulation-label">{{ proposal.controlType }}</span><small>Gov: {{ formatPrice(proposal.governmentPrice ?? proposal.maximumPrice ?? proposal.minimumPrice, proposal.currency) }}</small><small>{{ proposal.reference || 'No notification ref' }}</small></td>
+                    <td>{{ proposal.effectiveDate }}<small>{{ proposal.province || 'Countrywide' }} · {{ proposal.city || 'All cities' }}</small></td>
+                    <td>
+                      <span class="status-pill" [class.unverified]="!proposal.sourceVerified">{{ sourceTag(proposal) }}</span>
+                      @if (proposal.sourceUrl) { <a [href]="proposal.sourceUrl" target="_blank" rel="noopener noreferrer">Open source ↗</a> }
+                      @if (proposal.documentName && proposal.documentDataUrl) { <a [href]="proposal.documentDataUrl" [download]="proposal.documentName">Notification document</a> }
+                      @if (proposal.status === 'pending' && canManage() && proposal.controlType !== 'market') {
+                        <label class="verify-check"><input type="checkbox" [checked]="proposal.sourceVerified" (change)="onSourceVerificationChange(proposal, $event)" /> I verified country, source and dates</label>
+                      }
+                    </td>
+                    <td>
+                      @if (proposal.status === 'pending') {
+                        @if (canApprove() && proposal.maker.toLowerCase() !== (currentUser()?.username || '').toLowerCase()) {
+                          <div class="approval-controls">
+                            <button type="button" class="button button-small button-approve" (click)="approve(proposal)">Approve</button>
+                            <input class="reject-input" [ngModel]="rejectReasons()[proposal.id] || ''" (ngModelChange)="setRejectReason(proposal.id, $event)" placeholder="Rejection reason" />
+                            <button type="button" class="button button-small button-reject" (click)="reject(proposal)">Reject</button>
+                          </div>
+                        } @else { <span class="muted">{{ proposal.maker === currentUser()?.username ? 'Maker cannot check own change' : 'Finance checker permission required' }}</span> }
+                      } @else {
+                        <span class="status-pill" [class.approved]="proposal.status === 'approved'" [class.rejected]="proposal.status === 'rejected'">{{ proposal.status }}</span>
+                        <small>Checker: {{ proposal.checker || '—' }}</small>
+                        @for (event of proposal.approvalHistory; track event.createdAt) {
+                          @if (event.reason) { <small>Reason: {{ event.reason }}</small> }
+                        }
+                        @if (proposal.status === 'approved' && canManage()) { <button type="button" class="button button-small button-outline" (click)="reverse(proposal)">Propose reversal</button> }
+                      }
+                    </td>
+                  </tr>
+                } @empty { <tr><td colspan="6" class="empty-cell">No price proposals for {{ currentCountry()?.name }}.</td></tr> }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+
+      @if (activeTab() === 'history') {
+        <div class="history-grid">
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Immutable-in-prototype log</p><h2>Price change history</h2></div><button type="button" class="button button-outline" (click)="downloadCountryCsv()">Export country CSV</button></div>
+            <div class="table-wrap"><table class="data-table">
+              <thead><tr><th>Product</th><th>Country / location</th><th>Old → new selling</th><th>Government control</th><th>Status / effective</th><th>Maker / checker</th></tr></thead>
+              <tbody>
+                @for (proposal of pricing.proposals().filter(p => p.countryCode === selectedCountryCode()); track trackProposal($index, proposal)) {
+                  <tr>
+                    <td><strong>{{ proposalProductName(proposal) }}</strong><small>{{ proposal.id }}</small></td>
+                    <td>{{ countryName(proposal.countryCode) }}<small>{{ proposal.province || 'Countrywide' }} · {{ proposal.city || 'All cities' }}</small></td>
+                    <td>{{ formatPrice(proposal.oldSellingPrice, proposal.currency) }} → {{ formatPrice(proposal.sellingPrice, proposal.currency) }}<small>{{ proposal.reference || 'Market price' }}</small></td>
+                    <td>{{ proposal.controlType }}<small>{{ formatPrice(proposal.governmentPrice ?? proposal.maximumPrice ?? proposal.minimumPrice, proposal.currency) }}</small></td>
+                    <td><span class="status-pill" [class]="proposal.status">{{ proposal.status }}</span><small>Effective {{ proposal.effectiveDate }} · Expiry {{ proposal.expiryDate || '—' }}</small></td>
+                    <td>{{ proposal.maker }}<small>Checker: {{ proposal.checker || 'Pending' }}</small></td>
+                  </tr>
+                } @empty { <tr><td colspan="6" class="empty-cell">No proposals or price history yet.</td></tr> }
+              </tbody>
+            </table></div>
+          </section>
+          <section class="panel audit-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Traceability</p><h2>Audit events</h2></div></div>
+            @for (entry of pricing.auditEntries().filter(e => e.countryCode === selectedCountryCode()); track entry.id) {
+              <div class="audit-event">
+                <span class="audit-marker"></span>
+                <div><strong>{{ entry.action | titlecase }} · {{ entry.productId ? proposalProductNameForId(entry.productId) : 'Country configuration' }}</strong><small>{{ entry.actor }} · {{ entry.createdAt | date: 'medium' }}</small><small>{{ entry.countryCode }} · {{ entry.action }}</small></div>
+              </div>
+            } @empty { <p class="empty-note">No audit events for this country.</p> }
+          </section>
+        </div>
+      }
+    </main>
+  </div>
+
+  @if (countryDialogOpen()) {
+    <div class="modal-shade" (click)="countryDialogOpen.set(false)">
+      <section class="country-dialog" role="dialog" aria-modal="true" aria-labelledby="country-dialog-title" (click)="$event.stopPropagation()">
+        <div class="panel-heading"><div><p class="eyebrow">Country setup</p><h2 id="country-dialog-title">{{ editingCountry() ? 'Edit country regulation' : 'Add country' }}</h2></div><button type="button" class="close-x" (click)="countryDialogOpen.set(false)" aria-label="Close">×</button></div>
+        <p class="section-note">Configure only verified country facts. Do not enter sample/guessed authorities, regulatory limits or prices.</p>
+        <form class="country-form" (ngSubmit)="saveCountry()">
+          <label>Country name<input name="name" [(ngModel)]="countryForm.name" required /></label>
+          <label>ISO country code<input name="isoCode" [(ngModel)]="countryForm.isoCode" [readonly]="editingCountry()" maxlength="2" placeholder="ISO 3166-1 alpha-2" required /></label>
+          <label>Currency code<input name="currency" [(ngModel)]="countryForm.currency" maxlength="3" placeholder="ISO 4217" required /></label>
+          <label>Currency symbol<input name="currencySymbol" [(ngModel)]="countryForm.currencySymbol" placeholder="For display only" required /></label>
+          <label>Government pricing authority<input name="authority" [(ngModel)]="countryForm.authority" placeholder="Official authority name, if applicable" /></label>
+          <label>Regulatory department<input name="regulatoryDepartment" [(ngModel)]="countryForm.regulatoryDepartment" /></label>
+          <label>Government official website<input type="url" name="officialWebsite" [(ngModel)]="countryForm.officialWebsite" placeholder="Official website URL" /></label>
+          <label>Notification date<input type="date" name="notificationDate" [(ngModel)]="countryForm.notificationDate" /></label>
+          <label>Price control type<select name="controlType" [(ngModel)]="countryForm.controlType"><option value="unconfigured">Not configured</option><option value="maximum">Maximum</option><option value="minimum">Minimum</option><option value="fixed">Fixed</option><option value="controlled">Controlled</option><option value="market">Market only</option></select></label>
+          <label>Regulation effective date<input type="date" name="effectiveDate" [(ngModel)]="countryForm.effectiveDate" /></label>
+          <label>Regulation expiry date<input type="date" name="expiryDate" [(ngModel)]="countryForm.expiryDate" /></label>
+          <label>Default notification reference<input name="notificationReference" [(ngModel)]="countryForm.notificationReference" placeholder="Official notice ID" /></label>
+          <label>Country source verification<select name="verificationStatus" [(ngModel)]="countryForm.verificationStatus"><option value="unverified">Unverified — Manual Review Required</option><option value="verified">Manually verified</option><option value="not-applicable">Not applicable</option></select></label>
+          <label class="span-two">Official source URL<input type="url" name="sourceUrl" [(ngModel)]="countryForm.sourceUrl" placeholder="https://official-government-domain/..." /></label>
+          <label class="span-two">Country notification document<input type="file" accept=".pdf,.png,.jpg,.jpeg" (change)="onCountryDocumentSelected($event)" />@if (countryForm.documentName) { <small>{{ countryForm.documentName }} attached</small> }</label>
+          <label class="span-two">Regulatory notes / policy<input name="regulations" [(ngModel)]="countryForm.regulations" /></label>
+          <label class="span-two">Applicable product categories<select name="applicableCategories" multiple [(ngModel)]="countryForm.applicableCategories">@for (category of categories(); track category) { <option [value]="category">{{ category }}</option> }</select><small>Hold Ctrl/Command to select more than one. Unselected categories cannot receive regulated proposals.</small></label>
+          <label class="active-toggle"><input type="checkbox" name="active" [(ngModel)]="countryForm.active" /> Country active</label>
+          <div class="dialog-actions span-two"><button type="button" class="button button-outline" (click)="countryDialogOpen.set(false)">Cancel</button><button type="submit" class="button button-primary" [disabled]="!canManage()">Save configuration</button></div>
+        </form>
+      </section>
+    </div>
+  }
+</div>

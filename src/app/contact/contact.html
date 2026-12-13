@@ -1,0 +1,222 @@
+<div class="contact-page-container">
+  <app-navbar></app-navbar>
+
+  <!-- Header Banner -->
+  <header class="contact-header">
+    <div class="breadcrumb">
+      <a routerLink="/home">Home</a>
+      <span class="sep">/</span>
+      <span class="current">Contact Us</span>
+    </div>
+    <h1>📞 Contact Velji Mart Support & Store</h1>
+    <p class="subtitle">
+      Have a question about our cold-pressed flours, organic sweeteners, or an active Karachi delivery? We are here to assist you 7 days a week.
+    </p>
+  </header>
+
+  <!-- Quick Info Badges -->
+  <section class="quick-channels-grid">
+    <div class="channel-card">
+      <div class="channel-icon">📱</div>
+      <div class="channel-info">
+        <h3>Call or WhatsApp Us</h3>
+        <p class="channel-detail">+92 300 1234567</p>
+        <p class="channel-sub">Mon-Sat: 8 AM - 10 PM (PKT)</p>
+        <a href="tel:+923001234567" class="channel-link">Call Support Now &rarr;</a>
+      </div>
+    </div>
+
+    <div class="channel-card">
+      <div class="channel-icon">✉️</div>
+      <div class="channel-info">
+        <h3>Email Desk</h3>
+        <p class="channel-detail">support&#64;veljimart.com</p>
+        <p class="channel-sub">Average response time: &lt; 2 hours</p>
+        <a href="mailto:support@veljimart.com" class="channel-link">Send an Email &rarr;</a>
+      </div>
+    </div>
+
+    <div class="channel-card">
+      <div class="channel-icon">🏬</div>
+      <div class="channel-info">
+        <h3>Central Karachi Dispatch Hub</h3>
+        <p class="channel-detail">Phase 6, D.H.A, Karachi</p>
+        <p class="channel-sub">Pickup & Retail Inspection Desk</p>
+        <a routerLink="/suppliers" class="channel-link">View Supplier Map &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Layout -->
+  <div class="main-content-layout">
+    <!-- Left Column: Form -->
+    <section class="form-section">
+      <div class="form-card">
+        <h2>Send Us a Message</h2>
+        <p class="form-sub">Fill out the form below and our dedicated Karachi support representative will respond to you.</p>
+
+        @if (errorMessage()) {
+          <div class="alert-box alert-error">
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (isSubmitted()) {
+          <div class="success-banner">
+            <div class="success-icon">✅</div>
+            <h3>Thank You! Message Received</h3>
+            <p>Your inquiry has been logged with reference ID: <strong>{{ submittedRefId() }}</strong>.</p>
+            <p class="success-note">Our Karachi support team will review your message and reply via email or phone within 2 hours during working hours.</p>
+            <button type="button" class="btn btn-primary" (click)="resetForm()">Send Another Message</button>
+          </div>
+        } @else {
+          <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" novalidate class="contact-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="fullName">Full Name <span class="required">*</span></label>
+                <input
+                  id="fullName"
+                  type="text"
+                  formControlName="fullName"
+                  placeholder="e.g. Tariq Mehmood"
+                  class="input-control"
+                  [class.is-invalid]="contactForm.get('fullName')?.touched && contactForm.get('fullName')?.invalid"
+                />
+                @if (contactForm.get('fullName')?.touched && contactForm.get('fullName')?.invalid) {
+                  <span class="field-error">Please enter your full name (minimum 3 characters).</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="email">Email Address <span class="required">*</span></label>
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="e.g. tariq@example.com"
+                  class="input-control"
+                  [class.is-invalid]="contactForm.get('email')?.touched && contactForm.get('email')?.invalid"
+                />
+                @if (contactForm.get('email')?.touched && contactForm.get('email')?.invalid) {
+                  <span class="field-error">Please enter a valid email address.</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="phone">Phone / WhatsApp Number <span class="required">*</span></label>
+                <input
+                  id="phone"
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="e.g. 03001234567"
+                  class="input-control"
+                  [class.is-invalid]="contactForm.get('phone')?.touched && contactForm.get('phone')?.invalid"
+                />
+                @if (contactForm.get('phone')?.touched && contactForm.get('phone')?.invalid) {
+                  <span class="field-error">Enter a valid Pakistani mobile number, such as 03001234567 or +92 300 1234567.</span>
+                }
+              </div>
+
+              <div class="form-group">
+                <label for="inquiryType">Inquiry Type <span class="required">*</span></label>
+                <select id="inquiryType" formControlName="inquiryType" class="input-control">
+                  <option value="General Inquiry">General Inquiry</option>
+                  <option value="Order Status & Tracking">Order Status & Tracking</option>
+                  <option value="Bulk & Wholesale Order">Bulk & Wholesale Order</option>
+                  <option value="Farm Supplier Partnership">Farm Supplier Partnership</option>
+                  <option value="Product Quality & Feedback">Product Quality & Feedback</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="subject">Subject <span class="required">*</span></label>
+              <input
+                id="subject"
+                type="text"
+                formControlName="subject"
+                placeholder="e.g. Wholesale inquiry for Atta & Sugarcane Jaggery"
+                class="input-control"
+                [class.is-invalid]="contactForm.get('subject')?.touched && contactForm.get('subject')?.invalid"
+              />
+              @if (contactForm.get('subject')?.touched && contactForm.get('subject')?.invalid) {
+                <span class="field-error">Subject must be at least 4 characters long.</span>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="message">Message Details <span class="required">*</span></label>
+              <textarea
+                id="message"
+                rows="5"
+                formControlName="message"
+                placeholder="Describe your requirement, order ID, or question in detail..."
+                class="input-control textarea-control"
+                [class.is-invalid]="contactForm.get('message')?.touched && contactForm.get('message')?.invalid"
+              ></textarea>
+              @if (contactForm.get('message')?.touched && contactForm.get('message')?.invalid) {
+                <span class="field-error">Please provide at least 15 characters describing your inquiry.</span>
+              }
+            </div>
+
+            <button type="submit" class="btn btn-submit" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                <span>Submitting Inquiry...</span>
+              } @else {
+                <span>Send Message Now 🚀</span>
+              }
+            </button>
+          </form>
+        }
+      </div>
+    </section>
+
+    <!-- Right Column: Store Info & FAQ -->
+    <aside class="sidebar-section">
+      <!-- Locations Card -->
+      <div class="side-card">
+        <h3>🏢 Physical Hub & Processing</h3>
+        @for (loc of storeLocations; track loc.title) {
+          <div class="location-item" [class.primary-loc]="loc.isPrimary">
+            <h4>{{ loc.title }}</h4>
+            <p class="loc-address">📍 {{ loc.address }}</p>
+            <p class="loc-phone">📞 {{ loc.phone }}</p>
+            <p class="loc-email">✉️ {{ loc.email }}</p>
+            <p class="loc-hours">🕒 {{ loc.hours }}</p>
+          </div>
+        }
+      </div>
+
+      <!-- FAQ Card -->
+      <div class="side-card faq-card">
+        <h3>❓ Frequently Asked Questions</h3>
+        <div class="faq-list">
+          @for (faq of faqs; track faq.question; let i = $index) {
+            <div class="faq-item" [class.open]="activeFaq() === i">
+              <button type="button" class="faq-toggle" (click)="toggleFaq(i)">
+                <span>{{ faq.question }}</span>
+                <span class="toggle-icon">{{ activeFaq() === i ? '▲' : '▼' }}</span>
+              </button>
+              @if (activeFaq() === i) {
+                <div class="faq-content">
+                  <p>{{ faq.answer }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Section: Customer Experience Feedback -->
+  <section class="feedback-embed-section">
+    <div class="section-title-wrap">
+      <h2>⭐ Rate Your Velji Mart Experience</h2>
+      <p>Your reviews and suggestions directly help us improve our Pakistani farm partnerships and delivery service.</p>
+    </div>
+    <app-feedback></app-feedback>
+  </section>
+</div>

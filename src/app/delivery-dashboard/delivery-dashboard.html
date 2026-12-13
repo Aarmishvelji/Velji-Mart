@@ -1,0 +1,256 @@
+<main class="delivery-page">
+  <header class="delivery-header">
+    <a routerLink="/home" class="brand">
+      <span class="brand-title">VELJI MART</span>
+      <span class="brand-sub">Delivery Operations Portal</span>
+    </a>
+    <div class="header-actions">
+      <button type="button" class="header-link" (click)="toggleProfile()" [attr.aria-expanded]="profileOpen()">
+        Profile Settings
+      </button>
+      <a routerLink="/settings" class="header-link">Theme</a>
+      <a routerLink="/shop" class="header-link">Shop</a>
+      <button type="button" class="btn-logout" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <section class="page-heading">
+    <div class="rider-status-badge">
+      <span class="status-indicator-dot"></span>
+      <span>Rider On Duty: <strong>{{ riderName }}</strong> ({{ deliveryPartnerId }})</span>
+    </div>
+    <h1>Karachi Delivery Route & Dispatch</h1>
+    <p>Manage assigned Cash on Delivery (COD) dispatches, pickups, and door-to-door handovers across Karachi.</p>
+  </section>
+
+  @if (profileOpen()) {
+    <section class="profile-settings" aria-labelledby="profile-settings-title">
+      <div class="profile-settings-heading">
+        <div>
+          <h2 id="profile-settings-title">Profile Settings</h2>
+          <p>Update the contact and vehicle details used for delivery operations.</p>
+        </div>
+        <button type="button" class="header-link" (click)="toggleProfile()">Close</button>
+      </div>
+      <form class="profile-form" (ngSubmit)="saveProfile()">
+        <div class="profile-field">
+          <label for="profileName">Full Name</label>
+          <input id="profileName" name="profileName" [(ngModel)]="profileName" required autocomplete="name" />
+        </div>
+        <div class="profile-field">
+          <label for="profilePhone">Mobile Number</label>
+          <input id="profilePhone" name="profilePhone" type="tel" [(ngModel)]="profilePhone" required autocomplete="tel" />
+        </div>
+        <div class="profile-field">
+          <label for="profileAddress">Home Address</label>
+          <input id="profileAddress" name="profileAddress" [(ngModel)]="profileAddress" required autocomplete="street-address" />
+        </div>
+        <div class="profile-field">
+          <label for="profileCity">City</label>
+          <input id="profileCity" name="profileCity" [(ngModel)]="profileCity" required autocomplete="address-level2" />
+        </div>
+        <div class="profile-field">
+          <label for="profileVehicle">Vehicle Type</label>
+          <input id="profileVehicle" name="profileVehicle" [(ngModel)]="profileVehicle" required />
+        </div>
+        <div class="profile-field">
+          <label for="profileVehicleRegistration">Vehicle Registration Number</label>
+          <input id="profileVehicleRegistration" name="profileVehicleRegistration" [(ngModel)]="profileVehicleRegistration" required />
+        </div>
+        <div class="profile-form-actions">
+          <button type="submit" class="btn-action primary">Save Profile</button>
+          @if (profileMessage) {
+            <span role="status">{{ profileMessage }}</span>
+          }
+        </div>
+      </form>
+    </section>
+  }
+
+
+  <section class="delivery-metrics-grid">
+    <div class="metric-card">
+      <span class="metric-label">Assigned Runs</span>
+      <strong class="metric-value">{{ totalCount() }}</strong>
+      <span class="metric-hint">Today's Route</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Pending Deliveries</span>
+      <strong class="metric-value text-warning">{{ pendingCount() }}</strong>
+      <span class="metric-hint">Awaiting completion</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">In Transit</span>
+      <strong class="metric-value text-info">{{ inTransitCount() }}</strong>
+      <span class="metric-hint">On the road</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Delivered</span>
+      <strong class="metric-value text-success">{{ deliveredCount() }}</strong>
+      <span class="metric-hint">Completed</span>
+    </div>
+    <div class="metric-card highlight">
+      <span class="metric-label">COD Collected</span>
+      <strong class="metric-value">{{ formatPrice(codCollectedTotal()) }}</strong>
+      <span class="metric-hint">Pending: {{ formatPrice(codPendingTotal()) }}</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">Earnings</span>
+      <strong class="metric-value">
+        {{ deliveryEarnings() === null ? 'Not configured' : formatPrice(deliveryEarnings() ?? 0) }}
+      </strong>
+      <span class="metric-hint">
+        @if (payoutRate === null) {
+          Admin has not set a payout rate
+        } @else {
+          {{ deliveredCount() }} completed × {{ formatPrice(payoutRate) }} per delivery
+        }
+      </span>
+    </div>
+  </section>
+
+  
+  <div class="filter-tabs-bar">
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter() === 'all'"
+      (click)="setFilter('all')"
+    >
+      All Orders ({{ totalCount() }})
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter() === 'assigned'"
+      (click)="setFilter('assigned')"
+    >
+      Pending Pickup ({{ assignedCount() }})
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter() === 'transit'"
+      (click)="setFilter('transit')"
+    >
+      Active Runs ({{ inTransitCount() }})
+    </button>
+    <button
+      type="button"
+      class="filter-tab-btn"
+      [class.active]="activeFilter() === 'delivered'"
+      (click)="setFilter('delivered')"
+    >
+      Delivered ({{ deliveredCount() }})
+    </button>
+  </div>
+
+  @if (filteredOrders().length === 0) {
+    <section class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h2>No deliveries in this tab</h2>
+      <p>There are no deliveries matching the selected filter.</p>
+      <button type="button" class="btn-refresh" (click)="setFilter('all')">View all deliveries</button>
+    </section>
+  } @else {
+    <div class="order-list">
+      @for (order of filteredOrders(); track order.id) {
+        <article class="delivery-order" [class.is-completed]="order.status === 'Delivered'">
+          <header class="order-card-header">
+            <div class="header-left">
+              <span class="order-id">Order #{{ order.id }}</span>
+              <span class="status-pill status-{{ order.status.toLowerCase() }}">{{ order.status }}</span>
+              @if (order.paymentStatus === 'Collected') {
+                <span class="badge-cod-collected">✓ COD Collected</span>
+              } @else {
+                <span class="badge-cod-pending">⏳ COD Pending</span>
+              }
+            </div>
+            <strong class="order-price">{{ formatPrice(order.total) }}</strong>
+          </header>
+
+          <div class="order-details">
+            <div class="detail-block">
+              <span class="detail-label">Customer</span>
+              <strong>{{ order.customerName }}</strong>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Phone (Tap to call)</span>
+              <a [href]="'tel:' + order.phone" class="phone-link">📞 {{ order.phone }}</a>
+            </div>
+            <div class="detail-block full-span">
+              <span class="detail-label">Karachi Delivery Address</span>
+              <strong class="address-text">📍 {{ order.address }}, {{ order.city }}</strong>
+            </div>
+            @if (order.notes) {
+              <div class="detail-block full-span customer-notes">
+                <span class="detail-label">Delivery Instructions</span>
+                <p>💬 “{{ order.notes }}”</p>
+              </div>
+            }
+            <div class="detail-block">
+              <span class="detail-label">COD Cash to Collect</span>
+              <strong class="cod-due">{{ formatPrice(order.total) }}</strong>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Payment Status</span>
+              <strong [class.text-success]="order.paymentStatus === 'Collected'">{{ order.paymentStatus }}</strong>
+            </div>
+          </div>
+
+          <div class="items-breakdown">
+            <span class="items-header">Package Items:</span>
+            <ul class="item-summary">
+              @for (item of order.items; track item.productId) {
+                <li>
+                  <strong>{{ item.name }}</strong>
+                  <span class="item-unit">({{ item.unit }})</span>
+                  <span class="item-qty">× {{ item.quantity }}</span>
+                  <span class="item-cost">{{ formatPrice(item.price * item.quantity) }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="actions">
+            @switch (order.status) {
+              @case ('Assigned') {
+                <button type="button" class="btn-action primary" (click)="updateStatus(order, 'PickedUp')">
+                  📦 Mark Picked Up from Hub
+                </button>
+              }
+              @case ('PickedUp') {
+                <button type="button" class="btn-action primary" (click)="updateStatus(order, 'OutForDelivery')">
+                  🛵 Start Delivery Run
+                </button>
+              }
+              @case ('OutForDelivery') {
+                <button type="button" class="btn-action success" (click)="updateStatus(order, 'Delivered')">
+                  ✓ Handed to Customer (Delivered)
+                </button>
+                <button type="button" class="btn-action danger-outline" (click)="updateStatus(order, 'Failed')">
+                  ⚠️ Report Delivery Issue
+                </button>
+              }
+              @case ('Delivered') {
+                @if (order.paymentStatus === 'Pending') {
+                  <button type="button" class="btn-action cod-btn" (click)="collectCod(order)">
+                    💵 Confirm {{ formatPrice(order.total) }} COD Received
+                  </button>
+                } @else {
+                  <span class="completed-msg">✅ Delivery & COD Completed</span>
+                }
+              }
+              @case ('Failed') {
+                <span class="failed-msg">⚠️ Delivery flagged for re-attempt by dispatch</span>
+              }
+              @default {
+                <span>Awaiting warehouse release</span>
+              }
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

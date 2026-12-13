@@ -1,0 +1,252 @@
+<div class="shop-shell">
+  <app-navbar></app-navbar>
+
+  <main>
+    <section class="hero container">
+      <div class="hero-copy">
+        <span class="eyebrow">Natural Living • Pure Goods Under Rs. 500</span>
+        <h1>Good Food, Naturally.</h1>
+        <p>Premium natural seeds, dry fruits, traditional herbs, Gond Katira, and farm produce in affordable everyday pack sizes.</p>
+        <div class="hero-actions">
+          <a class="primary-btn" routerLink="/shop">Shop Natural Catalogue</a>
+          <a class="secondary-btn" routerLink="/prices">Browse Official Prices</a>
+          <a class="secondary-btn" routerLink="/settings">Customise Theme & Currency</a>
+        </div>
+        <ul class="hero-meta">
+          <li>🌿 Check labels for ingredient details</li>
+          <li>🇵🇰 All items &lt; Rs. 500</li>
+          <li>🚚 Cash on Delivery</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual" aria-label="Fresh natural seeds and produce banner">
+        <app-hero-trolley3d></app-hero-trolley3d>
+        <div class="product-badge product-badge-top">Gond Katira & Seeds</div>
+        <div class="product-badge product-badge-bottom">Pure Natural Choices</div>
+      </div>
+    </section>
+
+    <!-- Shop by Category -->
+    <section class="categories container">
+      <div class="section-heading">
+        <span>Shop by Natural Category</span>
+        <h2>Natural essentials organized for wellness</h2>
+      </div>
+
+      <div class="category-grid">
+        @for (category of categories; track category.title) {
+          <article class="category-card">
+            <img [src]="category.image" [alt]="category.title + ' - Velji Mart natural category'" (error)="handleImageError($event)" />
+            <div class="category-info">
+              <h3>{{ category.title }}</h3>
+              <p>{{ category.subtitle }}</p>
+              <a [routerLink]="['/shop']" [queryParams]="{ category: category.category }" class="category-link">
+                Explore Category →
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="products container">
+      <div class="section-heading">
+        <span>Featured Natural Products</span>
+        <h2>Curated selections under Rs. 500</h2>
+      </div>
+
+      <div class="product-grid">
+        @for (product of featuredProducts; track product.id) {
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img
+                [src]="product.image"
+                [alt]="product.name + ' - Velji Mart pure natural product'"
+                class="product-img"
+                loading="lazy"
+                (error)="onImageError($event)"
+              />
+              <button
+                type="button"
+                class="wishlist-heart-btn"
+                [class.active]="isInWishlist(product.id)"
+                (click)="toggleWishlist(product, $event)"
+                [attr.aria-label]="isInWishlist(product.id) ? 'Remove ' + product.name + ' from wishlist' : 'Add ' + product.name + ' to wishlist'"
+                [title]="isInWishlist(product.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+              >
+                <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </button>
+              <span class="stock-tag" [class.low]="getStockClass(product.stock) === 'low'" [class.out]="getStockClass(product.stock) === 'out'" [class.in]="getStockClass(product.stock) === 'in'">
+                {{ getStockStatus(product.stock) }}
+              </span>
+            </div>
+            <div class="product-body">
+              <span class="category-pill">{{ product.category }}</span>
+              <h3>{{ product.name }}</h3>
+              <div class="price-row">
+                <div>
+                  <strong class="price-val">{{ formatPrice(product.price) }}</strong>
+                  <span class="unit-val"> / {{ product.unit }}</span>
+                </div>
+              </div>
+              @if (product.preparation) {
+                <div class="prep-hint" title="{{ product.preparation }}">
+                  ℹ️ {{ product.preparation }}
+                </div>
+              }
+              <div class="button-row">
+                <button type="button" (click)="addToCart(product)" [disabled]="product.stock <= 0">
+                  {{ product.stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                </button>
+                <a [routerLink]="['/product', product.id]" class="details-link">Details</a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Seasonal Picks -->
+    <section class="seasonal container">
+      <div class="section-heading">
+        <span>Limited & Seasonal Batches</span>
+        <h2>Small batches fresh from the harvest</h2>
+      </div>
+
+      <div class="product-grid compact-grid">
+        @for (product of seasonalProducts; track product.id) {
+          <article class="product-card">
+            <div class="product-image-wrap">
+              <img
+                [src]="product.image"
+                [alt]="product.name + ' - Velji Mart pure natural product'"
+                class="product-img"
+                loading="lazy"
+                (error)="onImageError($event)"
+              />
+              <button
+                type="button"
+                class="wishlist-heart-btn"
+                [class.active]="isInWishlist(product.id)"
+                (click)="toggleWishlist(product, $event)"
+                [attr.aria-label]="isInWishlist(product.id) ? 'Remove ' + product.name + ' from wishlist' : 'Add ' + product.name + ' to wishlist'"
+                [title]="isInWishlist(product.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+              >
+                <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </button>
+              <span class="stock-tag" [class.low]="getStockClass(product.stock) === 'low'" [class.out]="getStockClass(product.stock) === 'out'" [class.in]="getStockClass(product.stock) === 'in'">
+                {{ getStockStatus(product.stock) }}
+              </span>
+            </div>
+            <div class="product-body">
+              <span class="category-pill">{{ product.category }}</span>
+              <h3>{{ product.name }}</h3>
+              <div class="price-row">
+                <div>
+                  <strong class="price-val">{{ formatPrice(product.price) }}</strong>
+                  <span class="unit-val"> / {{ product.unit }}</span>
+                </div>
+              </div>
+              <div class="button-row">
+                <button type="button" (click)="addToCart(product)" [disabled]="product.stock <= 0">
+                  {{ product.stock > 0 ? 'Add to Cart' : 'Out of Stock' }}
+                </button>
+                <a [routerLink]="['/product', product.id]" class="details-link">Details</a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- Why Choose Velji Mart -->
+    <section class="why-us container">
+      <div class="section-heading">
+        <span>Why Choose Velji Mart</span>
+        <h2>Quality and affordability you can trust</h2>
+      </div>
+
+      <div class="feature-grid">
+        <article>
+          <span>🌿</span>
+          <h3>Every Product Under Rs. 500</h3>
+          <p>Practical, honest pack sizes make expensive nuts, seeds, and superfoods accessible to everyone.</p>
+        </article>
+        <article>
+          <span>🚚</span>
+          <h3>Reliable Cash on Delivery</h3>
+          <p>Pay conveniently on arrival anywhere across Karachi with full order tracking.</p>
+        </article>
+        <article>
+          <span>✅</span>
+          <h3>Traditional Transparency</h3>
+          <p>Clear guidance separating cooling Gond Katira from warming frying Gond with authentic usage tips.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Customer Reviews -->
+    <section class="reviews container">
+      <div class="section-heading">
+        <span>Customer Reviews</span>
+        <h2>Honest feedback from regular households</h2>
+      </div>
+
+      <div class="review-grid">
+        @for (review of reviews; track review.name) {
+          <article class="review-card">
+            <div class="stars">★★★★★</div>
+            <p>“{{ review.text }}”</p>
+            <strong>{{ review.name }}</strong>
+          </article>
+        }
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>Velji Mart</h4>
+        <p>Fresh Food. Natural Living. Pakistan's trusted source for natural seeds, dry fruits, and herbs under Rs. 500.</p>
+      </div>
+      <div>
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a routerLink="/home">Home</a></li>
+          <li><a routerLink="/shop">All Products</a></li>
+          <li><a routerLink="/sales">Discount Sales</a></li>
+          <li><a routerLink="/global-cuisine">Cuisines &amp; Recipes</a></li>
+          <li><a routerLink="/monthly-packages">Monthly Packages</a></li>
+          <li><a routerLink="/suppliers">Verified Supplier Map</a></li>
+          <li><a routerLink="/contact">Contact & Store Desk</a></li>
+          <li><a routerLink="/nutrition">Nutrition Guide</a></li>
+          <li><a routerLink="/delivery">Delivery Partner Portal</a></li>
+          <li><a routerLink="/settings">Theme & Settings</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Contact & Support</h5>
+        <ul>
+          <li>+92 300 1234567</li>
+          <li>hello@veljimart.com</li>
+          <li>Karachi, Sindh, Pakistan</li>
+          <li>Cash on Delivery Available</li>
+        </ul>
+      </div>
+      <div>
+        <h5>Shopping Policies</h5>
+        <ul>
+          <li>Privacy Policy</li>
+          <li>Karachi Delivery Policy</li>
+          <li>Terms & Conditions</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</div>

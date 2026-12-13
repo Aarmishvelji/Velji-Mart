@@ -1,0 +1,178 @@
+<div class="ab-page">
+
+  <div class="ab-hero">
+    <div class="ab-hero-inner">
+      <div class="ab-badge">🍞 Healthy Whole-Wheat Bakery</div>
+      <h1>Atta Bakery Recipes</h1>
+      <p>All recipes use 100% whole-wheat atta — no maida. Exact measurements, oven and air-fryer instructions, low-oil and natural-sweetener options included.</p>
+      <div class="ab-notice">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>Do not substitute maida with atta in equal quantities — whole-wheat absorbs significantly more water. Each recipe is calibrated for atta's hydration needs.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="ab-filters">
+    <div class="ab-filters-inner">
+      <input class="ab-search" type="text" placeholder="🔍 Search bakery..." [(ngModel)]="searchValue" />
+      <div class="ab-tabs">
+        @for (s of svc.sections; track s) {
+          <button class="ab-tab" [class.active]="activeSection === s" (click)="activeSection = s">{{ s }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="ab-grid">
+    @for (r of svc.filtered(); track r.id) {
+      <div class="ab-card">
+
+        <div class="ab-card-body">
+          <div class="ab-card-topline">
+            <span class="ab-section-chip">{{ r.section }}</span>
+            <span class="ab-diff-chip" [attr.data-d]="r.difficulty">{{ r.difficulty }}</span>
+          </div>
+          <h3 class="ab-title">{{ r.name }}</h3>
+          <p class="ab-urdu">{{ r.urduName }}</p>
+          <p class="ab-desc">{{ r.description }}</p>
+
+          <div class="ab-meta">
+            <span><i class="bi bi-clock"></i> Prep {{ r.prepTimeMinutes }}m</span>
+            <span><i class="bi bi-fire"></i> Cook {{ r.cookTimeMinutes }}m</span>
+            <span><i class="bi bi-people"></i> Makes {{ r.servings }}</span>
+          </div>
+
+          <div class="ab-badges">
+            @if (r.airFryerOption) { <span class="ab-badge-item air">🌀 Air Fryer</span> }
+            @if (r.lowOilOption) { <span class="ab-badge-item low">🫙 Low Oil</span> }
+            @if (r.sugarAlternative) { <span class="ab-badge-item sugar">🍯 Sugar Alt</span> }
+          </div>
+
+          <button class="ab-expand-btn" (click)="toggle(r.id)">
+            <i class="bi" [class.bi-chevron-down]="expandedId() !== r.id" [class.bi-chevron-up]="expandedId() === r.id"></i>
+            {{ expandedId() === r.id ? 'Hide Recipe' : 'Full Recipe' }}
+          </button>
+
+          @if (expandedId() === r.id) {
+            <div class="ab-detail">
+
+              <div class="ab-bake-info">
+                @if (r.ovenTemp) {
+                  <div class="ab-bake-row"><i class="bi bi-thermometer-half"></i><span><strong>Oven:</strong> {{ r.ovenTemp }}</span></div>
+                }
+                @if (r.airFryerOption) {
+                  <div class="ab-bake-row"><i class="bi bi-wind"></i><span><strong>Air Fryer:</strong> {{ r.airFryerOption }}</span></div>
+                }
+                @if (r.lowOilOption) {
+                  <div class="ab-bake-row"><i class="bi bi-droplet-half"></i><span><strong>Low Oil:</strong> {{ r.lowOilOption }}</span></div>
+                }
+                @if (r.sugarAlternative) {
+                  <div class="ab-bake-row"><i class="bi bi-jar"></i><span><strong>Sugar Alternative:</strong> {{ r.sugarAlternative }}</span></div>
+                }
+              </div>
+
+              <h4>Ingredients</h4>
+              <ul class="ab-ing">
+                @for (ing of r.ingredients; track ing.item) {
+                  <li>
+                    <strong>{{ ing.quantity }}</strong> — {{ ing.item }}
+                    @if (ing.note) { <em class="ab-ing-note"> ({{ ing.note }})</em> }
+                  </li>
+                }
+              </ul>
+
+              <h4>Method</h4>
+              <ol class="ab-steps">
+                @for (step of r.instructions; track $index) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+
+              @let methods = getCookingMethods(r);
+              @if (methods.oven || methods.pan || methods.pot || methods.airFryer) {
+                <div class="ab-cooking-methods">
+                  <h4>Cooking Methods</h4>
+                  @if (methods.oven; as oven) {
+                    <section class="ab-method">
+                      <h5>Oven Method</h5>
+                      <p><strong>Equipment:</strong> {{ oven.equipment }}</p>
+                      <p><strong>Preheat:</strong> {{ oven.preheat }}</p>
+                      <p><strong>Temperature:</strong> {{ oven.temperature }}</p>
+                      <p><strong>Duration:</strong> {{ oven.duration }}</p>
+                      <p><strong>Rack position:</strong> {{ oven.rackPosition }}</p>
+                      <p><strong>Heat:</strong> {{ oven.heat }}</p>
+                      <p><strong>Doneness test:</strong> {{ oven.doneness }}</p>
+                    </section>
+                  }
+                  @if (methods.pan; as pan) {
+                    <section class="ab-method">
+                      <h5>Pan Method</h5>
+                      <p><strong>Equipment:</strong> {{ pan.equipment }}</p>
+                      <p><strong>Flame:</strong> {{ pan.flame }}</p>
+                      <p><strong>Preheat:</strong> {{ pan.preheat }}</p>
+                      <p><strong>Duration:</strong> {{ pan.duration }}</p>
+                      <p><strong>Lid:</strong> {{ pan.lid }}</p>
+                      <p><strong>Doneness test:</strong> {{ pan.doneness }}</p>
+                    </section>
+                  }
+                  @if (methods.pot; as pot) {
+                    <section class="ab-method">
+                      <h5>Pot Method</h5>
+                      <p><strong>Equipment:</strong> {{ pot.equipment }}</p>
+                      <p><strong>Flame:</strong> {{ pot.flame }}</p>
+                      <p><strong>Duration:</strong> {{ pot.duration }}</p>
+                      <p><strong>Lid:</strong> {{ pot.lid }}</p>
+                      <p><strong>Water/steam:</strong> {{ pot.liquid }}</p>
+                      <p><strong>Doneness test:</strong> {{ pot.doneness }}</p>
+                    </section>
+                  }
+                  @if (methods.airFryer; as air) {
+                    <section class="ab-method">
+                      <h5>Air Fryer Method</h5>
+                      <p><strong>Equipment:</strong> {{ air.equipment }}</p>
+                      <p><strong>Preheat:</strong> {{ air.preheat }}</p>
+                      <p><strong>Temperature:</strong> {{ air.temperature }}</p>
+                      <p><strong>Duration:</strong> {{ air.duration }}</p>
+                      <p><strong>Basket arrangement:</strong> {{ air.arrangement }}</p>
+                      <p><strong>Turning:</strong> {{ air.turning }}</p>
+                      <p><strong>Doneness test:</strong> {{ air.doneness }}</p>
+                    </section>
+                  }
+                </div>
+              }
+
+              @if (r.tips?.length) {
+                <div class="ab-tips">
+                  <strong>💡 Baker's Tips</strong>
+                  <ul>@for (t of r.tips; track t) { <li>{{ t }}</li> }</ul>
+                </div>
+              }
+
+              <div class="ab-storage">
+                <i class="bi bi-box-seam"></i>
+                <span><strong>Storage:</strong> {{ r.storageInstructions }}</span>
+              </div>
+
+              @if (r.allergens.length) {
+                <div class="ab-allergens">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                  <span><strong>Allergens:</strong> {{ r.allergens.join(' · ') }}</span>
+                </div>
+              }
+
+            </div>
+          }
+
+        </div>
+      </div>
+    }
+
+    @if (svc.filtered().length === 0) {
+      <div class="ab-empty">
+        <span>🍞</span>
+        <p>No recipes found. Try another search or category.</p>
+      </div>
+    }
+  </div>
+
+</div>

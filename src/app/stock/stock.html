@@ -1,0 +1,390 @@
+<div class="stock-page-container">
+  <!-- Toast Notification -->
+  @if (feedbackMessage(); as msg) {
+    <div class="toast-alert" [class.toast-success]="msg.type === 'success'" [class.toast-error]="msg.type === 'error'">
+      <span>{{ msg.text }}</span>
+      <button type="button" class="toast-close" (click)="feedbackMessage.set(null)">✕</button>
+    </div>
+  }
+
+  <!-- Header Banner -->
+  <header class="stock-header">
+    <div class="header-left">
+      <div class="breadcrumb">
+        <a routerLink="/admin">Admin Portal</a>
+        <span class="sep">/</span>
+        <span class="current">Stock & Inventory Management</span>
+      </div>
+      <h1>📦 Warehouse Stock & Audit Center</h1>
+      <p class="subtitle">Real-time SKU stock tracking, instant stock-in / stock-out updates, and tamper-evident audit logs.</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin" class="btn btn-outline">← Back to Dashboard</a>
+      <button type="button" class="btn btn-primary" (click)="refreshData()">🔄 Refresh Data</button>
+    </div>
+  </header>
+
+  <!-- Metric KPI Cards -->
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon total-icon">🏷️</div>
+      <div class="kpi-content">
+        <div class="kpi-value">{{ totalProducts() }}</div>
+        <div class="kpi-label">Active SKUs / Products</div>
+      </div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-icon units-icon">📦</div>
+      <div class="kpi-content">
+        <div class="kpi-value">{{ totalStockUnits() }}</div>
+        <div class="kpi-label">Total Inventory Units</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" [class.card-alert]="lowStockCount() > 0">
+      <div class="kpi-icon low-icon">⚠️</div>
+      <div class="kpi-content">
+        <div class="kpi-value">{{ lowStockCount() }}</div>
+        <div class="kpi-label">Low Stock (≤ 10 Units)</div>
+      </div>
+    </div>
+
+    <div class="kpi-card" [class.card-danger]="outOfStockCount() > 0">
+      <div class="kpi-icon out-icon">🚨</div>
+      <div class="kpi-content">
+        <div class="kpi-value">{{ outOfStockCount() }}</div>
+        <div class="kpi-label">Out of Stock (0 Units)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-nav">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'inventory'"
+      (click)="setTab('inventory')"
+    >
+      📋 Live Inventory ({{ filteredProducts().length }})
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'audit'"
+      (click)="setTab('audit')"
+    >
+      📜 Stock Audit Trail ({{ auditLogs().length }})
+    </button>
+  </div>
+
+  <!-- TAB 1: LIVE INVENTORY -->
+  @if (activeTab() === 'inventory') {
+    <section class="tab-panel">
+      <!-- Filter Bar -->
+      <div class="filters-card">
+        <div class="filter-group search-group">
+          <label for="stockSearch">Search Products / SKU:</label>
+          <input
+            id="stockSearch"
+            type="text"
+            class="filter-input"
+            placeholder="Search by name, SKU (e.g. VM-0132)..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+          />
+        </div>
+
+        <div class="filter-group">
+          <label for="stockCategory">Category:</label>
+          <select
+            id="stockCategory"
+            class="filter-select"
+            [ngModel]="selectedCategory()"
+            (ngModelChange)="selectedCategory.set($event)"
+          >
+            @for (cat of categories(); track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="stockStatus">Status:</label>
+          <select
+            id="stockStatus"
+            class="filter-select"
+            [ngModel]="selectedStatus()"
+            (ngModelChange)="selectedStatus.set($event)"
+          >
+            <option value="All">All Statuses</option>
+            <option value="In Stock">In Stock (&gt; 10)</option>
+            <option value="Low Stock">Low Stock (≤ 10)</option>
+            <option value="Out of Stock">Out of Stock (0)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="table-container">
+        <table class="inventory-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th (click)="toggleSort('name')" class="sortable">Product Name ⬍</th>
+              <th>Category</th>
+              <th (click)="toggleSort('price')" class="sortable">Price (PKR) ⬍</th>
+              <th (click)="toggleSort('stock')" class="sortable">Current Stock ⬍</th>
+              <th>Status</th>
+              <th class="actions-col">Operations & Adjustments</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filteredProducts(); track item.id) {
+              <tr [class.row-out]="item.stock === 0" [class.row-low]="item.stock > 0 && item.stock <= 10">
+                <td class="sku-cell"><code>{{ getSku(item.id) }}</code></td>
+                <td class="product-info-cell">
+                  <img [src]="item.image" [alt]="item.name + ' - Velji Mart inventory stock item'" class="table-thumb" loading="lazy" (error)="onImageError($event)" />
+                  <div class="product-details">
+                    <span class="product-name">{{ item.name }}</span>
+                    <span class="product-unit">{{ item.unit }}</span>
+                  </div>
+                </td>
+                <td><span class="category-tag">{{ item.category }}</span></td>
+                <td class="price-cell">Rs. {{ item.price.toLocaleString('en-PK') }}</td>
+                <td class="stock-qty-cell">
+                  <span class="stock-number">{{ item.stock }}</span>
+                  <span class="stock-unit-label">units</span>
+                </td>
+                <td>
+                  <span class="status-badge" [class]="getStockBadgeClass(item.stock)">
+                    {{ getStockStatusLabel(item.stock) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <div class="action-buttons-group">
+                    <button
+                      type="button"
+                      class="btn-action btn-stock-in"
+                      title="Quick Stock In +10"
+                      (click)="quickStockIn(item, 10)"
+                    >
+                      +10 In
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-action btn-stock-out"
+                      title="Quick Stock Out -1"
+                      [disabled]="item.stock <= 0"
+                      (click)="quickStockOut(item, 1)"
+                    >
+                      -1 Out
+                    </button>
+                    <button
+                      type="button"
+                      class="btn-action btn-adjust"
+                      (click)="openAdjustModal(item, 'Adjustment')"
+                    >
+                      ✏️ Adjust
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-row">
+                  <div class="empty-state">
+                    <p class="empty-title">No products match your filter criteria.</p>
+                    <button type="button" class="btn btn-outline" (click)="searchTerm.set(''); selectedCategory.set('All'); selectedStatus.set('All')">
+                      Reset Filters
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 2: AUDIT TRAIL LOG -->
+  @if (activeTab() === 'audit') {
+    <section class="tab-panel">
+      <div class="audit-header-bar">
+        <div>
+          <h3>Tamper-evident Inventory Audit Log</h3>
+          <p class="audit-sub">Track every inventory inflow, outflow, and physical reconciliation with recorded timestamps.</p>
+        </div>
+        @if (auditLogs().length > 0) {
+          <button type="button" class="btn btn-danger-outline" (click)="clearAuditLogs()">
+            🗑️ Clear History
+          </button>
+        }
+      </div>
+
+      <div class="table-container">
+        <table class="inventory-table audit-table">
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Timestamp</th>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Operation</th>
+              <th>Change</th>
+              <th>Stock Before &rarr; After</th>
+              <th>Reason / Reference</th>
+              <th>Operator</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of auditLogs(); track log.id) {
+              <tr>
+                <td><code>{{ log.id }}</code></td>
+                <td class="time-cell">{{ log.timestamp | date:'short' }}</td>
+                <td class="product-name-col"><strong>{{ log.productName }}</strong></td>
+                <td><code>{{ getSku(log.productId) }}</code></td>
+                <td>
+                  <span
+                    class="audit-badge"
+                    [class.badge-in]="log.type === 'Stock-In'"
+                    [class.badge-out]="log.type === 'Stock-Out'"
+                    [class.badge-adj]="log.type === 'Adjustment'"
+                  >
+                    {{ log.type }}
+                  </span>
+                </td>
+                <td class="change-col">
+                  <strong>
+                    @if (log.type === 'Stock-In') { +{{ log.quantity }} }
+                    @else if (log.type === 'Stock-Out') { -{{ log.quantity }} }
+                    @else { Δ {{ log.quantity }} }
+                  </strong>
+                </td>
+                <td>
+                  <span class="stock-flow">{{ log.previousStock }} &rarr; <strong>{{ log.newStock }}</strong></span>
+                </td>
+                <td class="reason-col">{{ log.reason }}</td>
+                <td><span class="user-tag">{{ log.user || 'Store Admin' }}</span></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" class="empty-row">
+                  <div class="empty-state">
+                    <p class="empty-title">No stock audit records found.</p>
+                    <p class="empty-sub">Adjust or stock in products to generate live audit logs.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- STOCK ADJUSTMENT MODAL -->
+  @if (isModalOpen() && activeProduct(); as product) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Stock Adjustment: {{ product.name }}</h3>
+          <button type="button" class="modal-close" (click)="closeModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-summary">
+            <img
+              [src]="product.image"
+              [alt]="product.name + ' - Stock adjustment product'"
+              class="modal-thumb"
+              loading="lazy"
+              (error)="onImageError($event)"
+            />
+            <div>
+              <p class="modal-sku">SKU: <strong>{{ getSku(product.id) }}</strong> | Category: {{ product.category }}</p>
+              <p class="modal-current-stock">Current Stock: <strong class="stock-highlight">{{ product.stock }} units</strong> ({{ product.unit }})</p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="operationType">Operation Type:</label>
+            <div class="action-type-selector">
+              <button
+                type="button"
+                class="type-pill"
+                [class.selected]="modalType() === 'Stock-In'"
+                (click)="modalType.set('Stock-In')"
+              >
+                📥 Stock In (+)
+              </button>
+              <button
+                type="button"
+                class="type-pill"
+                [class.selected]="modalType() === 'Stock-Out'"
+                (click)="modalType.set('Stock-Out')"
+              >
+                📤 Stock Out (-)
+              </button>
+              <button
+                type="button"
+                class="type-pill"
+                [class.selected]="modalType() === 'Adjustment'"
+                (click)="modalType.set('Adjustment')"
+              >
+                ⚖️ Set Exact Count
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="modalQty">
+              @if (modalType() === 'Adjustment') { Exact New Stock Count: }
+              @else { Quantity (Units): }
+            </label>
+            <input
+              id="modalQty"
+              type="number"
+              min="0"
+              class="form-control"
+              [ngModel]="modalQuantity()"
+              (ngModelChange)="modalQuantity.set($event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="modalReason">Reason / Reference Note:</label>
+            <input
+              id="modalReason"
+              type="text"
+              class="form-control"
+              placeholder="e.g. Weekly farm dispatch, transit wastage, or physical audit"
+              [ngModel]="modalReason()"
+              (ngModelChange)="modalReason.set($event)"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="operator">Operator Name:</label>
+            <input
+              id="operator"
+              type="text"
+              class="form-control"
+              [ngModel]="operatorName()"
+              (ngModelChange)="operatorName.set($event)"
+            />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="submitAdjustment()">
+            Confirm {{ modalType() }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

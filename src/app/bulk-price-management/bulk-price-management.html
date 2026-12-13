@@ -1,0 +1,447 @@
+<div class="price-mgmt-shell">
+  <header class="mgmt-header">
+    <div class="brand-group">
+      <a routerLink="/admin" class="back-btn">&larr; Admin Dashboard</a>
+      <div>
+        <span class="eyebrow">Velji Mart &middot; Admin Control Center</span>
+        <h1>Global Product Price Management</h1>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="user-badge">{{ currentUser()?.username || 'Admin' }} ({{ currentUser()?.role || 'admin' }})</span>
+      <a routerLink="/shop" class="outline-btn">View Live Shop</a>
+    </div>
+  </header>
+
+  <nav class="mgmt-tabs" aria-label="Price management sections">
+    @for (tab of tabs; track tab.id) {
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === tab.id"
+        (click)="setTab(tab.id)"
+      >
+        <i class="bi" [class]="tab.icon"></i>
+        <span>{{ tab.label }}</span>
+        @if (tab.id === 'history' && priceManager.history().length > 0) {
+          <span class="pill-count">{{ priceManager.history().length }}</span>
+        }
+      </button>
+    }
+  </nav>
+
+  @if (statusMessage()) {
+    <div class="alert alert-success" role="status">{{ statusMessage() }}</div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <!-- TAB 1: GLOBAL & BULK UPDATE -->
+  @if (activeTab() === 'global') {
+    <section class="panel controls-panel">
+      <div class="panel-top">
+        <div>
+          <h2>Bulk &amp; Global Price Adjuster</h2>
+          <p>Select all {{ totalProductsCount() }} products or filter by category, supplier, or country, then preview before applying.</p>
+        </div>
+        <div class="quick-select-actions">
+          <button type="button" class="btn-primary" (click)="selectAllProducts()">
+            Select ALL PRODUCTS ({{ totalProductsCount() }})
+          </button>
+          <button type="button" class="btn-outline" (click)="selectAllFiltered()">
+            Select Filtered ({{ filteredProducts().length }})
+          </button>
+          <button type="button" class="btn-ghost" (click)="clearSelection()">Clear ({{ totalSelectedCount() }})</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <label>
+          <span>Price Change Option</span>
+          <select [ngModel]="operation()" (ngModelChange)="operation.set($event); preview.set(null)">
+            <option value="increase-percent">Increase by percentage (%)</option>
+            <option value="decrease-percent">Decrease by percentage (%)</option>
+            <option value="increase-fixed">Increase by fixed amount (PKR)</option>
+            <option value="decrease-fixed">Decrease by fixed amount (PKR)</option>
+            <option value="set-fixed">Set selected to fixed price (PKR)</option>
+          </select>
+        </label>
+
+        <label>
+          <span>
+            @if (operation().includes('percent')) { Percentage (%) }
+            @else if (operation() === 'set-fixed') { Fixed Selling Price (PKR) }
+            @else { Amount (PKR) }
+          </span>
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            [ngModel]="adjustmentValue()"
+            (ngModelChange)="adjustmentValue.set($event === '' ? null : +$event); preview.set(null)"
+            placeholder="e.g. 10"
+          />
+        </label>
+
+        <label class="reason-field">
+          <span>Reason for Price Change *</span>
+          <input
+            type="text"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event); preview.set(null)"
+            placeholder="e.g. Seasonal supplier inflation adjustment (+10%)"
+          />
+        </label>
+      </div>
+
+      <div class="filter-bar">
+        <input
+          type="search"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          placeholder="Search product name, SKU, category..."
+        />
+        <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+          <option value="All">All Categories</option>
+          @for (cat of priceManager.categories(); track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <select [ngModel]="supplierFilter()" (ngModelChange)="supplierFilter.set($event)">
+          <option value="All">All Suppliers</option>
+          @for (sup of priceManager.suppliers(); track sup) {
+            <option [value]="sup">{{ sup }}</option>
+          }
+        </select>
+        <select [ngModel]="countryFilter()" (ngModelChange)="countryFilter.set($event)">
+          <option value="All">All Countries</option>
+          @for (c of priceManager.countries(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <button type="button" class="btn-primary" (click)="generateBulkPreview()">
+          Preview Price Changes ({{ totalSelectedCount() }})
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 2: CATEGORY UPDATE -->
+  @if (activeTab() === 'category') {
+    <section class="panel">
+      <h2>Category Price Update</h2>
+      <p>Pick any category to pre-select all of its products in the bulk price updater.</p>
+      <div class="category-grid">
+        @for (item of categorySummaries(); track item.category) {
+          <article class="cat-card">
+            <h3>{{ item.category }}</h3>
+            <p>{{ item.count }} products &middot; Avg Rs. {{ item.avgPrice }}</p>
+            <small>Range: Rs. {{ item.minPrice }} &ndash; Rs. {{ item.maxPrice }}</small>
+            <button type="button" class="btn-outline" (click)="openCategoryBulk(item.category)">
+              Adjust Category Prices
+            </button>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- TAB 3: INDIVIDUAL UPDATE -->
+  @if (activeTab() === 'individual') {
+    <section class="panel">
+      <div class="panel-top">
+        <div>
+          <h2>Individual Product Price Update</h2>
+          <p>Edit single or multiple product selling prices inline, then preview and confirm.</p>
+        </div>
+        <div class="quick-select-actions">
+          <input
+            type="text"
+            class="inline-reason"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+            placeholder="Reason (optional for single edit)"
+          />
+          <button type="button" class="btn-primary" (click)="previewAllIndividualEdits()">
+            Preview All Inline Edits
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input
+          type="search"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+          placeholder="Search product to edit..."
+        />
+        <select [ngModel]="categoryFilter()" (ngModelChange)="categoryFilter.set($event)">
+          <option value="All">All Categories</option>
+          @for (cat of priceManager.categories(); track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Stock</th>
+              <th>Current Selling (PKR)</th>
+              <th>Purchase Cost (Locked)</th>
+              <th>New Selling Price (PKR)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id) {
+              <tr>
+                <td>
+                  <strong>{{ product.name }}</strong>
+                  <small>ID #{{ product.id }} &middot; {{ product.unit }}</small>
+                </td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.stock }}</td>
+                <td class="num">Rs. {{ product.price | number:'1.0-2' }}</td>
+                <td class="num muted">Rs. {{ (product.purchasePrice ?? product.price * 0.7) | number:'1.0-2' }}</td>
+                <td>
+                  <input
+                    type="number"
+                    min="1"
+                    step="0.01"
+                    class="price-input"
+                    [ngModel]="individualEdits()[product.id] ?? ''"
+                    (ngModelChange)="setIndividualEdit(product.id, $event)"
+                    [placeholder]="'' + product.price"
+                  />
+                </td>
+                <td>
+                  <button type="button" class="btn-outline btn-sm" (click)="previewIndividualProduct(product)">
+                    Preview
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 4: EXCEL / CSV IMPORT -->
+  @if (activeTab() === 'import') {
+    <section class="panel">
+      <h2>Import Updated Prices from Excel / CSV</h2>
+      <p>Download the current catalogue CSV (opens directly in Excel), update the <code>newPrice</code> column, and upload the CSV/TSV or Excel XML file to preview changes.</p>
+
+      <div class="import-controls">
+        <button type="button" class="btn-outline" (click)="downloadCsvTemplate()">
+          <i class="bi bi-download"></i> Export Current Prices (CSV / Excel)
+        </button>
+
+        <label class="file-upload-btn">
+          <i class="bi bi-upload"></i> Upload CSV / Excel XML
+          <input type="file" accept=".csv,.tsv,.txt,.xml,.xls,.xlsx" (change)="onFileSelected($event)" />
+        </label>
+
+        <input
+          type="text"
+          class="inline-reason"
+          [ngModel]="reason()"
+          (ngModelChange)="reason.set($event)"
+          placeholder="Reason for imported price sheet"
+        />
+
+        <button
+          type="button"
+          class="btn-primary"
+          [disabled]="importedRows().length === 0"
+          (click)="previewImportedPrices()"
+        >
+          Preview Imported Rows ({{ importedRows().length }})
+        </button>
+      </div>
+    </section>
+  }
+
+  <!-- PREVIEW & CONFIRMATION PANEL (SHARED ACROSS GLOBAL / INDIVIDUAL / IMPORT) -->
+  @if (preview(); as currentPreview) {
+    <section class="panel preview-panel" aria-live="polite">
+      <div class="panel-top">
+        <div>
+          <span class="eyebrow">Preview Before Applying &middot; Not Saved Yet</span>
+          <h2>Price Change Preview</h2>
+        </div>
+        <div class="preview-stats">
+          <span class="stat-pill">Total Selected: <strong>{{ currentPreview.totalSelected }}</strong></span>
+          <span class="stat-pill highlight">Affected Products: <strong>{{ currentPreview.totalAffected }}</strong></span>
+          <span class="stat-pill">Reason: <strong>{{ currentPreview.reason }}</strong></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Stock (Preserved)</th>
+              <th>Old Price (PKR)</th>
+              <th>New Price (PKR)</th>
+              <th>Change (PKR)</th>
+              <th>Change (%)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of currentPreview.rows; track row.productId) {
+              <tr [class.row-unchanged]="!row.changed">
+                <td><strong>{{ row.productName }}</strong><small>ID #{{ row.productId }} &middot; {{ row.sku }}</small></td>
+                <td>{{ row.category }}</td>
+                <td>{{ row.stock }}</td>
+                <td class="num">Rs. {{ row.oldPrice | number:'1.0-2' }}</td>
+                <td class="num fw-bold">Rs. {{ row.newPrice | number:'1.0-2' }}</td>
+                <td class="num" [class.pos]="row.amountChange > 0" [class.neg]="row.amountChange < 0">
+                  {{ row.amountChange > 0 ? '+' : '' }}{{ row.amountChange | number:'1.0-2' }}
+                </td>
+                <td class="num" [class.pos]="row.percentageChange > 0" [class.neg]="row.percentageChange < 0">
+                  {{ row.percentageChange > 0 ? '+' : '' }}{{ row.percentageChange | number:'1.0-2' }}%
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="confirm-bar">
+        <label class="confirm-check">
+          <input type="checkbox" [ngModel]="confirmationChecked()" (ngModelChange)="confirmationChecked.set($event)" />
+          <span>I confirm updating selling prices for <strong>{{ currentPreview.totalAffected }}</strong> product(s) while preserving product IDs, stock quantities, and purchase prices.</span>
+        </label>
+        <div class="confirm-buttons">
+          <button type="button" class="btn-outline" (click)="cancelPreview()">Cancel</button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="!confirmationChecked()"
+            (click)="confirmAndApply()"
+          >
+            Confirm &amp; Apply Prices
+          </button>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- PRODUCT SELECTION TABLE (VISIBLE IN GLOBAL TAB) -->
+  @if (activeTab() === 'global') {
+    <section class="panel">
+      <div class="panel-top">
+        <h2>Target Products ({{ filteredProducts().length }} matching &middot; {{ totalSelectedCount() }} selected)</h2>
+        <button type="button" class="btn-outline btn-sm" (click)="toggleSelectAllVisible()">
+          {{ allFilteredSelected() ? 'Unselect Visible' : 'Select All Visible' }}
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>
+                <input
+                  type="checkbox"
+                  [checked]="allFilteredSelected()"
+                  (change)="toggleSelectAllVisible()"
+                  aria-label="Select all visible products"
+                />
+              </th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Supplier</th>
+              <th>Country</th>
+              <th>Stock</th>
+              <th>Selling Price (PKR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of filteredProducts(); track product.id) {
+              <tr>
+                <td>
+                  <input
+                    type="checkbox"
+                    [checked]="selectedIds().includes(product.id)"
+                    (change)="toggleProduct(product.id)"
+                    [attr.aria-label]="'Select ' + product.name"
+                  />
+                </td>
+                <td><strong>{{ product.name }}</strong><small>ID #{{ product.id }} &middot; {{ product.unit }}</small></td>
+                <td>{{ product.category }}</td>
+                <td>{{ product.supplierInfo || 'Supplier Network' }}</td>
+                <td>{{ product.countryOfOrigin || 'Pakistan' }}</td>
+                <td>{{ product.stock }}</td>
+                <td class="num fw-bold">Rs. {{ product.price | number:'1.0-2' }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="empty-cell">No products match the current filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 5: PRICE HISTORY -->
+  @if (activeTab() === 'history') {
+    <section class="panel">
+      <div class="panel-top">
+        <div>
+          <h2>Price Update History &amp; Audit Trail</h2>
+          <p>Complete history of previous prices, updated prices, percentage changes, admin usernames, and reasons.</p>
+        </div>
+        <input
+          type="search"
+          class="inline-reason"
+          [ngModel]="historySearch()"
+          (ngModelChange)="historySearch.set($event)"
+          placeholder="Filter history by product, admin, reason..."
+        />
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date &amp; Time</th>
+              <th>Batch ID</th>
+              <th>Product</th>
+              <th>Previous Price</th>
+              <th>Updated Price</th>
+              <th>Change (%)</th>
+              <th>Admin User</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of filteredHistory(); track entry.id) {
+              <tr>
+                <td>{{ entry.timestamp | date:'medium' }}</td>
+                <td><code>{{ entry.batchId }}</code></td>
+                <td><strong>{{ entry.productName }}</strong><small>{{ entry.category }}</small></td>
+                <td class="num">Rs. {{ entry.previousPrice | number:'1.0-2' }}</td>
+                <td class="num fw-bold">Rs. {{ entry.updatedPrice | number:'1.0-2' }}</td>
+                <td class="num" [class.pos]="entry.percentageChange > 0" [class.neg]="entry.percentageChange < 0">
+                  {{ entry.percentageChange > 0 ? '+' : '' }}{{ entry.percentageChange | number:'1.0-2' }}%
+                </td>
+                <td>{{ entry.adminUsername }}</td>
+                <td>{{ entry.reason }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8" class="empty-cell">No price updates recorded yet.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

@@ -1,0 +1,151 @@
+<div class="sales-page">
+  <app-navbar></app-navbar>
+
+  <main class="container page-shell">
+    <section class="sales-hero">
+      <span class="eyebrow">Verified Grocery Promotions • Transparent Pricing</span>
+      <h1>Featured Deals & Grocery Savings</h1>
+      <p class="hero-sub">
+        Explore genuine discounted rates on stone-ground flours, traditional cane gur, and seasonal natural harvests.
+      </p>
+    </section>
+
+    <!-- Promotion Highlights -->
+    <section class="promos-banner-grid">
+      <div class="promo-banner-card atta-card">
+        <div class="promo-text">
+          <span class="promo-tag">🌾 Chakki Flour Bundle</span>
+          <h3>Freshly Milled Atta & Suji Savings</h3>
+          <p>Get authentic whole grain wheat chakki atta and durum semolina at discounted introductory prices.</p>
+          <button type="button" class="btn-promo-action" (click)="dealsFilter.set('atta')">
+            View Flour Deals →
+          </button>
+        </div>
+      </div>
+
+      <div class="promo-banner-card package-card">
+        <div class="promo-text">
+          <span class="promo-tag">📦 Family Package Savings</span>
+          <h3>Save on Monthly Rations</h3>
+          <p>Customise your whole family's natural grocery box for 1 to 7+ people with free Karachi delivery.</p>
+          <a routerLink="/monthly-packages" class="btn-promo-action">
+            Build Monthly Box →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Deals Filter Tabs -->
+    <div class="deals-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="dealsFilter() === 'all'"
+        (click)="dealsFilter.set('all')"
+      >
+        ✨ All Deals ({{ allSaleProducts().length }})
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="dealsFilter() === 'atta'"
+        (click)="dealsFilter.set('atta')"
+      >
+        🌾 Atta & Flour Promotions
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="dealsFilter() === 'sweeteners'"
+        (click)="dealsFilter.set('sweeteners')"
+      >
+        🍯 Gur & Sweeteners Deals
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="dealsFilter() === 'spices'"
+        (click)="dealsFilter.set('spices')"
+      >
+        🌶️ Spices & Masalay Deals
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="dealsFilter() === 'seasonal'"
+        (click)="dealsFilter.set('seasonal')"
+      >
+        🌿 Seasonal Specials
+      </button>
+    </div>
+
+    <!-- Deal Cards Grid -->
+    @if (filteredDeals().length === 0) {
+      <div class="empty-deals-card">
+        <span class="empty-icon">🏷️</span>
+        <h3>No active deals in this section</h3>
+        <p>Check back soon or browse all deals across the store.</p>
+        <button type="button" class="btn-reset-deals" (click)="dealsFilter.set('all')">View All Deals</button>
+      </div>
+    } @else {
+      <div class="deals-grid">
+        @for (product of filteredDeals(); track product.id) {
+          <article class="deal-card">
+            <div class="deal-img-wrap">
+              <img
+                [src]="product.image"
+                [alt]="product.name + ' - Promotional deal on natural product'"
+                class="product-img"
+                loading="lazy"
+                (error)="onImageError($event)"
+              />
+              @if (product.discountPercent) {
+                <span class="badge-discount">{{ product.discountPercent }}% OFF</span>
+              }
+              @if (product.saleTag) {
+                <span class="badge-saletag">{{ product.saleTag }}</span>
+              }
+            </div>
+
+            <div class="deal-body">
+              <span class="deal-cat">{{ product.category }}</span>
+              <h3 class="deal-title">{{ product.name }}</h3>
+              <p class="deal-desc">{{ product.description }}</p>
+
+              <!-- Price Comparison Row -->
+              <div class="pricing-block">
+                <div class="prices-group">
+                  <span class="deal-current-price">{{ settings.formatPrice(product.price) }}</span>
+                  @if (product.originalPrice && product.originalPrice > product.price) {
+                    <del class="deal-orig-price">{{ settings.formatPrice(product.originalPrice) }}</del>
+                  }
+                  <span class="deal-unit">/ {{ product.unit }}</span>
+                </div>
+
+                @if (getSavingsAmount(product) > 0) {
+                  <span class="savings-tag">
+                    You save {{ settings.formatPrice(getSavingsAmount(product)) }}
+                  </span>
+                }
+              </div>
+
+              <div class="deal-actions">
+                <button
+                  type="button"
+                  class="btn-deal-cart"
+                  (click)="addToCart(product)"
+                  [disabled]="product.stock <= 0"
+                >
+                  {{ product.stock > 0 ? '🛒 Add to Cart' : 'Out of Stock' }}
+                </button>
+                <a [routerLink]="['/product', product.id]" class="btn-deal-details">
+                  Details
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </main>
+</div>

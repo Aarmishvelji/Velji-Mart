@@ -1,0 +1,533 @@
+<div class="inventory-page">
+  <app-navbar></app-navbar>
+
+  <main class="container page-shell">
+    <section class="catalog-header">
+      <div>
+        <span class="eyebrow">Natural Products Catalogue • Complete Pure Selection</span>
+        <h1>Natural Food & Botanical Store</h1>
+        <p class="catalog-sub">Curated in practical, affordable pack sizes strictly under Rs. 500 for Pakistani households.</p>
+      </div>
+        <div class="header-badges">
+        <span class="badge-country">{{ settings.getActiveRegionInfo().flag }} {{ settings.getActiveRegionInfo().name }}</span>
+        <span class="badge-price-cap">✓ {{ i18n.t('shop.title') }}</span>
+      </div>
+    </section>
+
+    <!-- Karachi Delivery Area Checker -->
+    <section class="area-checker-bar" aria-label="Karachi Delivery Checker">
+      <div class="checker-label">
+        <span class="checker-icon">📍</span>
+        <div>
+          <strong>Karachi Delivery Checker:</strong>
+          <small>Check COD speed and charges</small>
+        </div>
+      </div>
+      <div class="checker-input-wrap">
+        <label for="karachiAreaSelect" class="sr-only">Select Karachi Area</label>
+        <select
+          id="karachiAreaSelect"
+          [ngModel]="selectedKarachiArea()"
+          (ngModelChange)="selectedKarachiArea.set($event)"
+          class="checker-select"
+        >
+          @for (area of karachiAreas; track area) {
+            <option [value]="area">{{ area }}</option>
+          }
+        </select>
+      </div>
+      <div class="checker-result">
+        <span class="coverage-badge">✓ Express COD</span>
+        <span class="coverage-speed">{{ karachiAreaEstimate().speed }}</span>
+        <span class="coverage-fee">{{ karachiAreaEstimate().feeNotice }}</span>
+      </div>
+    </section>
+
+    <!-- 3 View Mode Switcher -->
+    <nav class="shop-tabs-nav" aria-label="Shop view selection">
+      <button
+        type="button"
+        class="shop-tab"
+        [class.active]="activeView() === 'catalog'"
+        (click)="activeView.set('catalog')"
+      >
+        🌿 All Products ({{ categoryOptions[0]?.count || 69 }})
+      </button>
+      <button
+        type="button"
+        class="shop-tab highlight-tab"
+        [class.active]="activeView() === 'budget'"
+        (click)="activeView.set('budget')"
+      >
+        🎯 Budget Basket Builder (Rs. 150 / 300 / 499)
+      </button>
+      <button
+        type="button"
+        class="shop-tab"
+        [class.active]="activeView() === 'weekly'"
+        (click)="activeView.set('weekly')"
+      >
+        🧺 Weekly Natural Baskets
+      </button>
+    </nav>
+
+    <!-- TAB 1: ALL 60 PRODUCTS CATALOGUE -->
+    @if (activeView() === 'catalog') {
+      <!-- Category Pills with Live Product Counts -->
+      <section class="category-pills-bar" aria-label="Product categories">
+        <div class="pills-scroll">
+          @for (cat of categoryOptions; track cat.name) {
+            <button
+              type="button"
+              class="category-pill-btn"
+              [class.is-active]="selectedCategory === cat.name"
+              (click)="selectCategory(cat.name)"
+            >
+              {{ cat.name }} <span class="pill-count">({{ cat.count }})</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Filters Panel -->
+      <section class="filters-panel">
+        <div class="search-box">
+          <label for="searchInput">Search catalogue</label>
+          <input
+            id="searchInput"
+            type="text"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="currentPage = 1; refresh()"
+            [placeholder]="i18n.t('shop.search')"
+          />
+        </div>
+
+        <div class="filter-box">
+          <label for="categorySelect">Category Filter</label>
+          <select
+            id="categorySelect"
+            [(ngModel)]="selectedCategory"
+            (ngModelChange)="currentPage = 1; refresh()"
+          >
+            @for (cat of categoryOptions; track cat.name) {
+              <option [value]="cat.name">{{ cat.name }} ({{ cat.count }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="filter-box">
+          <div class="range-label-row">
+            <label for="priceRange">Max Price</label>
+            <span class="price-indicator">{{ formatPrice(priceCap) }}</span>
+          </div>
+          <input
+            id="priceRange"
+            type="range"
+            min="80"
+            [max]="maxCatalogPrice"
+            step="10"
+            [(ngModel)]="priceCap"
+            (ngModelChange)="currentPage = 1; refresh()"
+          />
+        </div>
+
+        <div class="filter-box">
+          <label for="sortSelect">Sort By</label>
+          <select
+            id="sortSelect"
+            [(ngModel)]="sortMode"
+            (ngModelChange)="currentPage = 1; refresh()"
+          >
+            <option value="featured">Featured / Stock</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Active Filters Summary & In-Stock Toggle -->
+      <div class="results-meta-bar">
+        <div class="results-count">
+          Showing <strong>{{ paginatedProducts.length }}</strong> of <strong>{{ allFilteredProducts.length }}</strong> products
+          @if (selectedCategory !== 'All') {
+            in <em>{{ selectedCategory }}</em>
+          }
+        </div>
+
+        <label class="instock-toggle">
+          <input
+            type="checkbox"
+            [(ngModel)]="inStockOnly"
+            (ngModelChange)="currentPage = 1; refresh()"
+          />
+          <span>In Stock Only</span>
+        </label>
+      </div>
+
+      <!-- Product Grid -->
+      @if (paginatedProducts.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h3>No products found</h3>
+          <p>No products match your current filters. Try resetting the category or increasing the price range.</p>
+          <button
+            type="button"
+            class="primary-button inline-btn"
+            (click)="selectedCategory = 'All'; searchTerm = ''; priceCap = 500; inStockOnly = false; refresh()"
+          >
+            Reset All Filters
+          </button>
+        </div>
+      } @else {
+        <section class="product-grid">
+          @for (product of paginatedProducts; track product.id) {
+            <article class="product-card">
+              <img
+                class="product-image"
+                [src]="product.image"
+                [alt]="product.name"
+                loading="lazy"
+                (error)="onProductImageError($event)"
+              />
+              <div class="product-body">
+                <div class="product-card-top">
+                  <span class="category-pill">{{ product.category }}</span>
+                  <button
+                    type="button"
+                    class="wishlist-heart-btn"
+                    [class.active]="isInWishlist(product.id)"
+                    (click)="toggleWishlist(product, $event)"
+                    [attr.aria-label]="isInWishlist(product.id) ? 'Remove ' + product.name + ' from wishlist' : 'Add ' + product.name + ' to wishlist'"
+                    [title]="isInWishlist(product.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+                  >
+                    <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                  </button>
+                </div>
+                <h3>{{ product.name }}</h3>
+                <div class="product-facts">
+                  <div class="meta-row">
+                    <strong class="price-text">{{ formatPkrPrice(product.price) }}</strong>
+                    <span class="pack-unit">Pack: {{ product.unit }}</span>
+                  </div>
+                  <span
+                    class="stock-tag"
+                    [class.low]="getStockClass(product) === 'low'"
+                    [class.out]="getStockClass(product) === 'out'"
+                    [class.in]="getStockClass(product) === 'in'"
+                  >
+                    {{ getStockStatus(product.stock) }} · {{ product.stock }} available
+                  </span>
+                </div>
+
+                @if (product.preparation) {
+                  <div class="prep-note" title="{{ product.preparation }}">
+                    <strong>Prep:</strong> {{ product.preparation }}
+                  </div>
+                }
+
+                <p class="product-desc">{{ product.description }}</p>
+
+                <div class="card-actions" [class.cheese-card-actions]="product.cheeseType">
+                  @if (product.packageVariants && product.packageVariants.length > 0) {
+                    <button
+                      type="button"
+                      class="primary-button btn-variant-picker"
+                      (click)="openCartDialog(product, $event)"
+                      [disabled]="product.stock <= 0"
+                    >
+                      {{ product.stock > 0 ? '⚙️ Select Size & Add' : 'Out of Stock' }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="primary-button"
+                      (click)="addToCart(product, $event)"
+                      [disabled]="product.stock <= 0"
+                    >
+                      {{ product.stock > 0 ? i18n.t('shop.addToCart') : i18n.t('shop.outOfStock') }}
+                    </button>
+                  }
+                  <a class="secondary-button" [routerLink]="['/product', product.id]">Details</a>
+                </div>
+              </div>
+            </article>
+          }
+        </section>
+
+        <!-- Pagination Controls -->
+        @if (totalPages > 1) {
+          <nav class="pagination-bar" aria-label="Pagination">
+            <button
+              type="button"
+              class="page-btn nav-btn"
+              [disabled]="currentPage === 1"
+              (click)="goToPage(currentPage - 1)"
+            >
+              ← Previous
+            </button>
+
+            <div class="page-numbers">
+              @for (p of getPageNumbers(); track p) {
+                <button
+                  type="button"
+                  class="page-btn num-btn"
+                  [class.is-active]="p === currentPage"
+                  (click)="goToPage(p)"
+                >
+                  {{ p }}
+                </button>
+              }
+            </div>
+
+            <button
+              type="button"
+              class="page-btn nav-btn"
+              [disabled]="currentPage === totalPages"
+              (click)="goToPage(currentPage + 1)"
+            >
+              Next →
+            </button>
+          </nav>
+        }
+      }
+    }
+
+    <!-- TAB 2: BUDGET BASKET BUILDER -->
+    @else if (activeView() === 'budget') {
+      <section class="budget-builder-panel">
+        <div class="budget-header">
+          <span class="eyebrow">Smart Budget Basket • Strictly Capped</span>
+          <h2>Build Your Basket Under a Fixed Cap</h2>
+          <p>Choose your household spending limit. Add natural items without exceeding your cap, then transfer directly to your cart!</p>
+        </div>
+
+        <!-- Tier Selection -->
+        <div class="tier-selector">
+          <span class="tier-label">Select Budget Cap:</span>
+          <div class="tier-buttons">
+            @for (tier of budgetTiers; track tier) {
+              <button
+                type="button"
+                class="tier-btn"
+                [class.active]="selectedBudgetTier() === tier"
+                (click)="setBudgetTier(tier)"
+              >
+                Rs. {{ tier }} Cap
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Live Budget Meter -->
+        <div class="budget-meter-card">
+          <div class="meter-info">
+            <div>
+              <span class="meter-title">Spent in Budget Basket:</span>
+              <strong class="meter-spent">{{ formatPrice(budgetSpent()) }}</strong>
+              <span class="meter-cap">of {{ formatPrice(selectedBudgetTier()) }}</span>
+            </div>
+            <div class="remaining-box">
+              <span class="remaining-label">Remaining:</span>
+              <strong class="remaining-value" [class.low-rem]="budgetRemaining() < 50">{{ formatPrice(budgetRemaining()) }}</strong>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" [attr.aria-valuenow]="budgetPercentage()" aria-valuemin="0" aria-valuemax="100">
+            <div
+              class="progress-fill"
+              [style.width.%]="budgetPercentage()"
+              [class.warning]="budgetPercentage() >= 80"
+              [class.full]="budgetPercentage() >= 100"
+            ></div>
+          </div>
+
+          <div class="meter-meta">
+            <span>{{ budgetPercentage() }}% of Rs. {{ selectedBudgetTier() }} used</span>
+            @if (budgetRemaining() === 0) {
+              <span class="cap-reached">✓ Exact Budget Cap Reached!</span>
+            } @else {
+              <span>Rs. {{ budgetRemaining() }} left to spend</span>
+            }
+          </div>
+        </div>
+
+        @if (budgetFeedback()) {
+          <div class="budget-alert" role="status">{{ budgetFeedback() }}</div>
+        }
+
+        <!-- Basket Contents & Action -->
+        <div class="budget-layout">
+          <div class="budget-current-basket">
+            <div class="basket-head">
+              <h3>Items in this Budget Basket ({{ budgetBasket().length }})</h3>
+              @if (budgetBasket().length > 0) {
+                <button type="button" class="btn-clear" (click)="clearBudgetBasket()">Clear</button>
+              }
+            </div>
+
+            @if (budgetBasket().length === 0) {
+              <div class="empty-budget-basket">
+                <span class="icon">🛒</span>
+                <p>Your budget basket is empty. Select from eligible natural products below to stay under <strong>Rs. {{ selectedBudgetTier() }}</strong>.</p>
+              </div>
+            } @else {
+              <div class="budget-items-list">
+                @for (item of budgetBasket(); track item.product.id) {
+                  <div class="budget-item-row">
+                    <div class="item-meta">
+                      <strong>{{ item.product.name }}</strong>
+                      <small>{{ item.product.description }}</small>
+                      <small>{{ formatPkrPrice(item.product.price) }} · Pack: {{ item.product.unit }}</small>
+                      <small>{{ getStockStatus(item.product.stock) }} · {{ item.product.stock }} available</small>
+                    </div>
+                    <div class="item-qty-actions">
+                      <button type="button" (click)="removeFromBudgetBasket(item.product.id)">−</button>
+                      <span>{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        (click)="addToBudgetBasket(item.product)"
+                        [disabled]="item.product.price > budgetRemaining()"
+                        title="Add another"
+                      >+</button>
+                    </div>
+                    <strong class="item-subtotal">{{ formatPkrPrice(item.product.price * item.quantity) }}</strong>
+                  </div>
+                }
+              </div>
+
+              <div class="transfer-bar">
+                <button
+                  type="button"
+                  class="btn-transfer-cart"
+                  (click)="transferBudgetBasketToCart()"
+                >
+                  🚀 Transfer All to Main Cart ({{ formatPrice(budgetSpent()) }})
+                </button>
+              </div>
+            }
+          </div>
+
+          <!-- Eligible Products to Fill Budget -->
+          <div class="budget-eligible-section">
+            <h3>Products You Can Add Under Remaining Budget ({{ budgetEligibleProducts().length }})</h3>
+            <p class="eligible-sub">Showing pure natural items priced at or below your remaining <strong>Rs. {{ budgetRemaining() }}</strong>.</p>
+
+            @if (budgetEligibleProducts().length === 0) {
+              <div class="no-more-budget">
+                <p>No remaining budget to add more products. You can increase your budget tier or transfer to cart!</p>
+              </div>
+            } @else {
+              <div class="eligible-grid">
+                @for (product of budgetEligibleProducts().slice(0, 8); track product.id) {
+                  <article class="eligible-card">
+                    <img
+                      class="eligible-image"
+                      [src]="product.image"
+                      [alt]="product.name"
+                      loading="lazy"
+                      (error)="onProductImageError($event)"
+                    />
+                    <div class="eligible-body">
+                      <h4>{{ product.name }}</h4>
+                      <p class="eligible-description">{{ product.description }}</p>
+                      <p class="price-line">{{ formatPkrPrice(product.price) }} <small>(Pack: {{ product.unit }})</small></p>
+                      <p class="availability-line">{{ getStockStatus(product.stock) }} · {{ product.stock }} available</p>
+                      <button
+                        type="button"
+                        class="btn-add-budget"
+                        (click)="addToBudgetBasket(product)"
+                      >
+                        + Add ({{ formatPkrPrice(product.price) }})
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- TAB 3: WEEKLY NATURAL BASKETS -->
+    @else if (activeView() === 'weekly') {
+      <section class="weekly-bundles-panel">
+        <div class="bundles-header">
+          <span class="eyebrow">Curated Combinations • Weekly Natural Bundles</span>
+          <h2>Hand-Picked Natural Care for Households</h2>
+          <p>Carefully planned bundles designed for everyday health goals. Every single item inside is priced strictly below Rs. 500 in practical packs.</p>
+        </div>
+
+        <div class="bundles-grid">
+          @for (bundle of weeklyBundles; track bundle.id) {
+            <article class="bundle-card">
+              <div class="bundle-content">
+                <span class="bundle-badge">{{ bundle.badge }}</span>
+                <h3>{{ bundle.title }}</h3>
+                <p class="bundle-tagline">{{ bundle.tagline }}</p>
+                <p class="bundle-desc">{{ bundle.description }}</p>
+
+                <div class="bundle-items-list">
+                  <h4>Included in this bundle:</h4>
+                  <ul>
+                    @for (item of getBundleProducts(bundle); track item.id) {
+                      <li>
+                        <div class="bundle-item-details">
+                          <span class="name">{{ item.name }}</span>
+                          <span class="unit">Pack: {{ item.unit }}</span>
+                          <small>{{ item.description }}</small>
+                          <small>{{ getStockStatus(item.stock) }} · {{ item.stock }} available</small>
+                        </div>
+                        <strong class="price">{{ formatPkrPrice(item.price) }}</strong>
+                      </li>
+                    }
+                  </ul>
+                </div>
+
+                <div class="bundle-footer">
+                  <div class="price-wrap">
+                    <span class="total-label">Complete Bundle Total:</span>
+                    <strong class="total-amount">{{ formatPkrPrice(getBundleTotal(bundle)) }}</strong>
+                    <small class="cod-tag">Eligible for Cash on Delivery</small>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn-add-bundle"
+                    (click)="addWeeklyBundleToCart(bundle)"
+                  >
+                    🧺 Add Bundle to Cart
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </main>
+
+  <!-- Page Footer with Delivery Portal Link -->
+  <footer class="footer-simple container">
+    <div class="footer-links">
+      <a routerLink="/home">Home</a>
+      <a routerLink="/shop">Shop</a>
+      <a routerLink="/nutrition">Nutrition Guide</a>
+      <a routerLink="/delivery">Delivery Partner Portal</a>
+      <a routerLink="/settings">Theme & Settings</a>
+      <a routerLink="/login">Account</a>
+    </div>
+    <p class="copy-text">© 2026 Velji Mart Pakistan. Fresh Food. Natural Living. All prices strictly under Rs. 500.</p>
+  </footer>
+  <!-- Add-to-Cart Customization Dialog -->
+  <app-cart-dialog
+    [product]="selectedProductForDialog()"
+    [isOpen]="isCartDialogOpen()"
+    (closeDialog)="closeCartDialog()"
+    (confirmAdd)="onConfirmCartDialog($event)"
+  ></app-cart-dialog>
+</div>

@@ -1,0 +1,20 @@
+:host{display:block;min-height:100vh;background:#f3f8f4;color:#183522}
+.access-shell{max-width:1320px;margin:0 auto;padding:30px 18px}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}
+.eyebrow{margin:0 0 5px;color:#31754b;text-transform:uppercase;letter-spacing:.08em;font-size:.78rem;font-weight:700}
+h1{margin:0;color:#155b35;font-size:clamp(1.5rem,4vw,2rem)}
+.page-header p:last-child{margin:8px 0 0;color:#5a6d60}
+.back-link{padding:9px 13px;border:1px solid #176138;border-radius:8px;color:#176138;text-decoration:none;white-space:nowrap}
+.prototype-warning{margin-bottom:20px;padding:14px 16px;border:1px solid #e6ca73;border-radius:9px;background:#fff9e6;color:#5e4d1f;line-height:1.5}
+.role-picker{display:grid;gap:6px;max-width:360px;font-weight:700}
+.role-picker select{padding:10px;border:1px solid #c9d8cd;border-radius:8px;background:#fff}
+.role-description{font-weight:700;color:#176138}
+.message{padding:10px 12px;border-radius:7px}.success{background:#e8f6ec;color:#176138}.error{background:#fff0ee;color:#8d251b}
+.table-wrap{overflow:auto;border:1px solid #dfe9e1;border-radius:10px;background:#fff}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{padding:11px 12px;border-bottom:1px solid #e7eee8;text-align:center}
+thead th{position:sticky;top:0;background:#eaf4ed;color:#155b35}
+tbody th{text-align:left;white-space:nowrap}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+input[type=checkbox]{width:17px;height:17px;accent-color:#207543}
+@media(max-width:640px){.page-header{align-items:flex-start;flex-direction:column}.access-shell{padding:18px 12px}}

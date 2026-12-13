@@ -1,0 +1,61 @@
+<div class="chatbot-widget">
+  <button class="chatbot-fab" type="button" (click)="toggleChat()" [attr.aria-expanded]="isOpen()" aria-label="Open Sehat AI">
+    <span aria-hidden="true">💚</span>
+  </button>
+
+  @if (isOpen()) {
+  <section class="chatbot-panel" role="dialog" aria-label="Sehat AI chat">
+    <div class="chatbot-header">
+      <div>
+        <strong>Sehat AI</strong>
+        <small>Velji Mart Health & Recipe Assistant</small>
+      </div>
+      <div class="chatbot-header-actions">
+        <button type="button" class="chatbot-action" (click)="clearChat()">Clear</button>
+        <button type="button" class="chatbot-action" (click)="toggleChat()" aria-label="Close Sehat AI">×</button>
+      </div>
+    </div>
+
+    <div class="chatbot-body" role="log" aria-live="polite" aria-relevant="additions text">
+      @for (message of messages(); track message.id) {
+      <div class="message-row" [class.user]="message.sender === 'user'">
+        <div class="message-bubble" [class.user-bubble]="message.sender === 'user'">
+          <p class="message-text">{{ message.text }}</p>
+          
+          @if (message.actions && message.actions.length > 0) {
+            <div class="message-actions-row">
+              @for (act of message.actions; track act.label) {
+                <button type="button" class="btn-chat-action" (click)="handleAction(act)">
+                  {{ act.label }}
+                </button>
+              }
+            </div>
+          }
+
+          <span class="message-time">{{ message.time }}</span>
+        </div>
+      </div>
+      }
+
+      @if (isTyping()) {
+      <div class="typing" role="status" aria-label="Sehat AI is replying">
+        <span></span><span></span><span></span>
+      </div>
+      }
+    </div>
+
+    @if (messages().length <= 2) {
+    <div class="quick-questions">
+      @for (question of quickQuestions; track question) {
+      <button type="button" (click)="askQuickQuestion(question)">{{ question }}</button>
+      }
+    </div>
+    }
+
+    <form class="chatbot-input" (submit)="$event.preventDefault(); sendMessage(chatInput.value); chatInput.value = '';">
+      <input #chatInput type="text" placeholder="Ask about nutrition, foods, recipes or orders..." aria-label="Message Sehat AI" />
+      <button type="submit">Send</button>
+    </form>
+  </section>
+  }
+</div>

@@ -1,0 +1,237 @@
+<div class="monthly-page">
+  <app-navbar></app-navbar>
+
+  <main class="container page-shell">
+    <section class="monthly-hero">
+      <span class="eyebrow">Customizable Monthly Grocery • Zero Waste</span>
+      <h1>Monthly Family Grocery Packages</h1>
+      <p class="hero-sub">
+        Personalize your household's monthly natural food essentials. Pick your family size, choose a package style, adjust quantities, and get everything delivered fresh to your doorstep in Karachi.
+      </p>
+    </section>
+
+    <!-- Household Size Selector -->
+    <section class="household-selector-card">
+      <div class="selector-head">
+        <h2>1. Select Household Size</h2>
+        <span class="selector-hint">Select the number of people in your family to scale recommended monthly rations</span>
+      </div>
+
+      <div class="size-buttons-grid">
+        @for (size of standardSizes; track size) {
+          <button
+            type="button"
+            class="size-btn"
+            [class.active]="!isCustomSize() && householdSize() === size"
+            (click)="setHousehold(size)"
+          >
+            <span class="size-num">{{ size }}</span>
+            <span class="size-label">{{ size === 1 ? 'Person' : 'People' }}</span>
+          </button>
+        }
+
+        <!-- Custom Size Trigger -->
+        <div class="custom-size-box" [class.active]="isCustomSize()">
+          <label for="customSizeInput">Custom Size:</label>
+          <div class="custom-input-wrap">
+            <input
+              id="customSizeInput"
+              type="number"
+              min="1"
+              max="25"
+              [ngModel]="customInput()"
+              (ngModelChange)="customInput.set($event)"
+            />
+            <button type="button" class="btn-apply-size" (click)="applyCustomSize()">Apply</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Package Tier Selection -->
+    <section class="package-tiers-bar">
+      <div class="tier-nav">
+        <button
+          type="button"
+          class="tier-tab"
+          [class.active]="packageType() === 'essential'"
+          (click)="setPackageType('essential')"
+        >
+          🌾 Essential Kitchen (Atta, Rice, Daal & Gur)
+        </button>
+        <button
+          type="button"
+          class="tier-tab"
+          [class.active]="packageType() === 'wellness'"
+          (click)="setPackageType('wellness')"
+        >
+          🌿 Wellness Superfoods (+ Desi Ghee, Chia & Almonds)
+        </button>
+        <button
+          type="button"
+          class="tier-tab"
+          [class.active]="packageType() === 'full-family'"
+          (click)="setPackageType('full-family')"
+        >
+          👑 Complete Family Pantry (+ Gond Katira & Coconut)
+        </button>
+      </div>
+    </section>
+
+    <!-- Itemized Package Builder Layout -->
+    <div class="builder-layout">
+      <!-- Items Table / List -->
+      <section class="builder-items-panel">
+        <div class="panel-header">
+          <div>
+            <h3>Customized Grocery Rations for {{ householdSize() }} {{ householdSize() === 1 ? 'Person' : 'People' }}</h3>
+            <small class="text-muted">You can increase, decrease, remove or add any product to fit your exact kitchen needs.</small>
+          </div>
+          <button type="button" class="btn-add-item-trigger" (click)="openAddProductModal()">
+            + Add Another Product
+          </button>
+        </div>
+
+        @if (packageItems().length === 0) {
+          <div class="empty-package-card">
+            <span class="empty-icon">📦</span>
+            <h4>Your package is empty</h4>
+            <p>Select a household size above or add products from our natural catalogue.</p>
+            <button type="button" class="btn-reset-package" (click)="setHousehold(householdSize())">
+              Reset to Recommended Rations
+            </button>
+          </div>
+        } @else {
+          <div class="items-list">
+            @for (item of packageItems(); track item.product.id) {
+              <article class="package-item-row">
+                <img [src]="item.product.image" [alt]="item.product.name + ' - Monthly ration product'" class="item-thumb" (error)="onImageError($event)" />
+
+                <div class="item-info">
+                  <span class="item-cat">{{ item.product.category }}</span>
+                  <h4 class="item-title">{{ item.product.name }}</h4>
+                  <span class="item-spec">{{ item.selectedWeight }} · {{ settings.formatPrice(item.unitPrice) }} each</span>
+                </div>
+
+                <div class="item-stepper">
+                  <button type="button" (click)="adjustQuantity(item.product.id, -1)" aria-label="Decrease quantity">−</button>
+                  <span class="stepper-val">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    (click)="adjustQuantity(item.product.id, 1)"
+                    [disabled]="item.quantity >= item.product.stock"
+                    aria-label="Increase quantity"
+                  >+</button>
+                </div>
+
+                <div class="item-subtotal-box">
+                  <span class="subtotal-label">Subtotal</span>
+                  <strong class="subtotal-val">{{ settings.formatPrice(item.unitPrice * item.quantity) }}</strong>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn-remove-item"
+                  (click)="removeItem(item.product.id)"
+                  title="Remove from monthly package"
+                  aria-label="Remove item"
+                >
+                  ✕
+                </button>
+              </article>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Package Summary & Cart CTA -->
+      <aside class="builder-summary-panel">
+        <div class="summary-card">
+          <h3>Monthly Package Summary</h3>
+
+          <div class="summary-detail-row">
+            <span>Household Size:</span>
+            <strong>{{ householdSize() }} {{ householdSize() === 1 ? 'Person' : 'People' }}</strong>
+          </div>
+
+          <div class="summary-detail-row">
+            <span>Package Style:</span>
+            <strong class="text-capitalize">{{ packageType().replace('-', ' ') }}</strong>
+          </div>
+
+          <div class="summary-detail-row">
+            <span>Total Package Units:</span>
+            <strong>{{ packageItemCount() }} item(s)</strong>
+          </div>
+
+          <div class="summary-detail-row">
+            <span>Estimated Delivery:</span>
+            <strong class="free-delivery">Free Karachi Express</strong>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total-row">
+            <span>Estimated Total:</span>
+            <strong class="total-amount">{{ settings.formatPrice(packageTotal()) }}</strong>
+          </div>
+
+          <div class="estimate-disclaimer">
+            ℹ️ <strong>Note:</strong> Suggested monthly quantities are estimates based on average household consumption and can be fully adjusted to your family's preference.
+          </div>
+
+          <button
+            type="button"
+            class="btn-checkout-package"
+            (click)="addPackageToCart()"
+            [disabled]="packageItems().length === 0"
+          >
+            🛒 Add Monthly Package to Cart ({{ settings.formatPrice(packageTotal()) }})
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Add Product to Package Modal -->
+  @if (showAddProductModal()) {
+    <div class="modal-backdrop" (click)="closeAddProductModal()" role="presentation">
+      <div class="modal-dialog-box" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+        <header class="modal-head">
+          <h3 id="addModalTitle">Add Product to Monthly Package</h3>
+          <button type="button" class="btn-close-modal" (click)="closeAddProductModal()">✕</button>
+        </header>
+
+        <div class="modal-body-content">
+          <div class="modal-search">
+            <input
+              type="search"
+              placeholder="Search store catalogue to add..."
+              [ngModel]="addProductSearch()"
+              (ngModelChange)="addProductSearch.set($event)"
+            />
+          </div>
+
+          <div class="modal-product-grid">
+            @for (prod of availableProductsToAdd(); track prod.id) {
+              <div class="modal-product-card">
+                <img [src]="prod.image" [alt]="prod.name + ' - Store product'" (error)="onImageError($event)" />
+                <div class="modal-prod-info">
+                  <strong>{{ prod.name }}</strong>
+                  <small>{{ prod.unit }} · {{ settings.formatPrice(prod.price) }}</small>
+                </div>
+                <button type="button" class="btn-add-to-pkg" (click)="addProductToPackage(prod)">
+                  + Add
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <footer class="modal-foot">
+          <button type="button" class="btn-close-foot" (click)="closeAddProductModal()">Done</button>
+        </footer>
+      </div>
+    </div>
+  }
+</div>

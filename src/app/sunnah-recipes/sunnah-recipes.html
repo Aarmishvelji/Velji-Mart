@@ -1,0 +1,161 @@
+<div class="sr-page">
+
+  <!-- ── HERO ── -->
+  <div class="sr-hero">
+    <div class="sr-hero-content">
+      <div class="sr-hero-badge">🕌 Prophetic Nourishment</div>
+      <h1>Sunnah Recipes</h1>
+      <p class="sr-hero-sub">Recipes inspired by foods mentioned in the Quran and authentic Hadith. Each recipe is clearly labelled as an authenticated Sunnah-related preparation or a modern healthy recipe inspired by Sunnah foods.</p>
+      <div class="sr-disclaimer-box">
+        <i class="bi bi-info-circle-fill"></i>
+        <span>These are wholesome food recipes — not medical prescriptions. We never claim that any food cures or prevents disease. All Islamic references are from recognised collections.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FILTERS ── -->
+  <div class="sr-filters">
+    <div class="sr-filters-inner">
+      <input
+        class="sr-search"
+        type="text"
+        placeholder="🔍  Search recipes..."
+        [(ngModel)]="searchValue"
+      />
+      <div class="sr-cat-tabs">
+        @for (cat of service.categories; track cat) {
+          <button
+            class="sr-cat-btn"
+            [class.active]="selectedCategory === cat"
+            (click)="selectedCategory = cat"
+          >{{ cat }}</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GRID ── -->
+  <div class="sr-grid">
+    @for (recipe of service.filteredRecipes(); track recipe.id) {
+      <div class="sr-card" [class.sr-card--expanded]="expandedId === recipe.id">
+
+        <div class="sr-card-body">
+          <div class="sr-card-top">
+            <div class="sr-card-cat">{{ recipe.category }}</div>
+            <div class="sr-card-badge" [class.modern]="recipe.isModernInspired">
+              {{ recipe.isModernInspired ? '✨ Modern Inspired' : '📖 Sunnah Related' }}
+            </div>
+          </div>
+          <h3 class="sr-card-title">{{ recipe.name }}</h3>
+          <p class="sr-card-urdu">{{ recipe.urduName }}</p>
+
+          <div class="sr-meta-row">
+            <span class="sr-meta"><i class="bi bi-clock"></i> Prep: {{ recipe.prepTimeMinutes }} min</span>
+            <span class="sr-meta"><i class="bi bi-fire"></i> Cook: {{ recipe.cookTimeMinutes }} min</span>
+            <span class="sr-meta"><i class="bi bi-people"></i> Serves {{ recipe.servings }}</span>
+            <span class="sr-meta sr-diff" [attr.data-diff]="recipe.difficulty">{{ recipe.difficulty }}</span>
+          </div>
+
+          <!-- Islamic Reference -->
+          @if (recipe.islamicReference) {
+            <div class="sr-ref">
+              <i class="bi bi-book"></i>
+              @if (recipe.islamicReference.quranRef) {
+                <span class="sr-ref-label">Quran:</span> {{ recipe.islamicReference.quranRef }} &nbsp;
+              }
+              @if (recipe.islamicReference.hadithRef) {
+                <span class="sr-ref-label">Hadith:</span> {{ recipe.islamicReference.hadithRef }}
+              }
+            </div>
+            <p class="sr-ref-note">{{ recipe.islamicReference.note }}</p>
+          }
+
+          <button class="sr-expand-btn" (click)="toggleExpand(recipe.id)">
+            <i class="bi" [class.bi-chevron-down]="expandedId !== recipe.id" [class.bi-chevron-up]="expandedId === recipe.id"></i>
+            {{ expandedId === recipe.id ? 'Hide Details' : 'View Full Recipe' }}
+          </button>
+
+          @if (expandedId === recipe.id) {
+            <div class="sr-details">
+
+              <!-- Ingredients -->
+              <h4>🥣 Ingredients</h4>
+              <ul class="sr-ingredients">
+                @for (ing of recipe.ingredients; track ing.item) {
+                  <li><strong>{{ ing.quantity }}</strong> {{ ing.item }}
+                    @if (ing.note) { <em class="sr-ing-note"> — {{ ing.note }}</em> }
+                  </li>
+                }
+              </ul>
+
+              <!-- Instructions -->
+              <h4>👨‍🍳 Method</h4>
+              <ol class="sr-steps">
+                @for (step of recipe.instructions; track $index) {
+                  <li>{{ step }}</li>
+                }
+              </ol>
+
+              @let methods = getCookingMethods(recipe);
+              @if (methods.oven || methods.pan || methods.pot || methods.airFryer) {
+                <div class="sr-cooking-methods">
+                  <h4>Cooking Methods</h4>
+                  @if (methods.oven; as oven) {
+                    <section><h5>Oven Method</h5><p><strong>Equipment:</strong> {{ oven.equipment }}</p><p><strong>Preheat:</strong> {{ oven.preheat }}</p><p><strong>Temperature:</strong> {{ oven.temperature }}</p><p><strong>Duration:</strong> {{ oven.duration }}</p><p><strong>Rack:</strong> {{ oven.rackPosition }}</p><p><strong>Heat:</strong> {{ oven.heat }}</p><p><strong>Doneness:</strong> {{ oven.doneness }}</p></section>
+                  }
+                  @if (methods.pan; as pan) {
+                    <section><h5>Pan Method</h5><p><strong>Equipment:</strong> {{ pan.equipment }}</p><p><strong>Flame:</strong> {{ pan.flame }}</p><p><strong>Preheat:</strong> {{ pan.preheat }}</p><p><strong>Duration:</strong> {{ pan.duration }}</p><p><strong>Lid:</strong> {{ pan.lid }}</p><p><strong>Doneness:</strong> {{ pan.doneness }}</p></section>
+                  }
+                  @if (methods.pot; as pot) {
+                    <section><h5>Pot Method</h5><p><strong>Equipment:</strong> {{ pot.equipment }}</p><p><strong>Flame:</strong> {{ pot.flame }}</p><p><strong>Duration:</strong> {{ pot.duration }}</p><p><strong>Lid:</strong> {{ pot.lid }}</p><p><strong>Water/steam:</strong> {{ pot.liquid }}</p><p><strong>Doneness:</strong> {{ pot.doneness }}</p></section>
+                  }
+                  @if (methods.airFryer; as air) {
+                    <section><h5>Air Fryer Method</h5><p><strong>Equipment:</strong> {{ air.equipment }}</p><p><strong>Preheat:</strong> {{ air.preheat }}</p><p><strong>Temperature:</strong> {{ air.temperature }}</p><p><strong>Duration:</strong> {{ air.duration }}</p><p><strong>Arrangement:</strong> {{ air.arrangement }}</p><p><strong>Turning:</strong> {{ air.turning }}</p><p><strong>Doneness:</strong> {{ air.doneness }}</p></section>
+                  }
+                </div>
+              }
+
+              <!-- Nutrition -->
+              @if (recipe.nutrition) {
+                <div class="sr-nutrition">
+                  <h4>📊 Approximate Nutrition (per serving)</h4>
+                  <div class="sr-nut-grid">
+                    @if (recipe.nutrition.calories) { <div class="sr-nut-item"><span>Calories</span><strong>{{ recipe.nutrition.calories }}</strong></div> }
+                    @if (recipe.nutrition.protein) { <div class="sr-nut-item"><span>Protein</span><strong>{{ recipe.nutrition.protein }}</strong></div> }
+                    @if (recipe.nutrition.carbs) { <div class="sr-nut-item"><span>Carbs</span><strong>{{ recipe.nutrition.carbs }}</strong></div> }
+                    @if (recipe.nutrition.fat) { <div class="sr-nut-item"><span>Fat</span><strong>{{ recipe.nutrition.fat }}</strong></div> }
+                    @if (recipe.nutrition.fibre) { <div class="sr-nut-item"><span>Fibre</span><strong>{{ recipe.nutrition.fibre }}</strong></div> }
+                  </div>
+                </div>
+              }
+
+              <!-- Allergens -->
+              @if (recipe.allergens.length) {
+                <div class="sr-allergens">
+                  <i class="bi bi-exclamation-triangle-fill"></i>
+                  <strong>Allergens:</strong> {{ recipe.allergens.join(', ') }}
+                </div>
+              }
+
+              <!-- Disclaimer -->
+              <div class="sr-disclaimer">
+                <i class="bi bi-shield-check"></i>
+                {{ recipe.disclaimer }}
+              </div>
+
+            </div>
+          }
+        </div>
+
+      </div>
+    }
+
+    @if (service.filteredRecipes().length === 0) {
+      <div class="sr-empty">
+        <span>🕌</span>
+        <p>No recipes found. Try a different search or category.</p>
+      </div>
+    }
+  </div>
+
+</div>

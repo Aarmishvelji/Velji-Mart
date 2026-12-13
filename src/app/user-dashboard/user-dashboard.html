@@ -1,0 +1,301 @@
+<div class="user-wrapper">
+
+  <header class="user-topbar">
+    <div class="topbar-left">
+      <i class="bi bi-person-badge-fill brand-icon"></i>
+      <span class="brand-text">Velji Mart Customer Portal</span>
+    </div>
+    <div class="topbar-right">
+      <span class="date-text d-none d-md-inline">
+        <i class="bi bi-calendar3 me-1"></i>{{ todayDate }}
+      </span>
+      <div class="user-chip">
+        <div class="user-avatar">{{ userName.charAt(0) }}</div>
+        <div class="user-details d-none d-md-block">
+          <div class="user-name">{{ userName }}</div>
+          <div class="user-role">👤 Verified Customer</div>
+        </div>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="d-none d-md-inline">Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="user-tabs">
+    @for (item of menuItems; track item.key) {
+      <a class="tab-link"
+         [routerLink]="item.link"
+         [class.active]="activeMenu === item.key"
+         (click)="setActiveMenu(item.key)">
+        <i class="bi" [class]="item.icon"></i>
+        {{ item.label }}
+      </a>
+    }
+  </nav>
+
+  <main class="user-content">
+
+    @if (activeMenu === 'overview') {
+      <div class="welcome-banner-user">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h3>Welcome back, <strong>{{ userName }}</strong>! 👋</h3>
+            <p class="mb-0 text-muted">Your natural products order history and loyalty points are up to date.</p>
+          </div>
+          <!-- Velji Rewards Badge -->
+          <div class="rewards-pill-badge">
+            <span class="badge-icon">🎁</span>
+            <div>
+              <strong>{{ rewardsPoints }} Velji Points</strong>
+              <small class="d-block">{{ rewardsTier }} (Worth Rs. {{ rewardsValue }})</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="stat-icon-user bg-primary-subtle text-primary mx-auto mb-2"><i class="bi bi-bag-check-fill"></i></div>
+              <div class="stat-value-user">{{ stats.myOrders }}</div>
+              <div class="stat-label-user">My Orders</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="stat-icon-user bg-warning-subtle text-warning mx-auto mb-2"><i class="bi bi-hourglass-split"></i></div>
+              <div class="stat-value-user">{{ stats.pending }}</div>
+              <div class="stat-label-user">Active / In Delivery</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="stat-icon-user bg-success-subtle text-success mx-auto mb-2"><i class="bi bi-check-circle-fill"></i></div>
+              <div class="stat-value-user">{{ stats.delivered }}</div>
+              <div class="stat-label-user">Delivered</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="card stat-card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="stat-icon-user bg-info-subtle text-info mx-auto mb-2"><i class="bi bi-cash-stack"></i></div>
+              <div class="stat-value-user">{{ formatCurrency(stats.totalSpent) }}</div>
+              <div class="stat-label-user">Total Spent</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Nav Action Cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <a routerLink="/shop" class="quick-link-card">
+            <i class="bi bi-bag-heart-fill"></i><span>Shop 60 Items</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a routerLink="/shop" [queryParams]="{ tab: 'budget' }" class="quick-link-card">
+            <i class="bi bi-bullseye"></i><span>Budget Basket</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a routerLink="/delivery" class="quick-link-card">
+            <i class="bi bi-bicycle"></i><span>Delivery Portal</span>
+          </a>
+        </div>
+        <div class="col-6 col-md-3">
+          <a routerLink="/settings" class="quick-link-card">
+            <i class="bi bi-palette-fill"></i><span>Theme & Currency</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Recent Orders Table with Smart Reorder -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Natural Orders</h5>
+          <span class="badge bg-light text-dark border">Cash on Delivery (Karachi)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order #</th>
+                <th>Products</th>
+                <th>Amount</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (myOrders.length === 0) {
+                <tr><td colspan="7" class="text-center text-muted py-4">No past orders yet. Browse our <a routerLink="/shop">60 natural products</a> to order.</td></tr>
+              } @else {
+                @for (o of myOrders.slice(0, 5); track o.id) {
+                  <tr>
+                    <td class="fw-semibold">#{{ o.id }}</td>
+                    <td>{{ o.product }}</td>
+                    <td class="fw-bold text-success">{{ formatCurrency(o.amount) }}</td>
+                    <td class="text-muted small">{{ o.date }}</td>
+                    <td><span class="badge rounded-pill" [class]="statusBadge(o.status)">{{ o.status }}</span></td>
+                    <td>
+                      @if (o.paymentStatus === 'Collected') {
+                        <span class="badge bg-success-subtle text-success">✓ COD Paid</span>
+                      } @else {
+                        <span class="badge bg-warning-subtle text-dark">COD Due</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="d-flex gap-1 flex-wrap">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                          (click)="reorder(o.id)"
+                          title="Reorder items from this delivery"
+                        >
+                          <i class="bi bi-arrow-repeat"></i> Reorder
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                          (click)="downloadInvoice(o.id)"
+                          title="Download PDF Invoice"
+                        >
+                          <i class="bi bi-file-earmark-pdf"></i> Invoice
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @else if (activeMenu === 'orders') {
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-bag-check-fill me-2 text-primary"></i>All Orders & Smart Reorder</h5>
+          <div class="d-flex gap-2">
+            <input type="text" class="form-control form-control-sm" style="width: 180px;"
+                   placeholder="Search products..."
+                   [(ngModel)]="orderSearchTerm" (ngModelChange)="applyOrderFilter()" />
+            <select class="form-select form-select-sm" style="width: 140px;"
+                    [(ngModel)]="orderStatusFilter" (ngModelChange)="applyOrderFilter()">
+              @for (s of orderStatuses; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Order #</th>
+                <th>Products</th>
+                <th>Total</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>COD Status</th>
+                <th>Quick Reorder</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (filteredOrders.length === 0) {
+                <tr><td colspan="7" class="text-center text-muted py-4">No matching orders found.</td></tr>
+              } @else {
+                @for (o of filteredOrders; track o.id) {
+                  <tr>
+                    <td class="fw-semibold">#{{ o.id }}</td>
+                    <td>{{ o.product }}</td>
+                    <td class="fw-bold text-success">{{ formatCurrency(o.amount) }}</td>
+                    <td class="text-muted small">{{ o.date }}</td>
+                    <td><span class="badge rounded-pill" [class]="statusBadge(o.status)">{{ o.status }}</span></td>
+                    <td>
+                      @if (o.paymentStatus === 'Collected') {
+                        <span class="badge bg-success-subtle text-success">✓ Collected</span>
+                      } @else {
+                        <span class="badge bg-warning-subtle text-dark">Pending</span>
+                      }
+                    </td>
+                    <td>
+                      <div class="d-flex gap-1 flex-wrap">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-success d-inline-flex align-items-center gap-1"
+                          (click)="reorder(o.id)"
+                          title="Reorder this past delivery"
+                        >
+                          <i class="bi bi-arrow-repeat"></i> Reorder
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                          (click)="downloadInvoice(o.id)"
+                          title="Download PDF Invoice"
+                        >
+                          <i class="bi bi-file-earmark-pdf"></i> Invoice
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    @else if (activeMenu === 'profile') {
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-person-circle me-2 text-primary"></i>Customer Profile</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Full Name</label>
+              <input type="text" class="form-control" [(ngModel)]="profileName" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Email</label>
+              <input type="email" class="form-control" [(ngModel)]="profileEmail" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Contact Phone (for COD verification)</label>
+              <input type="text" class="form-control" placeholder="+92 300 1234567" [(ngModel)]="profilePhone" />
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">Default Karachi Delivery Address</label>
+              <input type="text" class="form-control" placeholder="House/Flat #, Area, Karachi" [(ngModel)]="profileAddress" />
+            </div>
+            <div class="col-12 mt-3">
+              <button class="btn btn-primary fw-semibold" (click)="saveProfile()">
+                <i class="bi bi-save me-1"></i>Save Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    <footer class="user-footer">
+      <span><i class="bi bi-shield-check me-1"></i> Velji Mart Karachi • Fresh Food. Natural Living.</span>
+    </footer>
+
+  </main>
+</div>

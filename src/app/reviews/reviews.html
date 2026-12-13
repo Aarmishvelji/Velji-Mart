@@ -1,0 +1,166 @@
+<section class="reviews-section" aria-label="Customer Reviews">
+  <div class="reviews-header">
+    <div class="rating-overview">
+      <div class="score-box">
+        @if (reviews().length > 0) {
+          <span class="score-num">{{ averageRating() }}</span>
+          <div class="stars-gold">
+            @for (s of [1, 2, 3, 4, 5]; track s) {
+              <span>{{ s <= averageRating() ? '★' : '☆' }}</span>
+            }
+          </div>
+          <small>Based on {{ reviews().length }} customer review(s)</small>
+        } @else {
+          <span class="score-num">Not rated</span>
+          <small>No customer ratings yet.</small>
+        }
+      </div>
+    </div>
+
+    <button type="button" class="btn-write-review" (click)="toggleForm()">
+      {{ showForm() ? '✕ Cancel Review' : '✍️ Write a Review' }}
+    </button>
+  </div>
+
+  @if (submitMessage()) {
+    <div class="review-alert success" role="status">
+      ✓ {{ submitMessage() }}
+    </div>
+  }
+
+  <!-- Review Submission Form -->
+  @if (showForm()) {
+    <form class="review-form-card" (ngSubmit)="submitReview()">
+      <h3>Share Your Honest Experience</h3>
+      <p class="form-sub">Your feedback helps fellow natural food lovers in Karachi make healthy choices.</p>
+
+      @if (submitError()) {
+        <div class="review-alert error" role="alert">
+          ⚠️ {{ submitError() }}
+        </div>
+      }
+
+      <div class="star-rating-picker">
+        <span class="picker-label">Your Rating:</span>
+        <div class="star-interactive-row">
+          @for (star of [1, 2, 3, 4, 5]; track star) {
+            <button
+              type="button"
+              class="star-btn"
+              [class.active]="star <= rating()"
+              (click)="setRating(star)"
+              [attr.aria-label]="star + ' stars'"
+            >
+              ★
+            </button>
+          }
+          <strong class="rating-count-text">{{ rating() }} of 5 Stars</strong>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="revAuthor">Your Name *</label>
+          <input
+            id="revAuthor"
+            type="text"
+            placeholder="e.g. Sana Qureshi"
+            [ngModel]="authorName()"
+            (ngModelChange)="authorName.set($event)"
+            name="authorName"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="revCity">Area / City</label>
+          <input
+            id="revCity"
+            type="text"
+            placeholder="e.g. Clifton, Karachi"
+            [ngModel]="authorCity()"
+            (ngModelChange)="authorCity.set($event)"
+            name="authorCity"
+          />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="revTitle">Review Headline *</label>
+        <input
+          id="revTitle"
+          type="text"
+          placeholder="Brief headline summarizing your experience..."
+          [ngModel]="reviewTitle()"
+          (ngModelChange)="reviewTitle.set($event)"
+          name="reviewTitle"
+          required
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="revComment">Detailed Review *</label>
+        <textarea
+          id="revComment"
+          rows="4"
+          placeholder="Describe product freshness, taste, texture, packing quality, and preparation..."
+          [ngModel]="reviewComment()"
+          (ngModelChange)="reviewComment.set($event)"
+          name="reviewComment"
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel-rev" (click)="toggleForm()">Cancel</button>
+        <button type="submit" class="btn-submit-rev">Submit Customer Review</button>
+      </div>
+    </form>
+  }
+
+  <!-- Review List -->
+  <div class="reviews-list">
+    @if (reviews().length === 0) {
+      <div class="empty-reviews">
+        <p>No customer reviews submitted yet. Be the first to share your experience!</p>
+      </div>
+    } @else {
+      @for (rev of paginatedReviews(); track rev.id) {
+        <article class="review-item">
+          <div class="review-meta">
+            <div class="reviewer-badge">
+              <span class="avatar-mark">{{ rev.authorName.charAt(0) }}</span>
+              <div>
+                <strong class="author-name">{{ rev.authorName }}</strong>
+                <span class="author-city">{{ rev.city || 'Karachi, Pakistan' }}</span>
+              </div>
+            </div>
+
+            <div class="stars-and-date">
+              <div class="stars-display">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <span>{{ star <= rev.rating ? '★' : '☆' }}</span>
+                }
+              </div>
+              <time class="review-date">{{ rev.date | date:'mediumDate' }}</time>
+              @if (rev.verifiedBuyer) {
+                <span class="verified-tag">✓ Verified Order</span>
+              }
+            </div>
+          </div>
+
+          <h4 class="review-headline">{{ rev.title }}</h4>
+          <p class="review-text">{{ rev.comment }}</p>
+        </article>
+      }
+
+      @if (hasMore()) {
+        <div class="load-more-bar">
+          <button type="button" class="btn-load-more" (click)="loadMore()">
+            Load More Reviews ({{ reviews().length - visibleCount() }} remaining)
+          </button>
+        </div>
+      }
+    }
+  </div>
+</section>

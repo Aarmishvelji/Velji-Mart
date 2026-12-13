@@ -1,0 +1,1458 @@
+<div class="supplier-hub-container">
+
+  <!-- Hub Header & Title -->
+  <header class="hub-header">
+    <div class="header-content">
+      <div class="header-badge">
+        <span class="hub-icon">🏢</span>
+        <span>VELJI MART ENTERPRISE</span>
+      </div>
+      <h1 class="hub-title">Supplier & Procurement Management</h1>
+      <p class="hub-subtitle">
+        Manage natural food farm partners, stone-ground spice co-operatives, purchase orders, stock receiving (GRN), and vendor ledgers.
+      </p>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="btn-action-primary" (click)="openCreateSupplierForm()">
+        <span class="btn-icon">➕</span> Add Supplier
+      </button>
+      <button type="button" class="btn-action-secondary" (click)="openCreatePoModal()">
+        <span class="btn-icon">📑</span> Create PO
+      </button>
+      <a routerLink="/admin" class="btn-action-outline">
+        <span>← Admin Dashboard</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Global Feedback Notifications -->
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      <span>✅ {{ successMessage() }}</span>
+      <button type="button" class="alert-close" (click)="clearMessages()">✕</button>
+    </div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      <span>⚠️ {{ errorMessage() }}</span>
+      <button type="button" class="alert-close" (click)="clearMessages()">✕</button>
+    </div>
+  }
+
+  <!-- Navigation Tabs -->
+  <nav class="hub-nav" aria-label="Supplier Management Sections">
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'dashboard'"
+      (click)="setTab('dashboard')"
+    >
+      <span class="tab-icon">📊</span> Dashboard
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'suppliers'"
+      (click)="setTab('suppliers')"
+    >
+      <span class="tab-icon">🏢</span> Suppliers Directory ({{ filteredSuppliers().length }})
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'orders'"
+      (click)="setTab('orders')"
+    >
+      <span class="tab-icon">📑</span> Purchase Orders ({{ purchaseOrders().length }})
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'receiving'"
+      (click)="setTab('receiving')"
+    >
+      <span class="tab-icon">📦</span> Stock Receiving (GRN)
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'payments'"
+      (click)="setTab('payments')"
+    >
+      <span class="tab-icon">💳</span> Vendor Payments & Ledger
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'reports'"
+      (click)="setTab('reports')"
+    >
+      <span class="tab-icon">📈</span> Reports & Reorders
+    </button>
+    <button
+      type="button"
+      class="nav-tab"
+      [class.active]="activeTab() === 'form'"
+      (click)="openCreateSupplierForm()"
+    >
+      <span class="tab-icon">{{ isEditing() ? '✏️' : '➕' }}</span> {{ isEditing() ? 'Edit Supplier' : 'New Supplier Form' }}
+    </button>
+  </nav>
+
+  <!-- TAB 1: DASHBOARD -->
+  @if (activeTab() === 'dashboard') {
+    <section class="tab-content dashboard-section">
+      <!-- 6 Metrics Row -->
+      <div class="metrics-grid">
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-green-subtle">🏢</div>
+          <div class="stat-details">
+            <span class="stat-label">Total Suppliers</span>
+            <strong class="stat-value">{{ stats().totalSuppliers }}</strong>
+            <span class="stat-sub">{{ stats().activeSuppliers }} Active • {{ stats().inactiveSuppliers }} Inactive</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-blue-subtle">🌿</div>
+          <div class="stat-details">
+            <span class="stat-label">Products Supplied</span>
+            <strong class="stat-value">{{ stats().totalProductsSupplied }} Items</strong>
+            <span class="stat-sub">Across 7 Food Categories</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-purple-subtle">📑</div>
+          <div class="stat-details">
+            <span class="stat-label">Purchase Orders</span>
+            <strong class="stat-value">{{ stats().totalPurchaseOrders }}</strong>
+            <span class="stat-sub">{{ stats().pendingPurchaseOrders }} In Pipeline • {{ stats().completedPurchaseOrders }} Received</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-amber-subtle">💵</div>
+          <div class="stat-details">
+            <span class="stat-label">Procurement Volume</span>
+            <strong class="stat-value">{{ formatPrice(stats().totalPurchaseAmount) }}</strong>
+            <span class="stat-sub">Total PO Invoiced Spend</span>
+          </div>
+        </div>
+
+        <div class="stat-card highlight-card">
+          <div class="stat-icon-wrapper bg-red-subtle">⚖️</div>
+          <div class="stat-details">
+            <span class="stat-label">Outstanding Payable</span>
+            <strong class="stat-value text-danger">{{ formatPrice(stats().outstandingSupplierPayments) }}</strong>
+            <span class="stat-sub">Across active supplier ledgers</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon-wrapper bg-orange-subtle">⚠️</div>
+          <div class="stat-details">
+            <span class="stat-label">Reorder Alerts</span>
+            <strong class="stat-value text-warning">{{ lowStockProducts().length }} Items</strong>
+            <span class="stat-sub">Stock &lt; 15 Units</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Action Cards Row -->
+      <div class="quick-banner">
+        <div class="banner-title">
+          <h3>Quick Procurement Actions</h3>
+          <p>Direct shortcuts for routine warehouse receiving and supplier management.</p>
+        </div>
+        <div class="banner-buttons">
+          <button type="button" class="btn-banner" (click)="openCreatePoModal()">
+            <span>➕ New Purchase Order</span>
+          </button>
+          <button type="button" class="btn-banner" (click)="setTab('receiving')">
+            <span>📦 Record Stock Receiving (GRN)</span>
+          </button>
+          <button type="button" class="btn-banner" (click)="openPaymentModal()">
+            <span>💳 Record Supplier Payment</span>
+          </button>
+          <button type="button" class="btn-banner" (click)="downloadCsv('suppliers')">
+            <span>📥 Export Suppliers CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Panels: Low Stock Reorders & Recent Activities -->
+      <div class="split-panels-row">
+        <!-- Panel 1: Suggested Supplier Reorders -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h4><span class="panel-icon">⚠️</span> Low Stock Products & Suggested Reorders</h4>
+            <span class="badge-count">{{ lowStockProducts().length }} alerts</span>
+          </div>
+          <div class="table-container small-table">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Current Stock</th>
+                  <th>Unit Price</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (lowStockProducts().length === 0) {
+                  <tr>
+                    <td colspan="5" class="empty-cell">All catalog products have healthy inventory levels (&gt; 15 units).</td>
+                  </tr>
+                } @else {
+                  @for (prod of lowStockProducts().slice(0, 6); track prod.id) {
+                    <tr>
+                      <td>
+                        <strong>{{ prod.name }}</strong>
+                        <div class="item-meta">{{ prod.unit }}</div>
+                      </td>
+                      <td>{{ prod.category }}</td>
+                      <td>
+                        <span class="stock-pill low">{{ prod.stock }} left</span>
+                      </td>
+                      <td>{{ formatPrice(prod.price) }}</td>
+                      <td>
+                        <button type="button" class="btn-table-sm" (click)="openCreatePoModal()">
+                          Order Stock
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 2: Recent Activity Log -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h4><span class="panel-icon">🕒</span> Recent Supplier & PO Activities</h4>
+            <span class="badge-count">Audit Trail</span>
+          </div>
+          <div class="activity-feed">
+            @if (stats().recentActivities.length === 0) {
+              <div class="empty-state-mini">No recent supplier activity logged yet.</div>
+            } @else {
+              @for (act of stats().recentActivities.slice(0, 7); track act.id) {
+                <div class="activity-item">
+                  <div class="activity-dot"></div>
+                  <div class="activity-body">
+                    <div class="activity-title">
+                      <strong>{{ act.supplierName }}</strong> • <span class="activity-tag">{{ act.activityType }}</span>
+                    </div>
+                    <p class="activity-desc">{{ act.description }}</p>
+                    <span class="activity-time">{{ act.timestamp | date:'short' }} • by {{ act.performedBy }}</span>
+                  </div>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 2: SUPPLIERS DIRECTORY -->
+  @if (activeTab() === 'suppliers') {
+    <section class="tab-content suppliers-directory">
+      <!-- Search & Filters Toolbar -->
+      <div class="toolbar-card">
+        <div class="search-input-group">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search suppliers by name, code, contact, email, or phone..."
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event); currentPage.set(1)"
+          />
+          @if (searchQuery()) {
+            <button type="button" class="search-clear" (click)="searchQuery.set('')">✕</button>
+          }
+        </div>
+
+        <div class="filter-controls">
+          <div class="filter-item">
+            <label for="filterCat">Category</label>
+            <select
+              id="filterCat"
+              class="filter-select"
+              [ngModel]="selectedCategory()"
+              (ngModelChange)="selectedCategory.set($event); currentPage.set(1)"
+            >
+              <option value="All">All Categories</option>
+              @for (cat of categories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="filterCity">City</label>
+            <select
+              id="filterCity"
+              class="filter-select"
+              [ngModel]="selectedCity()"
+              (ngModelChange)="selectedCity.set($event); currentPage.set(1)"
+            >
+              @for (city of cities; track city) {
+                <option [value]="city">{{ city }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filter-item">
+            <label for="filterStatus">Status</label>
+            <select
+              id="filterStatus"
+              class="filter-select"
+              [ngModel]="selectedStatus()"
+              (ngModelChange)="selectedStatus.set($event); currentPage.set(1)"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-csv-export" (click)="downloadCsv('suppliers')">
+            <span>📥 Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Suppliers Table -->
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th (click)="setSort('supplierCode')">Code ↕</th>
+                <th (click)="setSort('name')">Company Name ↕</th>
+                <th>Category</th>
+                <th>Contact Person</th>
+                <th>Phone / Email</th>
+                <th>City</th>
+                <th>Products</th>
+                <th (click)="setSort('currentBalance')">Payable Balance ↕</th>
+                <th>Status</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (paginatedSuppliers().length === 0) {
+                <tr>
+                  <td colspan="10" class="empty-cell">
+                    No suppliers match your search filters.
+                    <button type="button" class="btn-link" (click)="searchQuery.set(''); selectedCategory.set('All'); selectedCity.set('All'); selectedStatus.set('All')">
+                      Reset Filters
+                    </button>
+                  </td>
+                </tr>
+              } @else {
+                @for (sup of paginatedSuppliers(); track sup.id) {
+                  <tr>
+                    <td>
+                      <span class="code-badge">{{ sup.supplierCode }}</span>
+                    </td>
+                    <td>
+                      <strong>{{ sup.name }}</strong>
+                      @if (sup.taxNumber) {
+                        <div class="tax-info">Tax: {{ sup.taxNumber }}</div>
+                      }
+                    </td>
+                    <td>
+                      <span class="category-pill">{{ sup.category }}</span>
+                    </td>
+                    <td>{{ sup.contactPerson }}</td>
+                    <td>
+                      <div>📞 {{ sup.phone }}</div>
+                      <div class="email-text">✉️ {{ sup.email }}</div>
+                    </td>
+                    <td>{{ sup.city }}, {{ sup.province }}</td>
+                    <td>
+                      <span class="products-pill">{{ sup.productsSupplied.length }} catalog items</span>
+                    </td>
+                    <td>
+                      <strong [class.text-danger]="sup.currentBalance > 0">
+                        {{ formatPrice(sup.currentBalance) }}
+                      </strong>
+                    </td>
+                    <td>
+                      <span class="status-badge" [class]="getStatusBadgeClass(sup.status)">
+                        {{ sup.status }}
+                      </span>
+                    </td>
+                    <td class="text-right actions-cell">
+                      <button type="button" class="btn-icon-action" title="View Supplier Details" (click)="viewSupplierDetails(sup)">
+                        👁️
+                      </button>
+                      <button type="button" class="btn-icon-action" title="Edit Supplier" (click)="openEditSupplierForm(sup)">
+                        ✏️
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-icon-action"
+                        [title]="sup.status === 'Active' ? 'Deactivate Supplier' : 'Activate Supplier'"
+                        (click)="toggleSupplierStatus(sup)"
+                      >
+                        {{ sup.status === 'Active' ? '⏸️' : '▶️' }}
+                      </button>
+                      <button type="button" class="btn-icon-action danger" title="Delete / Archive Supplier" (click)="deleteSupplier(sup)">
+                        🗑️
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="pagination-bar">
+          <div class="pagination-info">
+            Showing {{ paginatedSuppliers().length }} of {{ filteredSuppliers().length }} suppliers
+          </div>
+          <div class="pagination-controls">
+            <button type="button" class="page-btn" [disabled]="currentPage() === 1" (click)="setPage(currentPage() - 1)">
+              ← Prev
+            </button>
+            <span class="page-current">Page {{ currentPage() }} of {{ totalPages() }}</span>
+            <button type="button" class="page-btn" [disabled]="currentPage() === totalPages()" (click)="setPage(currentPage() + 1)">
+              Next →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 3: ADD / EDIT SUPPLIER FORM -->
+  @if (activeTab() === 'form') {
+    <section class="tab-content form-section">
+      <div class="form-card">
+        <div class="form-header">
+          <h2>{{ isEditing() ? 'Edit Supplier Record' : 'Register New Vendor / Farm Supplier' }}</h2>
+          <p>Fill out the profile details below. Mandatory fields are marked with an asterisk (*).</p>
+        </div>
+
+        <form (ngSubmit)="saveSupplierForm()">
+          <div class="form-grid-two">
+            <!-- Left Column: Core Identity -->
+            <div class="form-column">
+              <h3 class="column-title">1. Company & Primary Contact</h3>
+
+              <div class="form-field">
+                <label for="fName">Company / Supplier Name *</label>
+                <input id="fName" type="text" class="form-control" [(ngModel)]="supplierFormData.name" name="name" placeholder="e.g. Malir Valley Organic Farm Co-op" required />
+              </div>
+
+              <div class="form-field">
+                <label for="fContact">Contact Person *</label>
+                <input id="fContact" type="text" class="form-control" [(ngModel)]="supplierFormData.contactPerson" name="contactPerson" placeholder="e.g. Ali Hassan" required />
+              </div>
+
+              <div class="form-row-half">
+                <div class="form-field">
+                  <label for="fPhone">Phone / Mobile *</label>
+                  <input id="fPhone" type="tel" class="form-control" [(ngModel)]="supplierFormData.phone" name="phone" placeholder="+92 300 XXXXXXX" required />
+                </div>
+                <div class="form-field">
+                  <label for="fEmail">Email Address *</label>
+                  <input id="fEmail" type="email" class="form-control" [(ngModel)]="supplierFormData.email" name="email" placeholder="supply@example.pk" required />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fAddress">Business / Farm Address *</label>
+                <input id="fAddress" type="text" class="form-control" [(ngModel)]="supplierFormData.address" name="address" placeholder="Physical street or farm belt address" required />
+              </div>
+
+              <div class="form-row-half">
+                <div class="form-field">
+                  <label for="fCity">City *</label>
+                  <input id="fCity" type="text" class="form-control" [(ngModel)]="supplierFormData.city" name="city" placeholder="Karachi" required />
+                </div>
+                <div class="form-field">
+                  <label for="fProvince">Province</label>
+                  <input id="fProvince" type="text" class="form-control" [(ngModel)]="supplierFormData.province" name="province" placeholder="Sindh" />
+                </div>
+              </div>
+
+              <div class="form-row-half">
+                <div class="form-field">
+                  <label for="fTax">NTN / STRN Tax Number</label>
+                  <input id="fTax" type="text" class="form-control" [(ngModel)]="supplierFormData.taxNumber" name="taxNumber" placeholder="e.g. NTN-7489201-3" />
+                </div>
+                <div class="form-field">
+                  <label for="fStatus">Supplier Status</label>
+                  <select id="fStatus" class="form-select" [(ngModel)]="supplierFormData.status" name="status">
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Financial & Bank Details -->
+            <div class="form-column">
+              <h3 class="column-title">2. Category, Terms & Banking</h3>
+
+              <div class="form-row-half">
+                <div class="form-field">
+                  <label for="fCategory">Supplier Category *</label>
+                  <select id="fCategory" class="form-select" [(ngModel)]="supplierFormData.category" name="category">
+                    @for (cat of categories; track cat) {
+                      <option [value]="cat">{{ cat }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="fTerms">Payment Terms *</label>
+                  <select id="fTerms" class="form-select" [(ngModel)]="supplierFormData.paymentTerms" name="paymentTerms">
+                    <option value="Net 15 Days">Net 15 Days</option>
+                    <option value="Net 30 Days">Net 30 Days</option>
+                    <option value="Cash on Delivery">Cash on Delivery</option>
+                    <option value="Advance 50%">Advance 50%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fOpenBalance">Opening Balance (PKR)</label>
+                <input id="fOpenBalance" type="number" class="form-control" [(ngModel)]="supplierFormData.openingBalance" name="openingBalance" placeholder="0" />
+                <span class="field-hint">Initial amount owed to this supplier prior to project system start.</span>
+              </div>
+
+              <div class="bank-box">
+                <h4 class="bank-box-title">🏦 Bank Settlement Account (Encrypted &amp; Confidential)</h4>
+                <div class="form-field">
+                  <label for="fBankName">Bank Name</label>
+                  <input id="fBankName" type="text" class="form-control" [(ngModel)]="supplierFormData.bankName" name="bankName" placeholder="e.g. Habib Bank Limited / Meezan Bank" />
+                </div>
+                <div class="form-field">
+                  <label for="fAccTitle">Account Title</label>
+                  <input id="fAccTitle" type="text" class="form-control" [(ngModel)]="supplierFormData.accountTitle" name="accountTitle" placeholder="e.g. Malir Organic Farms Co-op" />
+                </div>
+                <div class="form-row-half">
+                  <div class="form-field">
+                    <label for="fAccNum">Account Number</label>
+                    <input id="fAccNum" type="text" class="form-control" [(ngModel)]="supplierFormData.accountNumber" name="accountNumber" placeholder="Account #" />
+                  </div>
+                  <div class="form-field">
+                    <label for="fIban">IBAN</label>
+                    <input id="fIban" type="text" class="form-control" [(ngModel)]="supplierFormData.iban" name="iban" placeholder="PKXX XXXX..." />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fNotes">Internal Operational Notes</label>
+                <textarea id="fNotes" rows="2" class="form-control" [(ngModel)]="supplierFormData.notes" name="notes" placeholder="Delivery schedule, farm certifications, quality notes..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Product Catalog Association Section -->
+          <div class="product-linking-section">
+            <h3 class="column-title">3. Link Supplied Products from Velji Mart Catalog</h3>
+            <p class="field-hint">Check all natural food items supplied by this vendor. Currently selected: <strong>{{ supplierFormData.selectedProductIds.length }} products</strong>.</p>
+
+            <div class="products-picker-grid">
+              @for (prod of allProducts().slice(0, 30); track prod.id) {
+                <label class="product-checkbox-card" [class.selected]="supplierFormData.selectedProductIds.includes(prod.id)">
+                  <input
+                    type="checkbox"
+                    [checked]="supplierFormData.selectedProductIds.includes(prod.id)"
+                    (change)="toggleProductLink(prod.id)"
+                  />
+                  <div class="prod-info">
+                    <span class="prod-name">{{ prod.name }}</span>
+                    <span class="prod-cat">{{ prod.category }} • {{ prod.unit }}</span>
+                  </div>
+                </label>
+              }
+            </div>
+          </div>
+
+          <!-- Form Buttons -->
+          <div class="form-actions-bar">
+            <button type="submit" class="btn-save-supplier">
+              <span>💾 {{ isEditing() ? 'Update Supplier Record' : 'Save & Register Supplier' }}</span>
+            </button>
+            <button type="button" class="btn-cancel-supplier" (click)="activeTab.set('suppliers')">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 4: PURCHASE ORDERS -->
+  @if (activeTab() === 'orders') {
+    <section class="tab-content po-section">
+      <div class="toolbar-card">
+        <div class="toolbar-title-side">
+          <h2>Purchase Orders Management</h2>
+          <p>Track vendor procurement lifecycle from Draft and Approval through to Physical Receiving.</p>
+        </div>
+        <div class="toolbar-btn-side">
+          <button type="button" class="btn-action-primary" (click)="openCreatePoModal()">
+            <span>➕ Create Purchase Order</span>
+          </button>
+          <button type="button" class="btn-csv-export" (click)="downloadCsv('orders')">
+            <span>📥 Export POs CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Supplier</th>
+                <th>Order Date</th>
+                <th>Expected Date</th>
+                <th>Items</th>
+                <th>Total (PKR)</th>
+                <th>Status</th>
+                <th>Created By</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (purchaseOrders().length === 0) {
+                <tr>
+                  <td colspan="9" class="empty-cell">No purchase orders created yet.</td>
+                </tr>
+              } @else {
+                @for (po of purchaseOrders(); track po.id) {
+                  <tr>
+                    <td>
+                      <span class="code-badge">{{ po.poNumber }}</span>
+                    </td>
+                    <td>
+                      <strong>{{ po.supplierName }}</strong>
+                    </td>
+                    <td>{{ po.orderDate }}</td>
+                    <td>{{ po.expectedDeliveryDate }}</td>
+                    <td>
+                      <span class="products-pill">{{ po.items.length }} line items</span>
+                    </td>
+                    <td>
+                      <strong>{{ formatPrice(po.total) }}</strong>
+                    </td>
+                    <td>
+                      <span class="status-badge" [class]="getStatusBadgeClass(po.status)">
+                        {{ po.status }}
+                      </span>
+                    </td>
+                    <td>{{ po.createdBy }}</td>
+                    <td class="text-right actions-cell">
+                      <button type="button" class="btn-icon-action" title="View & Print PO" (click)="viewOrderDetails(po)">
+                        👁️
+                      </button>
+
+                      @if (po.status === 'Draft' || po.status === 'Pending Approval') {
+                        <button type="button" class="btn-table-sm success" (click)="updateOrderStatus(po, 'Approved')">
+                          Approve
+                        </button>
+                      }
+
+                      @if (po.status === 'Approved') {
+                        <button type="button" class="btn-table-sm info" (click)="updateOrderStatus(po, 'Ordered')">
+                          Mark Ordered
+                        </button>
+                      }
+
+                      @if (po.status === 'Ordered' || po.status === 'Partially Received') {
+                        <button type="button" class="btn-table-sm success" (click)="openStockReceiving(po)">
+                          📦 Receive Stock
+                        </button>
+                      }
+
+                      @if (po.status !== 'Received' && po.status !== 'Cancelled') {
+                        <button type="button" class="btn-icon-action danger" title="Cancel Order" (click)="updateOrderStatus(po, 'Cancelled')">
+                          ✕
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 5: STOCK RECEIVING (GRN) -->
+  @if (activeTab() === 'receiving') {
+    <section class="tab-content receiving-section">
+      <div class="receiving-guide-banner">
+        <div class="guide-icon">📦</div>
+        <div class="guide-text">
+          <h3>Goods Receipt Note (GRN) &amp; Inventory Gatekeeper</h3>
+          <p>
+            When bulk agricultural produce or spices arrive at the warehouse, inspect packages carefully.
+            <strong>Catalog stock is strictly updated only for verified accepted quantities.</strong>
+            Damaged and rejected units are logged for supplier credit notes and do not inflate customer-facing inventory.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-header-row">
+          <h3>Orders Awaiting Physical Stock Receiving</h3>
+          <span class="badge-count">Pending Dock Inspection</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>PO Number</th>
+                <th>Supplier</th>
+                <th>Expected Date</th>
+                <th>Items Ordered</th>
+                <th>Total Cost</th>
+                <th>Current Status</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (po of purchaseOrders(); track po.id) {
+                @if (po.status === 'Approved' || po.status === 'Ordered' || po.status === 'Partially Received') {
+                  <tr>
+                    <td><span class="code-badge">{{ po.poNumber }}</span></td>
+                    <td><strong>{{ po.supplierName }}</strong></td>
+                    <td>{{ po.expectedDeliveryDate }}</td>
+                    <td>{{ po.items.length }} line items</td>
+                    <td>{{ formatPrice(po.total) }}</td>
+                    <td><span class="status-badge" [class]="getStatusBadgeClass(po.status)">{{ po.status }}</span></td>
+                    <td class="text-right">
+                      <button type="button" class="btn-table-sm success" (click)="openStockReceiving(po)">
+                        📦 Inspect &amp; Receive GRN
+                      </button>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historical Receiving Records Table -->
+      <div class="table-card mt-4">
+        <div class="table-header-row">
+          <h3>Completed Goods Receipt Notes (GRN Log)</h3>
+          <span class="badge-count">{{ supplierService.getStockReceivingRecords().length }} GRNs</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>GRN Number</th>
+                <th>PO Reference</th>
+                <th>Supplier</th>
+                <th>Receipt Date</th>
+                <th>Received By</th>
+                <th>Items Logged</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (supplierService.getStockReceivingRecords().length === 0) {
+                <tr>
+                  <td colspan="7" class="empty-cell">No goods receipt records logged yet.</td>
+                </tr>
+              } @else {
+                @for (grn of supplierService.getStockReceivingRecords(); track grn.id) {
+                  <tr>
+                    <td><span class="code-badge">{{ grn.receiptNumber }}</span></td>
+                    <td>{{ grn.poNumber }}</td>
+                    <td><strong>{{ grn.supplierName }}</strong></td>
+                    <td>{{ grn.receiptDate }}</td>
+                    <td>{{ grn.receivedBy }}</td>
+                    <td>
+                      <span class="products-pill">{{ grn.items.length }} products verified</span>
+                    </td>
+                    <td>{{ grn.notes || 'Warehouse intake verified' }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 6: PAYMENTS & LEDGER -->
+  @if (activeTab() === 'payments') {
+    <section class="tab-content payments-section">
+      <!-- Payment Toolbar & Summary Cards -->
+      <div class="payment-metrics-row">
+        <div class="payment-stat-card">
+          <span class="stat-label">Total Outstanding Vendor Payable</span>
+          <strong class="stat-value text-danger">{{ formatPrice(stats().outstandingSupplierPayments) }}</strong>
+          <span class="stat-sub">Across all supplier balances</span>
+        </div>
+        <div class="payment-stat-card">
+          <span class="stat-label">Invoices on Record</span>
+          <strong class="stat-value">{{ invoices().length }} Invoices</strong>
+          <span class="stat-sub">{{ invoices().filter(i => i.status === 'Unpaid').length }} Unpaid</span>
+        </div>
+        <div class="payment-stat-card">
+          <span class="stat-label">Recorded Payments</span>
+          <strong class="stat-value">{{ payments().length }} Transactions</strong>
+          <span class="stat-sub">Bank, Raast &amp; Cheque settlements</span>
+        </div>
+        <div class="payment-action-card">
+          <button type="button" class="btn-record-payment" (click)="openPaymentModal()">
+            <span>💳 Record Vendor Payment</span>
+          </button>
+          <button type="button" class="btn-csv-export" (click)="downloadCsv('payments')">
+            <span>📥 Export Payments CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Invoices Table -->
+      <div class="table-card mb-4">
+        <div class="table-header-row">
+          <h3>Supplier Invoices &amp; Accounts Payable</h3>
+          <span class="badge-count">{{ invoices().length }} invoices</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Supplier</th>
+                <th>PO Number</th>
+                <th>Invoice Date</th>
+                <th>Due Date</th>
+                <th>Total Amount</th>
+                <th>Paid Amount</th>
+                <th>Outstanding</th>
+                <th>Status</th>
+                <th class="text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (invoices().length === 0) {
+                <tr><td colspan="10" class="empty-cell">No supplier invoices found.</td></tr>
+              } @else {
+                @for (inv of invoices(); track inv.id) {
+                  <tr>
+                    <td><span class="code-badge">{{ inv.invoiceNumber }}</span></td>
+                    <td><strong>{{ inv.supplierName }}</strong></td>
+                    <td>{{ inv.poNumber || 'N/A' }}</td>
+                    <td>{{ inv.invoiceDate }}</td>
+                    <td>{{ inv.dueDate }}</td>
+                    <td>{{ formatPrice(inv.amount) }}</td>
+                    <td>{{ formatPrice(inv.paidAmount) }}</td>
+                    <td><strong [class.text-danger]="inv.outstandingAmount > 0">{{ formatPrice(inv.outstandingAmount) }}</strong></td>
+                    <td><span class="status-badge" [class]="getStatusBadgeClass(inv.status)">{{ inv.status }}</span></td>
+                    <td class="text-right">
+                      @if (inv.status !== 'Paid') {
+                        <button type="button" class="btn-table-sm success" (click)="openPaymentModal(inv.supplierId, inv)">
+                          Pay Now
+                        </button>
+                      } @else {
+                        <span class="completed-check">✓ Cleared</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Payment History Table -->
+      <div class="table-card">
+        <div class="table-header-row">
+          <h3>Settled Payments History</h3>
+          <span class="badge-count">{{ payments().length }} transactions</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Payment Ref</th>
+                <th>Supplier</th>
+                <th>Invoice #</th>
+                <th>Date</th>
+                <th>Method</th>
+                <th>Transaction Ref</th>
+                <th>Amount (PKR)</th>
+                <th>Recorded By</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (payments().length === 0) {
+                <tr><td colspan="8" class="empty-cell">No payment records logged.</td></tr>
+              } @else {
+                @for (pay of payments(); track pay.id) {
+                  <tr>
+                    <td><span class="code-badge">{{ pay.paymentReference }}</span></td>
+                    <td><strong>{{ pay.supplierName }}</strong></td>
+                    <td>{{ pay.invoiceNumber || 'On Account' }}</td>
+                    <td>{{ pay.paymentDate }}</td>
+                    <td>{{ pay.paymentMethod }}</td>
+                    <td>{{ pay.transactionReference }}</td>
+                    <td><strong class="text-success">{{ formatPrice(pay.amount) }}</strong></td>
+                    <td>{{ pay.recordedBy }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB 7: REPORTS & REORDERS -->
+  @if (activeTab() === 'reports') {
+    <section class="tab-content reports-section">
+      <div class="reports-header-box">
+        <h2>Procurement &amp; Supplier Audit Reports</h2>
+        <p>Export formal CSV summaries and access automated stock reordering recommendations.</p>
+      </div>
+
+      <div class="report-cards-grid">
+        <div class="report-card">
+          <div class="report-card-icon">🏢</div>
+          <div class="report-card-info">
+            <h3>Supplier Master Directory</h3>
+            <p>Comprehensive roster of all registered agricultural and FMCG suppliers with complete contact and banking details.</p>
+            <button type="button" class="btn-export-rep" (click)="downloadCsv('suppliers')">
+              📥 Download Suppliers CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-icon">📑</div>
+          <div class="report-card-info">
+            <h3>Purchase Orders &amp; Spend</h3>
+            <p>Full breakdown of purchase orders, line items, status progression, and total procurement spend.</p>
+            <button type="button" class="btn-export-rep" (click)="downloadCsv('orders')">
+              📥 Download Purchase Orders CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="report-card">
+          <div class="report-card-icon">💳</div>
+          <div class="report-card-info">
+            <h3>Vendor Payments &amp; Accounts Ledger</h3>
+            <p>Complete disbursement records including Raast, IBFT, Cheque, and Cash settlements to vendors.</p>
+            <button type="button" class="btn-export-rep" (click)="downloadCsv('payments')">
+              📥 Download Payments CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Low Stock Reorder Analysis Table -->
+      <div class="table-card mt-4">
+        <div class="table-header-row">
+          <h3>Automated Low-Stock Inventory Reorder Advice</h3>
+          <button type="button" class="btn-action-primary" (click)="openCreatePoModal()">
+            <span>➕ Generate PO for Low Stock Items</span>
+          </button>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Current Stock</th>
+                <th>Stock Status</th>
+                <th>Retail Price</th>
+                <th>Suggested Order Qty</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (prod of lowStockProducts(); track prod.id) {
+                <tr>
+                  <td><strong>{{ prod.name }}</strong> ({{ prod.unit }})</td>
+                  <td>{{ prod.category }}</td>
+                  <td><strong>{{ prod.stock }} units</strong></td>
+                  <td><span class="stock-pill low">Low Stock (&le; 15)</span></td>
+                  <td>{{ formatPrice(prod.price) }}</td>
+                  <td><strong>+50 units</strong></td>
+                  <td>
+                    <button type="button" class="btn-table-sm" (click)="openCreatePoModal()">
+                      Create PO
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: VIEW SUPPLIER DETAILS -->
+  <!-- ========================================== -->
+  @if (showDetailsModal() && selectedSupplier(); as sup) {
+    <div class="modal-overlay" (click)="closeDetailsModal()">
+      <div class="modal-card wide" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <span class="code-badge">{{ sup.supplierCode }}</span>
+            <h2>{{ sup.name }}</h2>
+          </div>
+          <button type="button" class="modal-close" (click)="closeDetailsModal()">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <div class="detail-columns">
+            <div class="detail-box">
+              <h4>Contact &amp; Location Details</h4>
+              <p><strong>Contact Person:</strong> {{ sup.contactPerson }}</p>
+              <p><strong>Phone:</strong> {{ sup.phone }}</p>
+              <p><strong>Email:</strong> {{ sup.email }}</p>
+              <p><strong>Address:</strong> {{ sup.address }}</p>
+              <p><strong>City / Province:</strong> {{ sup.city }}, {{ sup.province }}, {{ sup.country }}</p>
+              <p><strong>Tax ID:</strong> {{ sup.taxNumber || 'Not registered / N/A' }}</p>
+            </div>
+
+            <div class="detail-box">
+              <h4>Financial &amp; Banking Parameters</h4>
+              <p><strong>Payment Terms:</strong> {{ sup.paymentTerms }}</p>
+              <p><strong>Opening Balance:</strong> {{ formatPrice(sup.openingBalance) }}</p>
+              <p><strong>Current Outstanding Balance:</strong> <strong class="text-danger">{{ formatPrice(sup.currentBalance) }}</strong></p>
+              @if (sup.bankDetails) {
+                <div class="bank-sub-box">
+                  <p><strong>Bank:</strong> {{ sup.bankDetails.bankName }}</p>
+                  <p><strong>Account Title:</strong> {{ sup.bankDetails.accountTitle }}</p>
+                  <p><strong>Account #:</strong> {{ sup.bankDetails.accountNumber }}</p>
+                  <p><strong>IBAN:</strong> {{ sup.bankDetails.iban || 'N/A' }}</p>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="supplied-items-box">
+            <h4>Catalog Products Supplied ({{ sup.productsSupplied.length }} Linked Items)</h4>
+            <div class="badges-flex">
+              @for (prod of supplierService.getProductsForSupplier(sup.id); track prod.id) {
+                <span class="prod-badge-tag">
+                  {{ prod.name }} ({{ prod.unit }}) • Stock: {{ prod.stock }}
+                </span>
+              }
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-action-primary" (click)="openCreatePoModal(sup.id); closeDetailsModal()">
+            ➕ Issue Purchase Order
+          </button>
+          <button type="button" class="btn-action-secondary" (click)="openPaymentModal(sup.id); closeDetailsModal()">
+            💳 Record Payment
+          </button>
+          <button type="button" class="btn-table-sm" (click)="openEditSupplierForm(sup); closeDetailsModal()">
+            ✏️ Edit Profile
+          </button>
+          <button type="button" class="btn-cancel" (click)="closeDetailsModal()">Close</button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: CREATE PURCHASE ORDER -->
+  <!-- ========================================== -->
+  @if (showPoCreateModal()) {
+    <div class="modal-overlay" (click)="closePoModal()">
+      <div class="modal-card extra-wide" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Create New Purchase Order</h2>
+          <button type="button" class="modal-close" (click)="closePoModal()">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <div class="form-row-half">
+            <div class="form-field">
+              <label for="poSupplier">Select Supplier *</label>
+              <select id="poSupplier" class="form-select" [(ngModel)]="poFormData.supplierId" name="poSupplier">
+                @for (sup of supplierService.getSuppliers(); track sup.id) {
+                  <option [value]="sup.id">{{ sup.name }} ({{ sup.supplierCode }})</option>
+                }
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="poExpDate">Expected Delivery Date *</label>
+              <input id="poExpDate" type="date" class="form-control" [(ngModel)]="poFormData.expectedDeliveryDate" name="poExpDate" required />
+            </div>
+          </div>
+
+          <!-- Add Product to Order Toolbar -->
+          <div class="po-item-picker">
+            <label for="poProductPicker">Add Product from Catalog</label>
+            <div class="picker-row">
+              <select #prodPicker id="poProductPicker" class="form-select">
+                <option value="">-- Choose Product to Add --</option>
+                @for (p of allProducts(); track p.id) {
+                  <option [value]="p.id">{{ p.name }} ({{ p.unit }}) - Retail Rs. {{ p.price }}</option>
+                }
+              </select>
+              <button type="button" class="btn-add-item" (click)="addPoItem(prodPicker.value); prodPicker.value=''">
+                + Add Item
+              </button>
+            </div>
+          </div>
+
+          <!-- Order Items Table -->
+          <div class="table-responsive mt-3">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product Item</th>
+                  <th>Unit</th>
+                  <th>Order Quantity</th>
+                  <th>Unit Purchase Price (PKR)</th>
+                  <th>Line Subtotal</th>
+                  <th>Remove</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (poFormData.items.length === 0) {
+                  <tr>
+                    <td colspan="6" class="empty-cell">No products added yet. Use the dropdown above to add items.</td>
+                  </tr>
+                } @else {
+                  @for (item of poFormData.items; track item.productId; let idx = $index) {
+                    <tr>
+                      <td><strong>{{ item.productName }}</strong></td>
+                      <td>{{ item.unit }}</td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control-sm"
+                          style="width: 90px;"
+                          [(ngModel)]="item.quantity"
+                          (ngModelChange)="recalculatePoItemSubtotal(item)"
+                          min="1"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          class="form-control-sm"
+                          style="width: 100px;"
+                          [(ngModel)]="item.unitPurchasePrice"
+                          (ngModelChange)="recalculatePoItemSubtotal(item)"
+                          min="0"
+                        />
+                      </td>
+                      <td><strong>{{ formatPrice(item.subtotal) }}</strong></td>
+                      <td>
+                        <button type="button" class="btn-icon-action danger" (click)="removePoItem(idx)">✕</button>
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Order Summary Costs -->
+          <div class="po-totals-box">
+            <div class="totals-row">
+              <span>Items Subtotal:</span>
+              <strong>{{ formatPrice(getPoSubtotal()) }}</strong>
+            </div>
+            <div class="totals-row">
+              <label for="poDiscount">Discount (PKR):</label>
+              <input id="poDiscount" type="number" class="form-control-sm" style="width: 100px;" [(ngModel)]="poFormData.discount" min="0" />
+            </div>
+            <div class="totals-row">
+              <label for="poDelivery">Delivery / Freight (PKR):</label>
+              <input id="poDelivery" type="number" class="form-control-sm" style="width: 100px;" [(ngModel)]="poFormData.deliveryCost" min="0" />
+            </div>
+            <div class="totals-row final-total">
+              <span>Total Purchase Order Amount:</span>
+              <strong class="text-primary">{{ formatPrice(getPoTotal()) }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-action-primary" (click)="submitPurchaseOrder()">
+            💾 Create &amp; Approve Purchase Order
+          </button>
+          <button type="button" class="btn-cancel" (click)="closePoModal()">Cancel</button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: STOCK RECEIVING (GRN) -->
+  <!-- ========================================== -->
+  @if (showReceiveModal() && selectedOrder(); as order) {
+    <div class="modal-overlay" (click)="closeReceiveModal()">
+      <div class="modal-card extra-wide" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <span class="code-badge">{{ order.poNumber }}</span>
+            <h2>Record Goods Receipt Note (GRN)</h2>
+          </div>
+          <button type="button" class="modal-close" (click)="closeReceiveModal()">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <div class="grn-meta-banner">
+            <div><strong>Supplier:</strong> {{ order.supplierName }}</div>
+            <div><strong>Order Date:</strong> {{ order.orderDate }}</div>
+            <div><strong>Total Value:</strong> {{ formatPrice(order.total) }}</div>
+          </div>
+
+          <div class="form-row-half my-3">
+            <div class="form-field">
+              <label for="grnDate">Arrival / Receipt Date *</label>
+              <input id="grnDate" type="date" class="form-control" [(ngModel)]="receivingFormData.receiptDate" required />
+            </div>
+            <div class="form-field">
+              <label for="grnStaff">Inspected &amp; Received By *</label>
+              <input id="grnStaff" type="text" class="form-control" [(ngModel)]="receivingFormData.receivedBy" required />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product Item</th>
+                  <th>Ordered Qty</th>
+                  <th>Accepted (Adds to Stock) *</th>
+                  <th>Damaged Units</th>
+                  <th>Rejected Units</th>
+                  <th>Inspection Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of receivingFormData.items; track item.productId) {
+                  <tr>
+                    <td><strong>{{ item.productName }}</strong></td>
+                    <td>{{ item.orderedQuantity }}</td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control-sm border-success"
+                        style="width: 90px;"
+                        [(ngModel)]="item.receivedQuantity"
+                        min="0"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control-sm border-warning"
+                        style="width: 80px;"
+                        [(ngModel)]="item.damagedQuantity"
+                        min="0"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        class="form-control-sm border-danger"
+                        style="width: 80px;"
+                        [(ngModel)]="item.rejectedQuantity"
+                        min="0"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="form-control-sm"
+                        placeholder="e.g. Broken packaging"
+                        [(ngModel)]="item.notes"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-action-primary" (click)="submitStockReceiving()">
+            ✓ Confirm Receipt &amp; Update Inventory
+          </button>
+          <button type="button" class="btn-cancel" (click)="closeReceiveModal()">Cancel</button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- MODAL 4: RECORD VENDOR PAYMENT -->
+  <!-- ========================================== -->
+  @if (showPaymentModal()) {
+    <div class="modal-overlay" (click)="closePaymentModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2>Record Vendor Payment Disbursement</h2>
+          <button type="button" class="modal-close" (click)="closePaymentModal()">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <div class="form-field">
+            <label for="paySupplier">Vendor / Supplier *</label>
+            <select id="paySupplier" class="form-select" [(ngModel)]="paymentFormData.supplierId" name="paySupplier">
+              @for (sup of supplierService.getSuppliers(); track sup.id) {
+                <option [value]="sup.id">
+                  {{ sup.name }} (Outstanding: {{ formatPrice(sup.currentBalance) }})
+                </option>
+              }
+            </select>
+          </div>
+
+          <div class="form-row-half">
+            <div class="form-field">
+              <label for="payAmount">Payment Amount (PKR) *</label>
+              <input id="payAmount" type="number" class="form-control" [(ngModel)]="paymentFormData.amount" min="1" required />
+            </div>
+            <div class="form-field">
+              <label for="payDate">Payment Date *</label>
+              <input id="payDate" type="date" class="form-control" [(ngModel)]="paymentFormData.paymentDate" required />
+            </div>
+          </div>
+
+          <div class="form-row-half">
+            <div class="form-field">
+              <label for="payMethod">Payment Method *</label>
+              <select id="payMethod" class="form-select" [(ngModel)]="paymentFormData.paymentMethod">
+                <option value="Bank Transfer">Online IBFT (Bank Transfer)</option>
+                <option value="Online Raast / IBFT">State Bank Raast Instant ID</option>
+                <option value="Cheque">Crossed Bank Cheque</option>
+                <option value="Cash">Cash on Delivery / Warehouse Cash</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="payTxn">Transaction / Cheque Reference *</label>
+              <input id="payTxn" type="text" class="form-control" placeholder="e.g. RAAST-8291048102" [(ngModel)]="paymentFormData.transactionReference" required />
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="payNotes">Payment Notes</label>
+            <input id="payNotes" type="text" class="form-control" placeholder="e.g. Settled October week 2 delivery invoice" [(ngModel)]="paymentFormData.notes" />
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-action-primary" (click)="submitPayment()">
+            💳 Confirm Payment &amp; Update Ledger
+          </button>
+          <button type="button" class="btn-cancel" (click)="closePaymentModal()">Cancel</button>
+        </footer>
+      </div>
+    </div>
+  }
+
+  <!-- ========================================== -->
+  <!-- MODAL 5: VIEW PURCHASE ORDER DETAILS -->
+  <!-- ========================================== -->
+  @if (showOrderDetailsModal() && selectedOrder(); as order) {
+    <div class="modal-overlay" (click)="closeOrderDetailsModal()">
+      <div class="modal-card wide printable-card" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div class="modal-title-group">
+            <span class="code-badge">{{ order.poNumber }}</span>
+            <h2>Purchase Order Details</h2>
+          </div>
+          <button type="button" class="modal-close" (click)="closeOrderDetailsModal()">✕</button>
+        </header>
+
+        <div class="modal-body">
+          <div class="po-meta-grid">
+            <div><strong>Supplier:</strong> {{ order.supplierName }}</div>
+            <div><strong>PO Date:</strong> {{ order.orderDate }}</div>
+            <div><strong>Expected Delivery:</strong> {{ order.expectedDeliveryDate }}</div>
+            <div><strong>Status:</strong> <span class="status-badge" [class]="getStatusBadgeClass(order.status)">{{ order.status }}</span></div>
+            <div><strong>Created By:</strong> {{ order.createdBy }}</div>
+            <div><strong>Approved By:</strong> {{ order.approvedBy || 'Pending' }}</div>
+          </div>
+
+          <table class="data-table my-3">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Unit</th>
+                <th>Ordered</th>
+                <th>Received</th>
+                <th>Unit Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of order.items; track item.productId) {
+                <tr>
+                  <td><strong>{{ item.productName }}</strong></td>
+                  <td>{{ item.category }}</td>
+                  <td>{{ item.unit }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ item.receivedQuantity }}</td>
+                  <td>{{ formatPrice(item.unitPurchasePrice) }}</td>
+                  <td>{{ formatPrice(item.subtotal) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="po-summary-receipt">
+            <div>Subtotal: <strong>{{ formatPrice(order.subtotal) }}</strong></div>
+            <div>Discount: <strong>-{{ formatPrice(order.discount) }}</strong></div>
+            <div>Delivery / Freight: <strong>+{{ formatPrice(order.deliveryCost) }}</strong></div>
+            <div class="grand-total">Total Amount: <strong>{{ formatPrice(order.total) }}</strong></div>
+          </div>
+        </div>
+
+        <footer class="modal-footer">
+          <button type="button" class="btn-action-secondary" (click)="printOrder(order)">
+            🖨️ Print Purchase Order
+          </button>
+          <button type="button" class="btn-cancel" (click)="closeOrderDetailsModal()">Close</button>
+        </footer>
+      </div>
+    </div>
+  }
+
+</div>

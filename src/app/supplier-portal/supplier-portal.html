@@ -1,0 +1,301 @@
+<main class="supplier-portal-page">
+
+  <!-- Header -->
+  <header class="portal-header">
+    <a routerLink="/home" class="brand">
+      <span class="brand-title">VELJI MART</span>
+      <span class="brand-sub">Supplier Partner Portal</span>
+    </a>
+    <div class="header-right">
+      @if (mySupplier(); as sup) {
+        <div class="supplier-chip">
+          <span class="status-dot"></span>
+          <span><strong>{{ sup.name }}</strong> ({{ sup.supplierCode }})</span>
+        </div>
+      }
+      <a routerLink="/settings" class="header-link">⚙️ Themes</a>
+      <button type="button" class="btn-logout" (click)="logout()">Sign out</button>
+    </div>
+  </header>
+
+  <!-- Title & Alerts -->
+  <section class="portal-heading">
+    <h1>Vendor Procurement &amp; Fulfillment Portal</h1>
+    <p>View purchase orders assigned to your farm or processing facility, confirm dispatch, and monitor payment settlements.</p>
+  </section>
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      <span>✅ {{ successMessage() }}</span>
+      <button type="button" class="alert-close" (click)="clearMessages()">✕</button>
+    </div>
+  }
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      <span>⚠️ {{ errorMessage() }}</span>
+      <button type="button" class="alert-close" (click)="clearMessages()">✕</button>
+    </div>
+  }
+
+  @if (mySupplier(); as sup) {
+    <!-- Vendor Metrics -->
+    <div class="portal-metrics-grid">
+      <div class="metric-card">
+        <span class="metric-label">Purchase Orders</span>
+        <strong class="metric-value">{{ myOrders().length }}</strong>
+        <span class="metric-sub">Total POs on Record</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">In Transit / Ordered</span>
+        <strong class="metric-value text-info">
+          {{ myOrders().filter(o => o.status === 'Ordered' || o.status === 'Partially Received').length }}
+        </strong>
+        <span class="metric-sub">En Route to Velji Mart Hub</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Delivered &amp; Received</span>
+        <strong class="metric-value text-success">
+          {{ myOrders().filter(o => o.status === 'Received').length }}
+        </strong>
+        <span class="metric-sub">Completed Intake</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Payments Received</span>
+        <strong class="metric-value text-success">{{ formatPrice(totalEarned()) }}</strong>
+        <span class="metric-sub">Settled via IBFT &amp; Raast</span>
+      </div>
+      <div class="metric-card highlight">
+        <span class="metric-label">Outstanding Balance</span>
+        <strong class="metric-value text-primary">{{ formatPrice(sup.currentBalance) }}</strong>
+        <span class="metric-sub">Terms: {{ sup.paymentTerms }}</span>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="portal-tabs-nav" aria-label="Supplier Portal Sections">
+      <button
+        type="button"
+        class="portal-tab-btn"
+        [class.active]="currentTab() === 'orders'"
+        (click)="setTab('orders')"
+      >
+        <span>📑</span> Assigned Purchase Orders ({{ myOrders().length }})
+      </button>
+      <button
+        type="button"
+        class="portal-tab-btn"
+        [class.active]="currentTab() === 'invoices'"
+        (click)="setTab('invoices')"
+      >
+        <span>💳</span> Invoices &amp; Settlements ({{ myInvoices().length }})
+      </button>
+      <button
+        type="button"
+        class="portal-tab-btn"
+        [class.active]="currentTab() === 'profile'"
+        (click)="setTab('profile')"
+      >
+        <span>🏢</span> Company Profile &amp; Banking
+      </button>
+    </nav>
+
+    <!-- TAB: ORDERS -->
+    @if (currentTab() === 'orders') {
+      <div class="tab-panel">
+        @if (myOrders().length === 0) {
+          <div class="empty-box">
+            <span class="empty-icon">📦</span>
+            <h3>No purchase orders currently assigned</h3>
+            <p>New harvest orders issued by the Velji Mart procurement desk will appear here automatically.</p>
+          </div>
+        } @else {
+          <div class="orders-list">
+            @for (order of myOrders(); track order.id) {
+              <article class="order-card">
+                <header class="order-header">
+                  <div>
+                    <span class="po-code">{{ order.poNumber }}</span>
+                    <span class="status-pill" [class]="getStatusClass(order.status)">{{ order.status }}</span>
+                  </div>
+                  <strong class="order-total">{{ formatPrice(order.total) }}</strong>
+                </header>
+
+                <div class="order-meta-row">
+                  <div><strong>Order Date:</strong> {{ order.orderDate }}</div>
+                  <div><strong>Required Delivery:</strong> {{ order.expectedDeliveryDate }}</div>
+                  <div><strong>Destination:</strong> Velji Mart Central Warehouse, Karachi</div>
+                </div>
+
+                @if (order.notes) {
+                  <div class="order-notes-box">
+                    💬 “{{ order.notes }}”
+                  </div>
+                }
+
+                <div class="order-items-table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Product Item</th>
+                        <th>Category</th>
+                        <th>Quantity Ordered</th>
+                        <th>Unit Price</th>
+                        <th>Line Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (item of order.items; track item.productId) {
+                        <tr>
+                          <td><strong>{{ item.productName }}</strong></td>
+                          <td>{{ item.category }}</td>
+                          <td><strong>{{ item.quantity }}</strong> {{ item.unit }}</td>
+                          <td>{{ formatPrice(item.unitPurchasePrice) }}</td>
+                          <td>{{ formatPrice(item.subtotal) }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+
+                <footer class="order-footer">
+                  @if (order.status === 'Approved') {
+                    <button type="button" class="btn-dispatch" (click)="confirmOrderDispatch(order)">
+                      🛵 Confirm PO &amp; Dispatch to Warehouse
+                    </button>
+                  } @else if (order.status === 'Ordered') {
+                    <span class="dispatch-msg">🛵 Dispatch in transit to Velji Mart dock</span>
+                  } @else if (order.status === 'Received') {
+                    <span class="delivered-msg">✅ Stock received and catalog inventory replenished</span>
+                  }
+                </footer>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- TAB: INVOICES & PAYMENTS -->
+    @if (currentTab() === 'invoices') {
+      <div class="tab-panel">
+        <div class="invoices-section mb-4">
+          <h3>Issued Supply Invoices</h3>
+          <div class="table-responsive">
+            <table class="portal-table">
+              <thead>
+                <tr>
+                  <th>Invoice #</th>
+                  <th>PO Reference</th>
+                  <th>Invoice Date</th>
+                  <th>Due Date</th>
+                  <th>Amount</th>
+                  <th>Settled</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (myInvoices().length === 0) {
+                  <tr><td colspan="7" class="empty-cell">No invoices on record.</td></tr>
+                } @else {
+                  @for (inv of myInvoices(); track inv.id) {
+                    <tr>
+                      <td><span class="po-code">{{ inv.invoiceNumber }}</span></td>
+                      <td>{{ inv.poNumber || 'N/A' }}</td>
+                      <td>{{ inv.invoiceDate }}</td>
+                      <td>{{ inv.dueDate }}</td>
+                      <td>{{ formatPrice(inv.amount) }}</td>
+                      <td>{{ formatPrice(inv.paidAmount) }}</td>
+                      <td><span class="status-pill" [class]="getStatusClass(inv.status)">{{ inv.status }}</span></td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="payments-section">
+          <h3>Settled Payments from Velji Mart</h3>
+          <div class="table-responsive">
+            <table class="portal-table">
+              <thead>
+                <tr>
+                  <th>Payment Ref</th>
+                  <th>Payment Date</th>
+                  <th>Payment Method</th>
+                  <th>Transaction Reference</th>
+                  <th>Amount Paid</th>
+                </tr>
+              </thead>
+              <tbody>
+                @if (myPayments().length === 0) {
+                  <tr><td colspan="5" class="empty-cell">No payment transactions yet.</td></tr>
+                } @else {
+                  @for (pay of myPayments(); track pay.id) {
+                    <tr>
+                      <td><span class="po-code">{{ pay.paymentReference }}</span></td>
+                      <td>{{ pay.paymentDate }}</td>
+                      <td>{{ pay.paymentMethod }}</td>
+                      <td>{{ pay.transactionReference }}</td>
+                      <td><strong class="text-success">{{ formatPrice(pay.amount) }}</strong></td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- TAB: PROFILE -->
+    @if (currentTab() === 'profile') {
+      <div class="tab-panel">
+        <div class="profile-card">
+          <h2>Vendor Profile &amp; Contact Credentials</h2>
+          <p class="subtitle">Keep your company contact person and phone number up to date for dispatch alerts.</p>
+
+          <form (ngSubmit)="saveProfileChanges()">
+            <div class="form-row-dual">
+              <div class="form-group">
+                <label for="pContact">Contact Person *</label>
+                <input id="pContact" type="text" class="form-input" [(ngModel)]="contactPerson" name="contactPerson" required />
+              </div>
+              <div class="form-group">
+                <label for="pPhone">Contact Phone *</label>
+                <input id="pPhone" type="tel" class="form-input" [(ngModel)]="phone" name="phone" required />
+              </div>
+            </div>
+
+            <div class="form-row-dual">
+              <div class="form-group">
+                <label for="pEmail">Registered Email *</label>
+                <input id="pEmail" type="email" class="form-input" [(ngModel)]="email" name="email" required />
+              </div>
+              <div class="form-group">
+                <label for="pAddress">Business / Farm Address *</label>
+                <input id="pAddress" type="text" class="form-input" [(ngModel)]="address" name="address" required />
+              </div>
+            </div>
+
+            <div class="banking-summary">
+              <h3>🏦 Official Settlement Account (Read-Only)</h3>
+              <p>For security, bank account alterations require administrative authorization by Velji Mart Finance.</p>
+              <div class="bank-details-row">
+                <div><strong>Bank:</strong> {{ sup.bankDetails?.bankName || 'Not configured' }}</div>
+                <div><strong>Title:</strong> {{ sup.bankDetails?.accountTitle || 'N/A' }}</div>
+                <div><strong>Account #:</strong> {{ sup.bankDetails?.accountNumber || 'N/A' }}</div>
+                <div><strong>IBAN:</strong> {{ sup.bankDetails?.iban || 'N/A' }}</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn-save-profile">
+              💾 Save Profile Updates
+            </button>
+          </form>
+        </div>
+      </div>
+    }
+  }
+
+</main>

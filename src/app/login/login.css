@@ -1,0 +1,157 @@
+﻿.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0d3824 0%, #175e3c 100%);
+  padding: 24px 16px;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.login-card {
+  background: #ffffff;
+  width: 100%;
+  max-width: 440px;
+  padding: 32px 28px;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+}
+
+.portal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  background: #f1f5f9;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 22px;
+}
+
+.portal-tab {
+  flex: 1 1 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: #475569;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.portal-tab:hover { color: #0f172a; }
+
+.portal-tab.active {
+  background: #ffffff;
+  color: #15803d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.finance-role-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.finance-role-switcher button {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.finance-role-switcher button.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.login-header { text-align: center; margin-bottom: 20px; }
+.login-icon { font-size: 42px; line-height: 1; margin-bottom: 8px; }
+.badge-role-pill {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  margin-bottom: 8px;
+}
+.badge-role-pill.user { background: #dcfce7; color: #166534; }
+.badge-role-pill.delivery { background: #fef3c7; color: #92400e; }
+.badge-role-pill.supplier { background: #e0f2fe; color: #0369a1; }
+.badge-role-pill.admin { background: #fee2e2; color: #991b1b; }
+.badge-role-pill.finance { background: #dbeafe; color: #1d4ed8; }
+.login-title { margin: 0 0 6px; font-size: 20px; font-weight: 700; color: #0f172a; }
+.login-subtitle { margin: 0; font-size: 13px; color: #64748b; line-height: 1.4; }
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.input-wrapper { position: relative; display: flex; align-items: center; }
+.input-icon { position: absolute; left: 12px; font-size: 15px; color: #94a3b8; pointer-events: none; }
+.form-input {
+  width: 100%;
+  padding: 11px 40px 11px 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #1e293b;
+  background: #ffffff;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); }
+.toggle-password { position: absolute; right: 10px; background: transparent; border: none; cursor: pointer; font-size: 16px; padding: 4px; color: #64748b; }
+.forgot-password-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+.forgot-password { padding: 2px 0; border: 0; background: transparent; color: #166534; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.forgot-password:focus-visible { outline: 2px solid #166534; outline-offset: 3px; }
+.btn-login {
+  width: 100%;
+  padding: 12px;
+  background: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.05s ease;
+  margin-top: 6px;
+}
+.btn-login:hover:not(:disabled) { background: #15803d; }
+.btn-login:active:not(:disabled) { transform: translateY(1px); }
+.btn-login:disabled { background: #86efac; cursor: not-allowed; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ffffff; border-top-color: transparent; border-radius: 50%; margin-right: 8px; vertical-align: middle; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; margin-bottom: 14px; }
+.alert-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.alert-success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+.register-link { text-align: center; margin-top: 16px; font-size: 13px; color: #64748b; }
+.register-link a { color: #16a34a; text-decoration: none; font-weight: 700; margin-left: 4px; }
+.register-link a:hover { text-decoration: underline; }
+.demo-section { margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e2e8f0; }
+.demo-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #64748b; margin: 0 0 10px; text-align: center; }
+.demo-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 8px; gap: 8px; }
+.demo-info { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.demo-badge { font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 4px; color: #ffffff; white-space: nowrap; }
+.demo-badge.admin { background: #dc2626; }
+.demo-badge.user { background: #16a34a; }
+.demo-badge.delivery { background: #d97706; }
+.demo-badge.supplier { background: #0284c7; }
+.demo-badge.finance { background: #2563eb; }
+.demo-text { font-size: 12px; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-fill { font-size: 11px; padding: 4px 10px; background: #ffffff; border: 1px solid #cbd5e1; color: #334155; border-radius: 6px; cursor: pointer; font-weight: 600; transition: all 0.15s ease; }
+.btn-fill:hover { background: #16a34a; color: #ffffff; border-color: #16a34a; }
+.portal-links-footer { margin-top: 16px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.footer-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; font-size: 12px; }
+.footer-link { color: #64748b; text-decoration: none; font-weight: 600; }
+.footer-link:hover { color: #16a34a; text-decoration: underline; }

@@ -1,0 +1,108 @@
+<div class="feedback-container">
+  @if (isSubmitted()) {
+    <div class="feedback-success-card" role="status">
+      <div class="success-icon">✓</div>
+      <h3>Thank You for Your Feedback!</h3>
+      <p>
+        Your honest insights help us keep Velji Mart's natural food quality high, packages affordable under Rs. 500, and Karachi deliveries prompt.
+      </p>
+      <button type="button" class="btn-new-feedback" (click)="resetForm()">
+        Submit Another Feedback
+      </button>
+    </div>
+  } @else {
+    <form class="feedback-form" (ngSubmit)="submitFeedback()">
+      <div class="form-header">
+        <span class="badge-feedback">Feedback & Suggestions</span>
+        <h3>Customer Voice & Continuous Quality</h3>
+        <p>Tell us how we can improve our pure food items, packaging, or customer service.</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="feedback-alert" role="alert">
+          ⚠️ {{ errorMessage() }}
+        </div>
+      }
+
+      <div class="feedback-fields-grid">
+        <div class="field-item">
+          <label for="fbName">Customer Name (Optional)</label>
+          <input
+            id="fbName"
+            type="text"
+            placeholder="e.g. Bilal Ahmed"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            name="customerName"
+          />
+        </div>
+
+        <div class="field-item">
+          <label for="fbContact">Email or Mobile Number (Optional)</label>
+          <input
+            id="fbContact"
+            type="text"
+            placeholder="e.g. 0300-1234567 or name@domain.com"
+            [ngModel]="contact()"
+            (ngModelChange)="contact.set($event)"
+            name="customerContact"
+          />
+        </div>
+      </div>
+
+      <div class="field-item">
+        <label for="fbCategory">Feedback Category *</label>
+        <select
+          id="fbCategory"
+          [ngModel]="category()"
+          (ngModelChange)="category.set($event)"
+          name="feedbackCategory"
+        >
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="rating-field">
+        <span class="rating-label">Overall Experience Rating:</span>
+        <div class="stars-select">
+          @for (s of [1, 2, 3, 4, 5]; track s) {
+            <button
+              type="button"
+              class="star-toggle"
+              [class.active]="s <= rating()"
+              (click)="setRating(s)"
+              [attr.aria-label]="s + ' stars'"
+            >
+              ★
+            </button>
+          }
+          <span class="star-readout">{{ rating() }} / 5 Stars</span>
+        </div>
+      </div>
+
+      <div class="field-item">
+        <label for="fbMessage">Feedback Message *</label>
+        <textarea
+          id="fbMessage"
+          rows="4"
+          placeholder="Share your thoughts, suggestions for new natural products, or your recent order experience..."
+          [ngModel]="message()"
+          (ngModelChange)="message.set($event)"
+          name="feedbackMessage"
+          required
+        ></textarea>
+      </div>
+
+      <div class="feedback-actions">
+        <button type="button" class="btn-reset" (click)="resetForm()">
+          Reset
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Submitting...' : 'Submit Feedback' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

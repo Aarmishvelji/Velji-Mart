@@ -1,0 +1,14 @@
+:host{display:block;min-height:100vh;background:#f3f8f4;color:#183522}
+.role-shell{max-width:1180px;margin:auto;padding:30px 18px}
+.page-header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}
+.eyebrow{margin:0 0 5px;color:#31754b;text-transform:uppercase;font-size:.78rem;font-weight:700}
+h1,h2{margin:0;color:#155b35}
+.link-button,.create-button,td button{border:1px solid #176138;border-radius:8px;background:#176138;color:#fff;text-decoration:none;padding:9px 12px}
+.create-card,.table-card{margin-top:16px;padding:18px;border:1px solid #dfe9e1;border-radius:10px;background:#fff}
+.form-grid{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:12px;margin-top:14px}
+.form-grid label{display:grid;gap:6px;font-weight:700}
+.form-grid input,.form-grid select,td select{min-height:40px;padding:8px;border:1px solid #c9d8cd;border-radius:7px;background:#fff}
+.create-button{align-self:end;height:40px}.message{padding:10px 12px;border-radius:7px}.success{background:#e8f6ec;color:#176138}.error{background:#fff0ee;color:#8d251b}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:12px;border-bottom:1px solid #e7eee8;text-align:left}th{color:#155b35}td select{min-width:150px}td span{padding:4px 8px;border-radius:999px;background:#fde9e7;color:#8d251b}td span.active{background:#e6f4ea;color:#176138}td button{cursor:pointer}
+.delete-button{margin-left:6px;border-color:#9a2e24;background:#fff;color:#9a2e24}
+@media(max-width:760px){.form-grid{grid-template-columns:1fr}.page-header{align-items:flex-start;flex-direction:column}}

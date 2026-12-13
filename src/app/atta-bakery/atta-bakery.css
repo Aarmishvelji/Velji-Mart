@@ -1,0 +1,75 @@
+/* ══ Atta Bakery Page ═══════════════════════════════════════════════════ */
+.ab-page { min-height: 100vh; background: #f7faf5; }
+
+.ab-hero { background: linear-gradient(135deg, #174b2c 0%, #2f7d4c 60%, #5a9b62 100%); padding: 60px 24px 48px; text-align: center; color: #fff; }
+.ab-badge { display: inline-block; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); padding: 6px 20px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.ab-hero h1 { font-size: clamp(24px, 4vw, 42px); font-weight: 800; margin: 0 0 12px; }
+.ab-hero p { max-width: 620px; margin: 0 auto 20px; font-size: 15px; opacity: .88; line-height: 1.65; }
+.ab-notice { display: inline-flex; gap: 10px; align-items: flex-start; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 10px; padding: 12px 18px; max-width: 680px; font-size: 13px; text-align: left; line-height: 1.55; }
+.ab-notice i { margin-top: 2px; flex-shrink: 0; }
+
+.ab-filters { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid #eee; padding: 14px 24px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.ab-filters-inner { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.ab-search { width: 100%; max-width: 360px; padding: 10px 16px; border: 1.5px solid #ccc; border-radius: 24px; font-size: 14px; outline: none; }
+.ab-search:focus { border-color: #2f7d4c; }
+.ab-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.ab-tab { padding: 7px 18px; border: 1.5px solid #d8d8d8; border-radius: 20px; background: #fff; font-size: 13px; cursor: pointer; transition: all .18s; font-weight: 500; }
+.ab-tab:hover { border-color: #2f7d4c; color: #2f7d4c; }
+.ab-tab.active { background: #2f7d4c; color: #fff; border-color: #2f7d4c; }
+
+.ab-grid { max-width: 1100px; margin: 32px auto; padding: 0 24px 60px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 24px; align-items: start; }
+
+.ab-card { min-width: 0; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.07); border: 1px solid #eee; transition: transform .2s, box-shadow .2s; }
+.ab-card:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(47,125,76,.15); }
+
+.ab-card-topline { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ab-section-chip { background: #edf5ec; color: #1f682f; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.ab-diff-chip { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.ab-diff-chip[data-d="Easy"] { background: #e8f5e9; color: #2e7d32; }
+.ab-diff-chip[data-d="Medium"] { background: #fff3e0; color: #e65100; }
+.ab-diff-chip[data-d="Hard"] { background: #ffebee; color: #c62828; }
+
+.ab-card-body { padding: 18px 20px 20px; }
+.ab-title { font-size: 18px; font-weight: 700; color: #174b2c; margin: 0 0 4px; overflow-wrap: anywhere; }
+.ab-urdu { font-size: 16px; color: #666; margin: 0 0 8px; font-family: 'Noto Nastaliq Urdu', serif; direction: rtl; text-align: right; }
+.ab-desc { font-size: 13px; color: #555; line-height: 1.6; margin: 0 0 12px; }
+.ab-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.ab-meta span { font-size: 12px; color: #555; display: flex; align-items: center; gap: 4px; }
+
+.ab-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ab-badge-item { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 12px; }
+.ab-badge-item.air { background: #e3f2fd; color: #1565c0; }
+.ab-badge-item.low { background: #e8f5e9; color: #1b5e20; }
+.ab-badge-item.sugar { background: #fff8e1; color: #f57f17; }
+
+.ab-expand-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: #edf5ec; border: 1.5px solid #2f7d4c; border-radius: 10px; color: #2f7d4c; font-weight: 600; font-size: 14px; cursor: pointer; transition: all .18s; }
+.ab-expand-btn:hover { background: #2f7d4c; color: #fff; }
+
+.ab-detail { margin-top: 16px; border-top: 1px solid #eee; padding-top: 16px; }
+.ab-bake-info { background: #fdf8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.ab-bake-row { display: flex; align-items: flex-start; gap: 10px; font-size: 12px; color: #444; }
+.ab-bake-row i { color: #bf6927; margin-top: 2px; }
+.ab-detail h4 { font-size: 14px; font-weight: 700; color: #174b2c; margin: 12px 0 6px; }
+.ab-cooking-methods { display: grid; gap: 10px; margin-top: 14px; }
+.ab-method { background: #f3f8f1; border: 1px solid #dbe8d8; border-radius: 10px; padding: 12px; }
+.ab-method h5 { margin: 0 0 8px; color: #235f35; font-size: 13px; }
+.ab-method p { margin: 4px 0; font-size: 12px; line-height: 1.55; color: #3d4a3f; }
+.ab-ing { padding-left: 20px; font-size: 13px; line-height: 1.8; color: #333; }
+.ab-ing-note { color: #bf6927; font-style: italic; }
+.ab-steps { padding-left: 20px; font-size: 13px; line-height: 1.9; color: #333; }
+.ab-steps li { margin-bottom: 3px; }
+
+.ab-tips { background: #fff8e1; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 13px; color: #5d4037; }
+.ab-tips ul { padding-left: 18px; margin: 6px 0 0; }
+
+.ab-storage { display: flex; gap: 8px; align-items: flex-start; background: #f1f8e9; border-radius: 8px; padding: 10px 12px; margin-top: 12px; font-size: 12px; color: #33691e; }
+.ab-allergens { display: flex; gap: 8px; align-items: flex-start; background: #ffebee; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 12px; color: #c62828; }
+
+.ab-empty { grid-column: 1/-1; text-align: center; padding: 80px 24px; color: #888; }
+.ab-empty span { font-size: 56px; display: block; margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .ab-hero { padding: 36px 16px; }
+  .ab-grid { padding: 0 12px 40px; gap: 16px; }
+  .ab-card-body { padding: 16px; }
+}

@@ -1,0 +1,266 @@
+<app-navbar></app-navbar>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════════ -->
+<section class="plants-hero">
+  <div class="hero-content">
+    <span class="hero-badge">🌿 My Garden</span>
+    <h1>Plants, Herbs &amp; Gardening</h1>
+    <p>Grow your own food, purify your home, and connect with nature. Discover 18+ plants for every space — balcony, rooftop, kitchen or garden.</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">{{ stats.total }}</span><span class="stat-lbl">Plants</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">{{ stats.edible }}</span><span class="stat-lbl">Edible</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">{{ stats.beginner }}</span><span class="stat-lbl">Beginner-Friendly</span></div>
+      <div class="stat-div"></div>
+      <div class="stat"><span class="stat-num">{{ stats.inStock }}</span><span class="stat-lbl">In Stock</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MAIN LAYOUT ═══════════════════════════════════════════════════════════ -->
+<div class="plants-layout">
+
+  <!-- Sidebar Filters -->
+  <aside class="plants-sidebar">
+
+    <!-- Search -->
+    <div class="filter-section">
+      <label class="filter-label">🔍 Search Plants</label>
+      <input
+        class="search-input"
+        type="search"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        placeholder="mint, aloe, rose, tomato…"
+      />
+    </div>
+
+    <!-- Category -->
+    <div class="filter-section">
+      <label class="filter-label">📂 Category</label>
+      @for (cat of categories; track cat) {
+        <button
+          class="filter-chip"
+          [class.active]="selectedCategory() === cat"
+          (click)="setCategory(cat)"
+        >
+          {{ cat !== 'All' ? categoryIcons[cat] : '🌍' }} {{ cat }}
+        </button>
+      }
+    </div>
+
+    <!-- Difficulty -->
+    <div class="filter-section">
+      <label class="filter-label">📊 Difficulty</label>
+      @for (diff of difficulties; track diff) {
+        <button
+          class="filter-chip"
+          [class.active]="selectedDifficulty() === diff"
+          (click)="setDifficulty(diff)"
+        >
+          {{ diff }}
+        </button>
+      }
+    </div>
+
+    <!-- Edible toggle -->
+    <div class="filter-section">
+      <label class="filter-label">🥗 Dietary</label>
+      <label class="toggle-label">
+        <input type="checkbox" [ngModel]="edibleOnly()" (ngModelChange)="edibleOnly.set($event)" />
+        Edible plants only
+      </label>
+    </div>
+
+    <!-- Results count -->
+    <div class="results-count">
+      {{ filteredPlants().length }} plant(s) found
+    </div>
+  </aside>
+
+  <!-- Plant Grid -->
+  <main class="plants-main">
+    @if (filteredPlants().length === 0) {
+      <div class="no-results">
+        <span style="font-size:48px">🌱</span>
+        <p>No plants found matching your filters.</p>
+        <button class="btn-clear" (click)="selectedCategory.set('All'); searchQuery.set(''); edibleOnly.set(false)">
+          Clear Filters
+        </button>
+      </div>
+    }
+
+    <div class="plants-grid">
+      @for (plant of filteredPlants(); track plant.id) {
+        <div class="plant-card">
+
+          <!-- Image -->
+          <div class="plant-img-wrap" (click)="openPlant(plant)">
+            <img
+              [src]="plant.image"
+              [alt]="plant.imageAlt"
+              class="plant-img"
+              loading="lazy"
+              onerror="this.src='https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'"
+            />
+            @if (!plant.inStock) {
+              <div class="out-of-stock-badge">Out of Stock</div>
+            }
+            @if (plant.isEdible) {
+              <div class="edible-badge">🥗 Edible</div>
+            }
+          </div>
+
+          <!-- Info -->
+          <div class="plant-info">
+            <div class="plant-category">{{ categoryIcons[plant.category] }} {{ plant.category }}</div>
+            <h3 class="plant-name" (click)="openPlant(plant)">{{ plant.name }}</h3>
+            @if (plant.urduName) {
+              <div class="plant-urdu">{{ plant.urduName }}</div>
+            }
+            @if (plant.botanicalName) {
+              <div class="plant-botanical">{{ plant.botanicalName }}</div>
+            }
+
+            <!-- Care Quick Info -->
+            <div class="care-row">
+              <span class="care-chip" title="Light">{{ lightIcon(plant.light) }} {{ plant.light }}</span>
+              <span class="care-chip" title="Water">{{ waterIcon(plant.water) }}</span>
+              <span class="care-chip diff-chip" [class]="difficultyClass(plant.difficulty)">{{ plant.difficulty }}</span>
+            </div>
+
+            <p class="plant-desc">{{ plant.description }}</p>
+
+            <!-- Price & Cart -->
+            <div class="plant-footer">
+              <div class="plant-price">
+                Rs. {{ plant.price | number }}
+                <span class="price-unit">{{ plant.priceUnit }}</span>
+              </div>
+              <div class="plant-actions">
+                <button class="btn-detail" (click)="openPlant(plant)">Details</button>
+                <button
+                  class="btn-cart"
+                  [class.added]="isAdded(plant.id)"
+                  [disabled]="!plant.inStock"
+                  (click)="addToCart(plant)"
+                >
+                  {{ isAdded(plant.id) ? '✅ Added' : '🛒 Add' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </main>
+</div>
+
+<!-- ══ PLANT DETAIL MODAL ═════════════════════════════════════════════════════ -->
+@if (activePlant(); as plant) {
+  <div class="modal-backdrop" (click)="closePlant()"></div>
+  <div class="plant-modal">
+    <button class="modal-close" (click)="closePlant()">✕</button>
+
+    <div class="modal-layout">
+      <!-- Left: Image -->
+      <div class="modal-img-wrap">
+        <img
+          [src]="plant.image"
+          [alt]="plant.imageAlt"
+          class="modal-img"
+          onerror="this.src='https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'"
+        />
+        <div class="modal-badges">
+          <span class="modal-cat-badge">{{ categoryIcons[plant.category] }} {{ plant.category }}</span>
+          @if (plant.isEdible) { <span class="modal-edible-badge">🥗 Edible</span> }
+        </div>
+      </div>
+
+      <!-- Right: Details -->
+      <div class="modal-details">
+        <h2 class="modal-title">{{ plant.name }}</h2>
+        @if (plant.urduName) { <div class="modal-urdu">{{ plant.urduName }}</div> }
+        @if (plant.botanicalName) { <div class="modal-botanical">{{ plant.botanicalName }}</div> }
+
+        <p class="modal-desc">{{ plant.description }}</p>
+
+        <!-- Quick Specs -->
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span class="spec-icon">☀️</span>
+            <div><div class="spec-label">Light</div><div class="spec-val">{{ plant.light }}</div></div>
+          </div>
+          <div class="spec-item">
+            <span class="spec-icon">💧</span>
+            <div><div class="spec-label">Water</div><div class="spec-val">{{ plant.water }}</div></div>
+          </div>
+          <div class="spec-item">
+            <span class="spec-icon">📊</span>
+            <div><div class="spec-label">Difficulty</div><div class="spec-val" [class]="difficultyClass(plant.difficulty)">{{ plant.difficulty }}</div></div>
+          </div>
+          @if (plant.matureHeight) {
+            <div class="spec-item">
+              <span class="spec-icon">📏</span>
+              <div><div class="spec-label">Height</div><div class="spec-val">{{ plant.matureHeight }}</div></div>
+            </div>
+          }
+          @if (plant.growthRate) {
+            <div class="spec-item">
+              <span class="spec-icon">📈</span>
+              <div><div class="spec-label">Growth</div><div class="spec-val">{{ plant.growthRate }}</div></div>
+            </div>
+          }
+          @if (plant.floweringSeason) {
+            <div class="spec-item">
+              <span class="spec-icon">🌸</span>
+              <div><div class="spec-label">Flowers</div><div class="spec-val">{{ plant.floweringSeason }}</div></div>
+            </div>
+          }
+        </div>
+
+        <!-- Benefits -->
+        <div class="modal-section">
+          <h4>✨ Benefits</h4>
+          <ul class="benefits-list">
+            @for (b of plant.benefits; track b) {
+              <li>{{ b }}</li>
+            }
+          </ul>
+        </div>
+
+        <!-- Care Instructions -->
+        <div class="modal-section">
+          <h4>🌱 Care Instructions</h4>
+          <ol class="care-list">
+            @for (c of plant.careInstructions; track c) {
+              <li>{{ c }}</li>
+            }
+          </ol>
+        </div>
+
+        <!-- Cart Message -->
+        @if (cartMsg()) {
+          <div class="cart-msg">{{ cartMsg() }}</div>
+        }
+
+        <!-- Price + Actions -->
+        <div class="modal-footer">
+          <div class="modal-price">
+            Rs. {{ plant.price | number }}
+            <span class="price-unit">{{ plant.priceUnit }}</span>
+          </div>
+          <button
+            class="btn-modal-cart"
+            [class.added]="isAdded(plant.id)"
+            [disabled]="!plant.inStock"
+            (click)="addToCart(plant)"
+          >
+            {{ !plant.inStock ? 'Out of Stock' : isAdded(plant.id) ? '✅ Added to Cart' : '🛒 Add to Cart' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

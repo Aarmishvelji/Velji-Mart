@@ -1,0 +1,322 @@
+<div class="product-detail-page">
+  <app-navbar></app-navbar>
+
+  @if (product(); as item) {
+    <main class="container detail-layout">
+      <div class="image-panel">
+        <div class="main-image-wrap">
+          <img
+            [src]="item.image"
+            [alt]="item.name + (item.cheeseType ? '' : ' product')"
+            class="product-img"
+            loading="lazy"
+            (error)="onImageError($event)"
+          />
+          @if (item.onSale && item.originalPrice) {
+            <span class="sale-ribbon">{{ item.saleTag || 'SPECIAL OFFER' }}</span>
+          } @else if (item.cheeseType) {
+            <span class="badge-price-cap">Check package for supplier details</span>
+          } @else {
+            <span class="badge-price-cap">✓ Verified Pure</span>
+          }
+        </div>
+
+        <!-- QR Transparency Card -->
+        @if (!item.cheeseType) {
+          <div class="transparency-card-mini">
+            <div class="qr-svg-wrap">
+              <svg viewBox="0 0 100 100" width="68" height="68" aria-label="Batch verification QR code">
+                <rect width="100" height="100" fill="#ffffff" />
+                <rect x="10" y="10" width="24" height="24" fill="#065f46" />
+                <rect x="14" y="14" width="16" height="16" fill="#ffffff" />
+                <rect x="18" y="18" width="8" height="8" fill="#065f46" />
+                <rect x="66" y="10" width="24" height="24" fill="#065f46" />
+                <rect x="70" y="14" width="16" height="16" fill="#ffffff" />
+                <rect x="74" y="18" width="8" height="8" fill="#065f46" />
+                <rect x="10" y="66" width="24" height="24" fill="#065f46" />
+                <rect x="14" y="70" width="16" height="16" fill="#ffffff" />
+                <rect x="18" y="74" width="8" height="8" fill="#065f46" />
+                <rect x="42" y="12" width="6" height="6" fill="#065f46" />
+                <rect x="52" y="18" width="6" height="6" fill="#065f46" />
+                <rect x="42" y="42" width="16" height="16" fill="#065f46" />
+                <rect x="66" y="44" width="8" height="8" fill="#065f46" />
+                <rect x="46" y="66" width="8" height="8" fill="#065f46" />
+                <rect x="60" y="62" width="6" height="14" fill="#065f46" />
+                <rect x="74" y="74" width="16" height="16" fill="#065f46" />
+              </svg>
+            </div>
+            <div class="transparency-meta">
+              <span class="batch-title">Batch Verification QR</span>
+              <span class="batch-num">Batch: <code>{{ batchNumber() }}</code></span>
+              <button type="button" class="btn-cert-link" (click)="toggleQrModal()">
+                🔍 View Purity Certificate &rarr;
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="content-panel">
+        <nav class="breadcrumb-trail">
+          <a routerLink="/home">Home</a>
+          <span class="sep">/</span>
+          <a routerLink="/shop">Shop</a>
+          <span class="sep">/</span>
+          <span class="active-crumb">{{ item.category }}</span>
+        </nav>
+
+        <h1 class="product-title">{{ item.name }}</h1>
+
+        <div class="meta-row">
+          <span class="badge-category">{{ item.category }}</span>
+          <span class="stock-pill" [class]="stockStatus().toLowerCase().replace(' ', '-')">
+            ● {{ stockStatus() }} ({{ activeStock() }} left)
+          </span>
+          <span class="market-pill">🇵🇰 Karachi Cash on Delivery</span>
+        </div>
+
+        <div class="price-row">
+          <div class="price-box">
+            @if (item.onSale && item.originalPrice) {
+              <div class="sale-price-wrapper">
+                <span class="orig-price">{{ formatPrice(item.originalPrice) }}</span>
+                <strong class="main-price sale-highlight">{{ formatPrice(activePrice()) }}</strong>
+              </div>
+            } @else {
+              <strong class="main-price">{{ formatPrice(activePrice()) }}</strong>
+            }
+            <span class="pack-unit">/ {{ activeUnit() }}</span>
+          </div>
+          <div class="sub-price-note">
+            @if (item.cheeseType) {
+              Check the product package for verified ingredients, source and date information.
+            } @else {
+              Authentic, stone-ground & chemical-free guaranteed.
+            }
+          </div>
+        </div>
+
+        <!-- Package Weight Variants Selector -->
+        @if (item.packageVariants && item.packageVariants.length > 0) {
+          <div class="package-variants-section">
+            <label class="variant-label">Select Package Size / Weight:</label>
+            <div class="variant-options">
+              @for (v of item.packageVariants; track v.weight) {
+                <button
+                  type="button"
+                  class="variant-btn"
+                  [class.active]="selectedVariant()?.weight === v.weight"
+                  (click)="selectVariant(v)"
+                >
+                  <span class="v-weight">{{ v.weight }}</span>
+                  <span class="v-price">{{ formatPrice(v.price) }}</span>
+                  <span class="v-stock" [class.v-out]="v.stock <= 0">{{ v.stock > 0 ? v.stock + ' in stock' : 'Out of Stock' }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+
+        <p class="description">{{ item.description }}</p>
+        @if (item.detailedDescription) {
+          <p class="description">{{ item.detailedDescription }}</p>
+        }
+
+        @if (item.cheeseType) {
+          <section class="cheese-transparency-panel" aria-labelledby="cheese-transparency-heading">
+            <h2 id="cheese-transparency-heading">Product and ingredient transparency</h2>
+            <p>Cheese ingredients and sourcing can vary by brand and batch. Confirm details on the package label before purchase.</p>
+            <dl class="cheese-transparency-grid">
+              <div><dt>Product ID</dt><dd>{{ item.id }}</dd></div>
+              <div><dt>SKU</dt><dd>{{ item.sku || 'Not provided' }}</dd></div>
+              <div><dt>Barcode</dt><dd>{{ item.barcode || 'Not provided' }}</dd></div>
+              <div><dt>Cheese type</dt><dd>{{ item.cheeseType }}</dd></div>
+              <div><dt>Texture</dt><dd>{{ item.texture || 'Not specified' }}</dd></div>
+              <div><dt>Milk source</dt><dd>{{ item.milkSource || 'Not specified; check the package label' }}</dd></div>
+              <div><dt>Country of origin</dt><dd>{{ item.countryOfOrigin || 'Not specified; check the package label' }}</dd></div>
+              <div><dt>Available weights</dt><dd>{{ item.availableWeights?.join(', ') || item.unit }}</dd></div>
+              <div><dt>Manufacturing date</dt><dd>{{ item.manufacturingDate || 'Not provided; check the package' }}</dd></div>
+              <div><dt>Expiry date</dt><dd>{{ item.expiryDate || 'Not provided; check the package' }}</dd></div>
+              <div><dt>Supplier</dt><dd>{{ item.supplierInfo || 'Not provided' }}</dd></div>
+              <div><dt>Allergen information</dt><dd>{{ item.allergenInfo || 'Check the package label' }}</dd></div>
+              <div><dt>Product status</dt><dd>{{ stockStatus() }}</dd></div>
+              <div><dt>Uses</dt><dd>{{ item.uses?.join(', ') || 'See product description' }}</dd></div>
+            </dl>
+          </section>
+        }
+
+        <!-- Preparation & Traditional Note -->
+        @if (authenticUsageNote(); as usage) {
+          <div class="authentic-usage-box" [class.cooling]="usage.type === 'cooling'" [class.warming]="usage.type === 'warming'">
+            <h3>{{ usage.heading }}</h3>
+            <p>{{ usage.text }}</p>
+          </div>
+        } @else if (item.preparation) {
+          <div class="authentic-usage-box general">
+            <h3>🌱 Traditional Preparation:</h3>
+            <p>{{ item.preparation }}</p>
+          </div>
+        }
+
+        <!-- Origin and Batch Details -->
+        <div class="specs-grid">
+          <div class="spec-item">
+            <span class="spec-label">{{ item.cheeseType ? 'Country of Origin:' : 'Harvest Origin:' }}</span>
+            <strong>{{ item.countryOfOrigin || originLocation() }}</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Ingredients:</span>
+            <strong>{{ item.ingredients }}</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Storage Guidance:</span>
+            <strong>{{ item.storageInstructions || item.storage || 'Keep in cool, airtight container away from humidity' }}</strong>
+          </div>
+          <div class="spec-item">
+            <span class="spec-label">Freshness / Shelf Life:</span>
+            <strong>{{ item.freshness || (item.cheeseType ? 'Check the package for date information.' : '12 Months from packaging') }}</strong>
+          </div>
+        </div>
+
+        <!-- Add to Cart Controls -->
+        <div class="action-row">
+          <div class="quantity-picker" aria-label="Select quantity">
+            <button type="button" (click)="changeQty(-1)" [disabled]="quantity() <= 1">−</button>
+            <span class="qty-display">{{ quantity() }}</span>
+            <button type="button" (click)="changeQty(1)" [disabled]="quantity() >= activeStock()">+</button>
+          </div>
+
+          <button
+            type="button"
+            class="primary-btn"
+            (click)="addToCart()"
+            [disabled]="activeStock() <= 0"
+          >
+            {{ activeStock() > 0 ? 'Add ' + quantity() + ' to Basket (' + formatPrice(activePrice() * quantity()) + ')' : 'Out of Stock' }}
+          </button>
+
+          <button
+            type="button"
+            class="wishlist-detail-btn"
+            [class.active]="isInWishlist()"
+            (click)="toggleWishlist()"
+            [attr.aria-label]="isInWishlist() ? 'Remove from Wishlist' : 'Add to Wishlist'"
+            [title]="isInWishlist() ? 'Remove from Wishlist' : 'Add to Wishlist'"
+          >
+            <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <span>{{ isInWishlist() ? 'In Wishlist' : 'Add to Wishlist' }}</span>
+          </button>
+
+          <button type="button" class="btn-customize-dialog" (click)="openCartDialog()">
+            ⚙️ Customize
+          </button>
+
+          <a class="secondary-btn" routerLink="/shop">Browse All Items</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- QR Transparency Modal -->
+    @if (showQrModal() && !product()?.cheeseType) {
+      <div class="modal-backdrop" (click)="toggleQrModal()">
+        <div class="qr-modal-dialog" (click)="$event.stopPropagation()" role="dialog" aria-labelledby="modalTitle">
+          <header class="modal-header">
+            <h3 id="modalTitle">🌿 Velji Mart Pure Purity Certificate</h3>
+            <button type="button" class="modal-close" (click)="toggleQrModal()">✕</button>
+          </header>
+          <div class="modal-body">
+            <div class="cert-badge">PASSED 100% PURE LAB INSPECTION</div>
+            <p class="cert-intro">Each batch of <strong>{{ item.name }}</strong> is laboratory screened for zero adulterants, pure natural moisture balance, and packaging integrity.</p>
+            <table class="cert-table">
+              <tr>
+                <td>Product Name:</td>
+                <td><strong>{{ item.name }}</strong></td>
+              </tr>
+              <tr>
+                <td>Category:</td>
+                <td>{{ item.category }}</td>
+              </tr>
+              <tr>
+                <td>Batch Number:</td>
+                <td><code>{{ batchNumber() }}</code></td>
+              </tr>
+              <tr>
+                <td>Origin:</td>
+                <td>{{ originLocation() }}</td>
+              </tr>
+              <tr>
+                <td>Target Price:</td>
+                <td>{{ formatPrice(activePrice()) }} / {{ activeUnit() }}</td>
+              </tr>
+              <tr>
+                <td>Packaging:</td>
+                <td>Food-Grade Sealed Resealable Pouch</td>
+              </tr>
+              <tr>
+                <td>Inspection Agency:</td>
+                <td>Velji Mart Quality Lab (Karachi)</td>
+              </tr>
+            </table>
+          </div>
+          <footer class="modal-footer">
+            <button type="button" class="btn-cert-done" (click)="toggleQrModal()">Close Certificate</button>
+          </footer>
+        </div>
+      </div>
+    }
+
+    <!-- Related Products -->
+    @if (relatedProducts().length) {
+      <section class="container related-section">
+        <div class="section-heading">
+          <span>Explore More Natural Options</span>
+          <h2>Related in {{ item.category }}</h2>
+        </div>
+        <div class="related-grid">
+          @for (rel of relatedProducts(); track rel.id) {
+            <article class="related-card">
+              <div class="related-image-wrap">
+                <img [src]="rel.image" [alt]="rel.name + ' - Related natural product'" (error)="handleImgError($event)" />
+                <button
+                  type="button"
+                  class="wishlist-heart-btn"
+                  [class.active]="isInWishlist(rel.id)"
+                  (click)="toggleWishlist(rel, $event)"
+                  [attr.aria-label]="isInWishlist(rel.id) ? 'Remove ' + rel.name + ' from wishlist' : 'Add ' + rel.name + ' to wishlist'"
+                  [title]="isInWishlist(rel.id) ? 'Remove from wishlist' : 'Add to wishlist'"
+                >
+                  <svg class="heart-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="related-body">
+                <h3>{{ rel.name }}</h3>
+                <div class="related-price">
+                  <strong>{{ formatPrice(rel.price) }}</strong>
+                  <span class="rel-unit">/ {{ rel.unit }}</span>
+                </div>
+                <a [routerLink]="['/product', rel.id]" class="view-link">View item →</a>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Customer Reviews Section for this Product -->
+    <section class="container product-reviews-section">
+      <app-reviews [productId]="item.id" [productName]="item.name"></app-reviews>
+    </section>
+
+    <!-- Cart Dialog Component -->
+    <app-cart-dialog
+      [product]="item"
+      [isOpen]="isCartDialogOpen()"
+      (closeDialog)="closeCartDialog()"
+      (confirmAdd)="onConfirmCartDialog($event)"
+    ></app-cart-dialog>
+  }
+</div>

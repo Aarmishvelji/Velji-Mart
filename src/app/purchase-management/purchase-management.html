@@ -1,0 +1,381 @@
+<div class="purchase-management-page">
+  <header class="topbar">
+    <nav class="navbar container">
+      <a class="brand" routerLink="/home">
+        <span class="brand-mark">V</span>
+        <span>Velji Mart</span>
+      </a>
+      <div class="nav-links">
+        <a routerLink="/home" routerLinkActive="active">Home</a>
+        <a routerLink="/shop" routerLinkActive="active">Shop</a>
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+        <a routerLink="/purchase" routerLinkActive="active">Purchase</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container page-shell">
+    <section class="page-header">
+      <div>
+        <span class="eyebrow">Procurement</span>
+        <h1>Purchase Management</h1>
+      </div>
+      <a class="back-link" routerLink="/admin">Back to dashboard</a>
+    </section>
+
+    <section class="summary-grid">
+      <article class="stat-card">
+        <span>Total purchase orders</span>
+        <strong>{{ totalPurchaseOrders() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Draft purchase orders</span>
+        <strong>{{ draftPurchaseOrders() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Pending approvals</span>
+        <strong>{{ pendingApprovals() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Orders placed</span>
+        <strong>{{ orderedCount() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Partially received</span>
+        <strong>{{ partiallyReceived() }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Fully received</span>
+        <strong>{{ fullyReceived() }}</strong>
+      </article>
+      <article class="stat-card accent">
+        <span>Total purchase value</span>
+        <strong>{{ formatCurrency(totalPurchaseValue()) }}</strong>
+      </article>
+      <article class="stat-card">
+        <span>Active suppliers</span>
+        <strong>{{ activeSupplierCount() }}</strong>
+      </article>
+    </section>
+
+    <section class="panel-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Supplier management</h2>
+        </div>
+
+        <form class="supplier-form" (ngSubmit)="addSupplier()">
+          <div class="field-row">
+            <label>
+              Supplier name
+              <input type="text" [(ngModel)]="supplierForm.name" name="supplierName" required />
+            </label>
+            <label>
+              Contact person
+              <input type="text" [(ngModel)]="supplierForm.contactPerson" name="contactPerson" required />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Phone
+              <input type="tel" [(ngModel)]="supplierForm.phone" name="phone" required />
+            </label>
+            <label>
+              Email
+              <input type="email" [(ngModel)]="supplierForm.email" name="email" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="full">
+              Address
+              <input type="text" [(ngModel)]="supplierForm.address" name="address" required />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Status
+              <select [(ngModel)]="supplierForm.status" name="status">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </label>
+            <label>
+              Notes
+              <input type="text" [(ngModel)]="supplierForm.notes" name="notes" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">{{ editingSupplierId ? 'Save supplier' : 'Add supplier' }}</button>
+            <button type="button" class="secondary-button" (click)="resetSupplierForm()">Clear</button>
+          </div>
+        </form>
+
+        <div class="list-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Supplier</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (supplier of suppliers; track supplier.id) {
+                <tr>
+                  <td>
+                    <strong>{{ supplier.name }}</strong>
+                    <div class="muted">{{ supplier.address }}</div>
+                  </td>
+                  <td>
+                    <div>{{ supplier.contactPerson }}</div>
+                    <div class="muted">{{ supplier.phone }}</div>
+                    <div class="muted">{{ supplier.email }}</div>
+                  </td>
+                  <td>
+                    <span class="status-pill" [class.active]="supplier.status === 'Active'" [class.inactive]="supplier.status === 'Inactive'">
+                      {{ supplier.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <button type="button" class="small-button" (click)="editSupplier(supplier)">Edit</button>
+                    <button type="button" class="small-button danger" (click)="deleteSupplier(supplier.id)">Delete</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Create purchase order</h2>
+        </div>
+
+        <div class="order-form">
+          <div class="field-row">
+            <label>
+              Verified supplier
+              <select [(ngModel)]="orderForm.supplierId" name="orderSupplier">
+                <option [ngValue]="0">Select supplier</option>
+                @for (supplier of suppliers; track supplier.id) {
+                  <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Order date
+              <input type="date" [(ngModel)]="orderForm.orderDate" name="orderDate" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Expected delivery date
+              <input type="date" [(ngModel)]="orderForm.expectedDeliveryDate" name="expectedDeliveryDate" />
+            </label>
+            <label>
+              Purchase notes
+              <input type="text" [(ngModel)]="orderForm.notes" name="purchaseNotes" />
+            </label>
+          </div>
+        </div>
+
+        <div class="product-select">
+          <h3>Approved natural products</h3>
+          <div class="approved-product-list">
+            @for (product of products; track product.id) {
+              <button type="button" class="product-chip" (click)="addOrderItem(product)">
+                {{ product.name }} · {{ product.unit }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="list-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Qty</th>
+                <th>Unit price</th>
+                <th>Total</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (!selectedOrderItems.length) {
+                <tr>
+                  <td colspan="5" class="empty-state">No products added yet</td>
+                </tr>
+              } @else {
+                @for (item of selectedOrderItems; track item.id) {
+                  <tr>
+                    <td>{{ item.productName }}</td>
+                    <td>
+                      <input type="number" min="1" [ngModel]="item.quantity" (ngModelChange)="updateOrderItem(item.id, 'quantity', $event)" />
+                    </td>
+                    <td>
+                      <input type="number" min="0" [ngModel]="item.unitPrice" (ngModelChange)="updateOrderItem(item.id, 'unitPrice', $event)" />
+                    </td>
+                    <td>{{ formatCurrency(item.total) }}</td>
+                    <td><button type="button" class="small-button danger" (click)="removeOrderItem(item.id)">Remove</button></td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="order-summary">
+          <div>
+            <span>Subtotal</span>
+            <strong>{{ formatCurrency(orderSubtotal()) }}</strong>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="primary-button" (click)="createOrder('Draft')">Save as draft</button>
+          <button type="button" class="primary-button alt" (click)="createOrder('Pending Approval')">Submit for approval</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Purchase orders</h2>
+      </div>
+
+      <div class="order-list">
+        @for (order of orders; track order.id) {
+          <article class="order-card">
+            <div class="order-top">
+              <div>
+                <span class="order-id">{{ order.poNumber }}</span>
+                <h3>{{ order.supplierName }}</h3>
+              </div>
+              <span class="order-status" [class]="order.status.toLowerCase().replace(/\s+/g, '-')">{{ order.status }}</span>
+            </div>
+
+            <div class="order-meta">
+              <span>Order date: {{ order.orderDate }}</span>
+              <span>Expected delivery: {{ order.expectedDeliveryDate }}</span>
+              <span>Created by: {{ order.createdBy }}</span>
+            </div>
+
+            <div class="mini-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit price</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of order.items; track item.id) {
+                    <tr>
+                      <td>{{ item.productName }}</td>
+                      <td>{{ item.quantity }}</td>
+                      <td>{{ formatCurrency(item.unitPrice) }}</td>
+                      <td>{{ formatCurrency(item.total) }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <div class="order-actions">
+              @if (order.status === 'Pending Approval') {
+                <button type="button" class="small-button" (click)="approveOrder(order)">Approve</button>
+              }
+              @if (order.status === 'Approved') {
+                <button type="button" class="small-button" (click)="markOrdered(order)">Mark ordered</button>
+              }
+              <button type="button" class="small-button" (click)="selectOrder(order)">Receive goods</button>
+              <button type="button" class="small-button danger" (click)="cancelOrder(order)">Cancel</button>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    @if (selectedOrderId) {
+      <section class="panel receive-panel">
+        <div class="panel-header">
+          <h2>Receive purchased goods</h2>
+        </div>
+
+        <form class="receipt-form" (ngSubmit)="submitGoodsReceipt()">
+          <div class="field-row">
+            <label>
+              Purchase order
+              <select [(ngModel)]="receiptForm.purchaseOrderId" name="receiptOrderId">
+                @for (order of orders; track order.id) {
+                  <option [ngValue]="order.id">{{ order.poNumber }} · {{ order.supplierName }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Receipt date
+              <input type="date" [(ngModel)]="receiptForm.receiptDate" name="receiptDate" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Staff member
+              <input type="text" [(ngModel)]="receiptForm.staffMember" name="staffMember" />
+            </label>
+            <label>
+              Accepted quantity
+              <input type="number" min="0" [(ngModel)]="receiptForm.acceptedQuantity" name="acceptedQuantity" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Rejected quantity
+              <input type="number" min="0" [(ngModel)]="receiptForm.rejectedQuantity" name="rejectedQuantity" />
+            </label>
+            <label>
+              Damaged quantity
+              <input type="number" min="0" [(ngModel)]="receiptForm.damagedQuantity" name="damagedQuantity" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label>
+              Missing quantity
+              <input type="number" min="0" [(ngModel)]="receiptForm.missingQuantity" name="missingQuantity" />
+            </label>
+            <label>
+              Notes
+              <input type="text" [(ngModel)]="receiptForm.notes" name="receiptNotes" />
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="primary-button">Record receipt</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Recent purchase activity</h2>
+      </div>
+      <div class="activity-list">
+        @for (activity of recentPurchaseActivity(); track activity.id) {
+          <div class="activity-item">
+            <div>
+              <strong>{{ activity.poNumber }}</strong>
+              <div class="muted">{{ activity.supplierName }} · {{ activity.status }}</div>
+            </div>
+            <span>{{ formatCurrency(activity.total) }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+</div>

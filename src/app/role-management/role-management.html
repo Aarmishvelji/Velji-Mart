@@ -1,0 +1,72 @@
+<main class="role-shell">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Identity &amp; Access</p>
+      <h1>User &amp; Role Management</h1>
+    </div>
+    <a routerLink="/access-control" class="link-button">Edit permissions</a>
+  </header>
+
+  @if (status()) { <p class="message success" role="status">{{ status() }}</p> }
+  @if (error()) { <p class="message error" role="alert">{{ error() }}</p> }
+
+  <section class="create-card">
+    <h2>Create account</h2>
+    <div class="form-grid">
+      <label><span>Username</span><input [(ngModel)]="username" maxlength="30" autocomplete="username" /></label>
+      <label><span>Full name</span><input [(ngModel)]="fullName" maxlength="100" /></label>
+      <label><span>Email</span><input [(ngModel)]="email" type="email" maxlength="254" autocomplete="email" /></label>
+      <label><span>Password</span><input [(ngModel)]="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" /></label>
+      <label>
+        <span>Business role</span>
+        <select [(ngModel)]="role">
+          @for (item of roles; track item.id) {
+            <option [value]="item.id">{{ item.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" class="create-button" (click)="createUser()">Create user</button>
+    </div>
+  </section>
+
+  <section class="table-card">
+    <h2>Managed users</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          @for (user of users(); track user.username) {
+            <tr>
+              <td>{{ user.fullName || user.username }}</td>
+              <td>{{ user.email }}</td>
+              <td>
+                <select
+                  [ngModel]="user.role"
+                  (change)="changeRole(user, $event)"
+                  [attr.aria-label]="'Role for ' + user.username"
+                >
+                  @for (item of roles; track item.id) {
+                    <option [value]="item.id">{{ item.name }}</option>
+                  }
+                  @if (user.role === 'admin') { <option value="admin">Admin</option> }
+                  @if (user.role === 'super-admin') { <option value="super-admin">Super Admin</option> }
+                  @if (user.role === 'delivery-partner') { <option value="delivery-partner">Delivery Partner</option> }
+                  @if (user.role === 'supplier') { <option value="supplier">Supplier</option> }
+                </select>
+              </td>
+              <td><span [class.active]="user.isActive !== false">{{ user.isActive === false ? 'Inactive' : 'Active' }}</span></td>
+              <td>
+                @if (user.username !== auth.getUsername()) {
+                  <button type="button" (click)="toggleActive(user)">
+                    {{ user.isActive === false ? 'Activate' : 'Deactivate' }}
+                  </button>
+                  <button type="button" class="delete-button" (click)="deleteUser(user)">Delete</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>

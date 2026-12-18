@@ -118,4 +118,107 @@ describe('ProductService package variant stock', () => {
     }
     expect(new Set(images).size).toBe(all.length);
   });
+
+  it('removes deleted categories and stale products from OFFICIAL_CATEGORIES and localStorage', () => {
+    const deleted = [
+      'Tea Bags',
+      'Tea Blends',
+      'Water',
+      'Mango Juice',
+      'Coffee',
+      'Beverages',
+      'Frozen Foods',
+      'Frozen Items',
+      'Pets',
+      'Pet Products',
+      'Pet Supplies',
+      'Baby Products',
+    ];
+    for (const cat of deleted) {
+      expect(service.OFFICIAL_CATEGORIES).not.toContain(cat);
+      expect(service.allProducts().some((p) => p.category === cat)).toBe(false);
+    }
+
+    const legacy = [
+      ...service.allProducts(),
+      {
+        id: 9998,
+        name: 'Legacy Baby Wipes',
+        category: 'Baby Products',
+        price: 390,
+        unit: '80 pack',
+        stock: 10,
+        image: '/IMAGE/placeholder.jpg',
+        description: 'Legacy baby product',
+        ingredients: 'Wipes',
+      },
+    ];
+    localStorage.setItem(catalogKey, JSON.stringify(legacy));
+    const cleaned = service.allProducts();
+    expect(cleaned.some((p) => p.id === 9998 || p.category === 'Baby Products')).toBe(false);
+  });
+
+  it('removes Household and Personal Care products from defaults and saved catalogs', () => {
+    const removedCategories = ['Household', 'Personal Care'];
+    const removedProducts = [
+      { id: 4031, name: 'Dishwashing Liquid', category: 'Household' },
+      { id: 4036, name: 'Bath Soap', category: 'Personal Care' },
+    ];
+
+    for (const category of removedCategories) {
+      expect(service.getCategories()).not.toContain(category);
+      expect(service.allProducts().some((product) => product.category === category)).toBe(false);
+    }
+
+    const legacy = [
+      ...service.allProducts(),
+      ...removedProducts.map((product) => ({
+        ...product,
+        price: 100,
+        unit: 'piece',
+        stock: 1,
+        image: '/IMAGE/removed.jpg',
+        description: 'Legacy product',
+        ingredients: 'Not applicable',
+      })),
+    ];
+    localStorage.setItem(catalogKey, JSON.stringify(legacy));
+
+    const cleaned = service.allProducts();
+
+    expect(cleaned.some((product) => removedProducts.some((removed) => removed.id === product.id))).toBe(false);
+    expect(cleaned.some((product) => removedCategories.includes(product.category))).toBe(false);
+    expect(JSON.parse(localStorage.getItem(catalogKey) ?? '[]')).toEqual(cleaned);
+  });
+
+  it('renames Unsalted Butter to Desi Makhan with accurate dairy allergen info and image', () => {
+    const makhan = service.getProductById(36);
+    expect(makhan).toBeDefined();
+    expect(makhan?.name).toBe('Desi Makhan');
+    expect(makhan?.urduName).toBe('دیسی مکھن');
+    expect(makhan?.slug).toBe('desi-makhan');
+    expect(makhan?.ingredients).toContain('Lactose');
+    expect(makhan?.allergenInfo).toContain('not lactose-free');
+    expect(makhan?.image).toContain('Achho_Makan.jpg');
+  });
+
+  it('includes all 18 requested Pakistani edible fish species with unique species photos', () => {
+    const fishProducts = service.allProducts().filter((p) => p.category === 'Fish and Seafood');
+    expect(fishProducts.length).toBe(18);
+    const expectedSpecies = [
+      'Rohu', 'Catla', 'Mori', 'Mahseer', 'Tilapia', 'Pangasius',
+      'Pomfret', 'Surmai', 'Kingfish', 'Tuna', 'Salmon', 'Sardines',
+      'Mackerel', 'Hilsa', 'Sole Fish', 'Red Snapper', 'Grouper', 'Barramundi',
+    ];
+    for (const species of expectedSpecies) {
+      const found = fishProducts.find((p) => p.name.includes(species));
+      expect(found, `Missing fish species: ${species}`).toBeDefined();
+      expect(found?.urduName).toBeTruthy();
+      expect(found?.price).toBeGreaterThan(0);
+      expect(found?.packageVariants?.length).toBeGreaterThan(0);
+      expect(found?.image).toMatch(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//);
+    }
+    expect(new Set(fishProducts.map((p) => p.image)).size).toBe(18);
+    expect(service.searchProducts({ category: 'Fish and Seafood', search: 'روہو', maxPrice: 5000 }).length).toBe(1);
+  });
 });

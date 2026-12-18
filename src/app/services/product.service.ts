@@ -104,15 +104,9 @@ export class ProductService {
     'Homemade Natural Snacks',
     'International Natural Foods',
     'Healthy Baking Ingredients',
-    'Beverages',
-    'Household',
-    'Personal Care',
-    'Frozen Foods',
     'Meat and Poultry',
     'Fish and Seafood',
     'Eggs',
-    'Baby Products',
-    'Pet Supplies',
     'Gardening',
   ];
 
@@ -1072,7 +1066,7 @@ export class ProductService {
       price: 250,
       unit: "1 pc",
       stock: 30,
-      image: "/IMAGE/images8.webp", 
+      image: "/IMAGE/images8.webp",
       description: "Fresh coastal brown coconut containing wholesome electrolyte-rich water and crisp white raw kernel.",
       ingredients: "100% Raw Whole Coconut",
       storageInstructions: "Store in cool dry room temperature.",
@@ -1746,7 +1740,7 @@ export class ProductService {
       saleTag: "Halwa Special",
       unit: "1 kg",
       stock: 48,
-      image: "https://upload.wikimedia.org/wikipedia/commons/9/97/Semolina_of_wheat%2C_tarwe_griezen.jpg",
+      image: "/IMAGE/rava.jpg",
       description: "Finely granulated golden durum wheat semolina, perfect for traditional halwa, upma, and wholesome baked puddings.",
       ingredients: "100% Granulated Durum Wheat",
       packageVariants: [
@@ -2718,7 +2712,7 @@ export class ProductService {
       price: 650,
       unit: "250 g",
       stock: 30,
-      image: "https://images.unsplash.com/photo-1562114808-b4b33cf4a1a5?auto=format&fit=crop&w=900&q=80",
+      image: "https://upload.wikimedia.org/wikipedia/commons/7/7e/Medjool-Date.jpg",
       description: "King of dates — large, moist, and intensely sweet Medjool dates. Naturally soft with a rich caramel flavour. Excellent natural sweetener and energy food.",
       ingredients: "100% Pure Medjool Dates (Phoenix dactylifera)",
       allergenInfo: "Tree Fruits.",
@@ -2817,7 +2811,7 @@ export class ProductService {
       price: 280,
       unit: "200 g",
       stock: 32,
-      image: "https://images.unsplash.com/photo-1517611433498-8c35bf0e2e4c?auto=format&fit=crop&w=900&q=80",
+      image: "https://upload.wikimedia.org/wikipedia/commons/5/51/Green_olives.jpg",
       description: "Whole green olives preserved in natural brine. Olives and olive oil are mentioned in the Quran (Surah Al-Mu'minun 23:20 and Surah Al-Tin 95:1) as blessed fruits. These are pitted green olives — firm texture, mild salty flavour.",
       ingredients: "Green Olives, Water, Salt, Citric Acid (preservative)",
       allergenInfo: "No common allergens.",
@@ -3667,9 +3661,29 @@ export class ProductService {
     'Other Dairy',
   ]);
 
+  private readonly REMOVED_CATALOG_CATEGORIES = new Set([
+    'Tea Bags',
+    'Tea Blends',
+    'Water',
+    'Mango Juice',
+    'Coffee',
+    'Beverages',
+    'Frozen Foods',
+    'Frozen Items',
+    'Pets',
+    'Pet Products',
+    'Pet Supplies',
+    'Baby Products',
+    'Household',
+    'Personal Care',
+  ]);
+
   private migrateLegacyCategory(category: string, fallbackCategory: string): string {
     if (this.REMOVED_DAIRY_CATEGORIES.has(category)) {
       return this.OFFICIAL_CATEGORIES.includes(fallbackCategory) ? fallbackCategory : '__removed_dairy__';
+    }
+    if (this.REMOVED_CATALOG_CATEGORIES.has(category)) {
+      return '__removed_category__';
     }
     return category;
   }
@@ -3743,15 +3757,17 @@ export class ProductService {
     },
     {
       id: 36,
-      name: "Unsalted Butter",
-      slug: "unsalted-butter",
+      name: "Desi Makhan",
+      urduName: "دیسی مکھن",
+      slug: "desi-makhan",
       category: "Dairy Hub",
       price: 320,
       unit: "200 g",
       stock: 24,
-      image: "https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?auto=format&fit=crop&w=900&q=80",
-      description: "Sweet pure cream churned butter without any added salt.",
-      ingredients: "Pasteurized Cream from Milk, Minimum 82% Milk Fat (Contains Dairy allergen)",
+      image: "https://upload.wikimedia.org/wikipedia/commons/4/4e/Achho_Makan.jpg",
+      description: "Traditional churned white Desi Makhan made from cultured curd or fresh dairy cream. Rich natural milk flavour for paratha, saag, and pulses.",
+      ingredients: "Churned Cultured Curd / Fresh Dairy Cream, Minimum 80% Milkfat (Contains Milk & Lactose allergen)",
+      allergenInfo: "Contains Milk and Lactose (not lactose-free).",
       storageInstructions: "Store refrigerated below 4°C.",
     },
     {
@@ -3837,6 +3853,9 @@ export class ProductService {
       products = products.filter(
         (product) =>
           product.name.toLowerCase().includes(search) ||
+          (product.urduName && product.urduName.toLowerCase().includes(search)) ||
+          (product.subcategory && product.subcategory.toLowerCase().includes(search)) ||
+          (product.sku && product.sku.toLowerCase().includes(search)) ||
           product.category.toLowerCase().includes(search) ||
           product.description.toLowerCase().includes(search) ||
           product.ingredients.toLowerCase().includes(search)

@@ -39,6 +39,36 @@ describe('GovernmentPriceService', () => {
     )).toBe(true);
   });
 
+  it('removes the discontinued household commodity and category from saved catalogs', () => {
+    localStorage.setItem(
+      'veljimart-government-price-catalog-v1',
+      JSON.stringify([
+        {
+          ...service.products()[0],
+          id: 'legacy-household',
+          name: 'Dishwashing Bar',
+          category: 'Household Essentials',
+        },
+        service.products()[0],
+      ])
+    );
+
+    const migrated = new GovernmentPriceService();
+
+    expect(migrated.products().some((product) => product.category === 'Household Essentials')).toBe(false);
+    expect(migrated.products().some((product) => product.name === 'Dishwashing Bar')).toBe(false);
+    expect(JSON.parse(localStorage.getItem('veljimart-government-price-catalog-v1') ?? '[]')).toEqual(
+      migrated.products()
+    );
+    expect(() =>
+      migrated.saveProduct({
+        ...service.products()[0],
+        name: 'Dishwashing Bar',
+        category: 'Household Essentials',
+      })
+    ).toThrow('This category or product is no longer available.');
+  });
+
   it('rejects controlled selling prices above the notified price', () => {
     expect(() => service.saveProduct(controlledProduct({ sellingPrice: 121 })))
       .toThrow('Selling price must be positive and no higher than the government-notified price.');

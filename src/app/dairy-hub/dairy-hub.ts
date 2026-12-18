@@ -31,7 +31,7 @@ export class DairyHubComponent {
   private readonly storeProductSlugsByDairyId: Readonly<Record<string, string>> = {
     'dairy-001': 'fresh-farm-milk',
     'dairy-009': 'desi-ghee',
-    'dairy-010': 'unsalted-butter',
+    'dairy-010': 'desi-makhan',
     'dairy-012': 'plain-yogurt-dahi',
     'dairy-013': 'fresh-dairy-thick-cream-malai',
     'dairy-015': 'unsweetened-khoya',
@@ -108,7 +108,7 @@ export class DairyHubComponent {
   }
 
   private readonly imageByQuery: Readonly<Record<string, string>> = {
-    'fresh cow milk white glass': '/IMAGE/cow-milk-pakistani.jpg',
+    'fresh cow milk white glass': 'https://upload.wikimedia.org/wikipedia/commons/3/38/Glass_of_milk.jpg',
     'buffalo milk fresh dairy Pakistan': '/IMAGE/buffalo-milk-pakistani.jpg',
     'fresh goat milk natural dairy': '/IMAGE/goat-milk-pakistani.jpg',
     'camel milk desert natural health': 'https://upload.wikimedia.org/wikipedia/commons/d/d0/Camel_milk.JPG',
@@ -124,7 +124,6 @@ export class DairyHubComponent {
     'khoya mawa reduced milk solid sweets Pakistan': 'https://upload.wikimedia.org/wikipedia/commons/b/b2/Khoya.JPG',
     'fresh paneer white cheese South Asian': 'https://upload.wikimedia.org/wikipedia/commons/3/36/Panir_Paneer_Indian_cheese_fresh.jpg',
     'kheer rice pudding Pakistani dessert milk cardamom': 'https://upload.wikimedia.org/wikipedia/commons/4/46/Kheer.jpg',
-    'infant baby formula milk tin white can': 'https://upload.wikimedia.org/wikipedia/commons/8/8b/PowderedMilk.jpg',
   };
 
   getImageUrl(query: string): string {

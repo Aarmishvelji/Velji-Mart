@@ -36,8 +36,7 @@ export type DairyCategory =
   | 'Butter & Ghee'
   | 'Cream & Yogurt'
   | 'Cheese & Paneer'
-  | 'Traditional Pakistani'
-  | 'Infant & Specialty';
+  | 'Traditional Pakistani';
 
 @Injectable({ providedIn: 'root' })
 export class DairyHubService {
@@ -48,7 +47,6 @@ export class DairyHubService {
     'Cream & Yogurt',
     'Cheese & Paneer',
     'Traditional Pakistani',
-    'Infant & Specialty',
   ];
 
   readonly lactoseStatuses = [
@@ -274,24 +272,24 @@ export class DairyHubService {
     },
     {
       id: 'dairy-010',
-      name: 'Unsalted White Butter (Makhan)',
-      urduName: 'مکھن',
+      name: 'Desi Makhan',
+      urduName: 'دیسی مکھن',
       category: 'Butter & Ghee',
       subCategory: 'Fresh Butter',
       origin: 'Pakistan',
       description:
-        'Fresh white butter (makhan) made from churned dahi or cream. Traditional accompaniment to roti, paratha, and pulses in Pakistani homes.',
+        'Traditional churned white Desi Makhan made from cultured dahi or fresh dairy cream. Contains milk and lactose; traditional accompaniment to roti, paratha, and saag in Pakistani homes.',
       lactoseStatus: 'Contains Lactose',
       lactoseLevel: 0.6,
       allergens: ['Milk'],
       nutritionPer100: { calories: 717, protein: 0.9, fat: 81, carbs: 0.6, calcium: 24 },
-      benefits: ['Traditional flavour', 'Vitamins A and D', 'Natural fat', 'Cooking fat'],
+      benefits: ['Traditional flavour', 'Vitamins A and D', 'Natural dairy fat', 'Cooking & spreading'],
       storageInfo: 'Refrigerate at 4°C. Keep covered.',
       shelfLife: '2–3 weeks refrigerated',
       availableAt: true,
       priceRange: 'Rs. 800–1200 / kg',
       imageQuery: 'fresh white butter traditional desi makhan',
-      tags: ['traditional', 'fresh', 'desi', 'breakfast'],
+      tags: ['traditional', 'fresh', 'desi', 'makhan', 'butter', 'breakfast'],
       isVegan: false,
       isOrganic: false,
     },
@@ -432,29 +430,6 @@ export class DairyHubService {
       priceRange: 'Rs. 200–400 / portion',
       imageQuery: 'kheer rice pudding Pakistani dessert milk cardamom',
       tags: ['traditional', 'dessert', 'festive', 'sweet', 'rice'],
-      isVegan: false,
-      isOrganic: false,
-    },
-    {
-      id: 'dairy-018',
-      name: 'Infant Formula (Cow Milk Base)',
-      urduName: 'بچوں کا دودھ',
-      category: 'Infant & Specialty',
-      subCategory: 'Infant Formula',
-      origin: 'Various Brands',
-      description:
-        'Cow milk-based infant formula designed to supplement or replace breastfeeding. Fortified with vitamins and minerals per international standards.',
-      lactoseStatus: 'Contains Lactose',
-      lactoseLevel: 7.0,
-      allergens: ['Milk', 'Soy (some brands)'],
-      nutritionPer100: { calories: 68, protein: 1.4, fat: 3.6, carbs: 7.5, calcium: 53, vitaminD: 40 },
-      benefits: ['Fortified', 'Growth support', 'Clinically tested', 'Vitamin D enriched'],
-      storageInfo: 'Store in cool dry place. Use within 4 weeks of opening.',
-      shelfLife: '24 months (unopened)',
-      availableAt: true,
-      priceRange: 'Rs. 2500–5000 / tin',
-      imageQuery: 'infant baby formula milk tin white can',
-      tags: ['infant', 'specialty', 'fortified', 'vitamin-D'],
       isVegan: false,
       isOrganic: false,
     },

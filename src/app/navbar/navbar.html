@@ -72,7 +72,6 @@
         <a routerLink="/dairy-hub" routerLinkActive="active">{{ i18n.t('nav.dairy') }}</a>
         <a routerLink="/monthly-packages" routerLinkActive="active">Packages</a>
         <a routerLink="/suppliers" routerLinkActive="active">Suppliers</a>
-        <a routerLink="/nutrition" routerLinkActive="active">{{ i18n.t('nav.nutrition') }}</a>
         <a routerLink="/contact" routerLinkActive="active">{{ i18n.t('nav.contact') }}</a>
         @for (item of businessNavigation(); track item.label) {
           <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
@@ -272,7 +271,7 @@
         </a>
         <a routerLink="/shop" routerLinkActive="active" (click)="closeMobileMenu()">
           <i class="bi bi-shop nav-icon"></i>
-          <span>Shop Catalog (186 Items)</span>
+          <span>Shop Catalog</span>
         </a>
         <a routerLink="/sales" routerLinkActive="active" (click)="closeMobileMenu()">
           <i class="bi bi-tag-fill nav-icon"></i>
@@ -309,10 +308,6 @@
         <a routerLink="/suppliers" routerLinkActive="active" (click)="closeMobileMenu()">
           <i class="bi bi-geo-alt-fill nav-icon"></i>
           <span>Organic Farm Suppliers Map</span>
-        </a>
-        <a routerLink="/nutrition" routerLinkActive="active" (click)="closeMobileMenu()">
-          <i class="bi bi-heart-pulse-fill nav-icon"></i>
-          <span>Nutrition &amp; Diet Guide</span>
         </a>
         <a routerLink="/contact" routerLinkActive="active" (click)="closeMobileMenu()">
           <i class="bi bi-envelope-fill nav-icon"></i>

@@ -7,7 +7,7 @@
         <div class="main-image-wrap">
           <img
             [src]="item.image"
-            [alt]="item.name + (item.cheeseType ? '' : ' product')"
+            [alt]="item.name + (item.urduName ? ' (' + item.urduName + ')' : '') + ' - ' + item.category + ' at Velji Mart'"
             class="product-img"
             loading="lazy"
             (error)="onImageError($event)"
@@ -65,7 +65,12 @@
           <span class="active-crumb">{{ item.category }}</span>
         </nav>
 
-        <h1 class="product-title">{{ item.name }}</h1>
+        <h1 class="product-title">
+          {{ item.name }}
+          @if (item.urduName) {
+            <span class="product-urdu-name" dir="rtl"> · {{ item.urduName }}</span>
+          }
+        </h1>
 
         <div class="meta-row">
           <span class="badge-category">{{ item.category }}</span>

@@ -44,4 +44,20 @@ describe('DairyHubComponent cart integration', () => {
     expect(component.addedToCartId()).toBeNull();
     expect(component.cartMessage()).toContain('not in the Velji Mart product catalog');
   });
+
+  it('uses Desi Makhan (دیسی مکھن) with accurate lactose disclosure and excludes Infant Formula', () => {
+    const dairy = TestBed.inject(DairyHubService);
+    const component = TestBed.createComponent(DairyHubComponent).componentInstance;
+
+    const makhan = dairy.allProducts.find((p) => p.id === 'dairy-010');
+    expect(makhan).toBeDefined();
+    expect(makhan?.name).toBe('Desi Makhan');
+    expect(makhan?.urduName).toBe('دیسی مکھن');
+    expect(makhan?.lactoseStatus).toBe('Contains Lactose');
+    expect(makhan?.allergens).toContain('Milk');
+    expect(component.getImageUrl(makhan!.imageQuery)).toContain('Desi_makhan.jpg');
+
+    expect(dairy.categories).not.toContain('Infant & Specialty');
+    expect(dairy.allProducts.some((p) => p.name.includes('Infant Formula'))).toBe(false);
+  });
 });

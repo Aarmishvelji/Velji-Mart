@@ -273,7 +273,7 @@ export class CartService {
           price: 320,
           quantity: 1,
           stock: 50,
-          image: 'https://images.unsplash.com/photo-1508061252445-5350f37d6e4b?auto=format&fit=crop&w=800&q=80',
+          image: '/IMAGE/stamina.jpg',
         },
       ],
       total: 1050,

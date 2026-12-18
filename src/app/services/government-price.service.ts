@@ -83,9 +83,11 @@ const ESSENTIALS: Array<{ name: string; category: string; unit: string }> = [
   { name: 'Bread', category: 'Bakery Items', unit: 'loaf' },
   { name: 'Tea', category: 'Tea', unit: '250 g' },
   { name: 'Iodized Salt', category: 'Salt', unit: 'kg' },
-  { name: 'Dishwashing Bar', category: 'Household Essentials', unit: 'piece' },
   { name: 'Lentils (Moong)', category: 'Other Essential Commodities', unit: 'kg' },
 ];
+
+const REMOVED_CATEGORIES = new Set(['Household Essentials']);
+const REMOVED_PRODUCTS = new Set(['Dishwashing Bar']);
 
 function readStorage<T>(key: string, fallback: T): T {
   if (typeof localStorage === 'undefined') return fallback;
@@ -98,28 +100,44 @@ function readStorage<T>(key: string, fallback: T): T {
   }
 }
 
+function defaultCatalog(): GovernmentPriceProduct[] {
+  return ESSENTIALS.map((item, index) => ({
+    ...item,
+    id: `essential-${index + 1}`,
+    brand: '',
+    pricingType: 'unverified',
+    governmentPrice: null,
+    sellingPrice: null,
+    effectiveDate: null,
+    reference: '',
+    stock: null,
+    active: true,
+    documentName: null,
+    documentDataUrl: null,
+    history: [],
+  }));
+}
+
+function readCatalog(): GovernmentPriceProduct[] {
+  const saved = readStorage(CATALOG_KEY, defaultCatalog());
+  if (!Array.isArray(saved)) {
+    return defaultCatalog();
+  }
+
+  const products = saved.filter(
+    (product) =>
+      !REMOVED_CATEGORIES.has(product.category) &&
+      !REMOVED_PRODUCTS.has(product.name)
+  );
+  if (products.length !== saved.length && typeof localStorage !== 'undefined') {
+    localStorage.setItem(CATALOG_KEY, JSON.stringify(products));
+  }
+  return products;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GovernmentPriceService {
-  readonly products = signal<GovernmentPriceProduct[]>(
-    readStorage(
-      CATALOG_KEY,
-      ESSENTIALS.map((item, index) => ({
-        ...item,
-        id: `essential-${index + 1}`,
-        brand: '',
-        pricingType: 'unverified' as const,
-        governmentPrice: null,
-        sellingPrice: null,
-        effectiveDate: null,
-        reference: '',
-        stock: null,
-        active: true,
-        documentName: null,
-        documentDataUrl: null,
-        history: [],
-      }))
-    )
-  );
+  readonly products = signal<GovernmentPriceProduct[]>(readCatalog());
   readonly cart = signal<GovernmentPriceCartLine[]>(readStorage(CART_KEY, []));
 
   private persistCatalog(): void {
@@ -136,6 +154,9 @@ export class GovernmentPriceService {
     const unit = input.unit.trim();
     if (!name || !category || !unit) {
       throw new Error('Product name, category, and unit are required.');
+    }
+    if (REMOVED_CATEGORIES.has(category) || REMOVED_PRODUCTS.has(name)) {
+      throw new Error('This category or product is no longer available.');
     }
     if (
       input.stock !== null &&

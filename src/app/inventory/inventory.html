@@ -175,7 +175,7 @@
           <button
             type="button"
             class="primary-button inline-btn"
-            (click)="selectedCategory = 'All'; searchTerm = ''; priceCap = 500; inStockOnly = false; refresh()"
+            (click)="selectedCategory = 'All'; searchTerm = ''; priceCap = maxCatalogPrice; inStockOnly = false; refresh()"
           >
             Reset All Filters
           </button>
@@ -516,7 +516,6 @@
     <div class="footer-links">
       <a routerLink="/home">Home</a>
       <a routerLink="/shop">Shop</a>
-      <a routerLink="/nutrition">Nutrition Guide</a>
       <a routerLink="/delivery">Delivery Partner Portal</a>
       <a routerLink="/settings">Theme & Settings</a>
       <a routerLink="/login">Account</a>

@@ -60,3 +60,254 @@ body.rtl select {
   text-align: right;
   direction: rtl;
 }
+
+@media screen and (max-width: 575px) {
+  html,
+  body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  body *,
+  body *::before,
+  body *::after {
+    box-sizing: border-box;
+  }
+
+  body img,
+  body svg,
+  body canvas,
+  body video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  body main,
+  body section,
+  body article,
+  body aside,
+  body header,
+  body footer,
+  body .container,
+  body .page-shell,
+  body .app-shell,
+  body .admin-wrapper,
+  body .finance-shell,
+  body .delivery-page,
+  body .user-wrapper,
+  body .erp-layout {
+    max-width: 100%;
+  }
+
+  body input[style*="width"],
+  body select[style*="width"],
+  body textarea[style*="width"] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body [class*="grid"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body .row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body .row > [class*="col"] {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body .product-grid,
+  body .catalog-grid,
+  body .wishlist-grid,
+  body .deals-grid,
+  body .ab-grid,
+  body .pd-grid,
+  body .sr-grid,
+  body .plants-grid,
+  body .products-grid,
+  body .recipe-grid,
+  body .food-grid,
+  body .related-grid,
+  body .category-grid,
+  body .monthly-packages-grid,
+  body .package-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  body [class*="grid"] > *,
+  body [class*="row"] > * {
+    min-width: 0;
+  }
+
+  body [class*="header"],
+  body [class*="toolbar"],
+  body [class*="actions"],
+  body [class*="controls"],
+  body [class*="form-actions"],
+  body .card-header,
+  body .topbar {
+    flex-wrap: wrap !important;
+  }
+
+  body [class*="header-actions"],
+  body [class*="topbar-actions"],
+  body [class*="form-actions"],
+  body [class*="button-row"] {
+    width: 100% !important;
+  }
+
+  body form,
+  body fieldset,
+  body input,
+  body select,
+  body textarea,
+  body button {
+    max-width: 100%;
+  }
+
+  body input,
+  body select,
+  body textarea {
+    width: 100% !important;
+  }
+
+  body .form-grid,
+  body .form-row,
+  body .form-row-dual,
+  body .feedback-fields-grid,
+  body .profile-form,
+  body .review-form-card,
+  body .form-grid-two,
+  body .product-editor-grid,
+  body .form-fields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  body .form-field,
+  body .form-group,
+  body .profile-field,
+  body .field,
+  body [class*="field-group"] {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  body .table-responsive,
+  body .table-wrap,
+  body .table-container,
+  body .table-scroll,
+  body [class*="table-responsive"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body table {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  body [role="dialog"]:not(.mobile-drawer),
+  body .modal,
+  body .dialog,
+  body .cart-dialog-card,
+  body .modal-content {
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    max-height: calc(100vh - 24px) !important;
+    overflow-y: auto !important;
+  }
+
+  body .finance-shell,
+  body .erp-layout {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  body .finance-sidebar,
+  body .erp-layout > .sidebar {
+    width: 100% !important;
+    min-height: auto;
+    position: static !important;
+  }
+
+  body .finance-sidebar .sidebar-nav,
+  body .erp-layout > .sidebar .sidebar-nav {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    overflow-x: auto;
+  }
+
+  body .finance-sidebar .nav-item,
+  body .erp-layout > .sidebar .nav-item {
+    flex: 1 1 140px;
+  }
+
+  body .admin-wrapper > .sidebar {
+    width: 68px !important;
+  }
+
+  body .admin-wrapper > .main-content {
+    margin-left: 68px !important;
+  }
+
+  body .admin-wrapper > .sidebar .sidebar-header,
+  body .admin-wrapper > .sidebar .nav-link {
+    justify-content: center;
+  }
+
+  body .admin-wrapper > .sidebar .logo-text,
+  body .admin-wrapper > .sidebar .nav-link span {
+    display: none;
+  }
+
+  body .finance-main,
+  body .erp-layout > .main-content,
+  body .admin-wrapper > .main-content,
+  body .user-content {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  body .topbar,
+  body .user-topbar,
+  body .delivery-header,
+  body .page-header,
+  body .welcome-banner,
+  body .welcome-banner-user,
+  body .profile-settings-heading {
+    width: 100%;
+  }
+
+  body .topbar-actions,
+  body .header-actions,
+  body .topbar-right,
+  body .user-chip,
+  body .profile-form-actions {
+    min-width: 0;
+  }
+
+  body .mobile-drawer {
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+
+  body .drawer-header,
+  body .drawer-search,
+  body .drawer-footer {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  body .drawer-nav a {
+    min-height: 44px;
+  }
+}

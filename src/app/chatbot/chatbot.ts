@@ -468,6 +468,7 @@ export class ChatbotComponent implements OnDestroy {
       lower.includes('ghee') ||
       lower.includes('paneer') ||
       lower.includes('butter') ||
+      lower.includes('makhan') ||
       lower.includes('dahi') ||
       lower.includes('khoya') ||
       lower.includes('margarine') ||
@@ -475,7 +476,7 @@ export class ChatbotComponent implements OnDestroy {
       lower.includes('cream')
     ) {
       return {
-        text: 'Velji Mart ke dedicated Dairy & Cheese Hub mein Fresh Milk, Plant Milk, Butter, Desi Ghee, Yogurt aur Mozzarella/Cheddar/Paneer jaise cheese options complete lactose aur allergen info ke saath maujood hain!',
+        text: 'Velji Mart ke dedicated Dairy & Cheese Hub mein Fresh Milk, Plant Milk, Desi Makhan (دیسی مکھن), Desi Ghee, Yogurt aur Mozzarella/Cheddar/Paneer jaise cheese options complete lactose aur allergen info ke saath maujood hain!',
         actions: [{ label: 'Open Dairy Hub', actionType: 'navigate', payload: '/dairy-hub' }],
       };
     }
@@ -485,6 +486,24 @@ export class ChatbotComponent implements OnDestroy {
       return {
         text: 'Velji Mart par Machli Masala (Fish Fry & Curry Blend) available hai (100g Pack Rs. 240, SKU: VM-0185). Roasted ajwain, anardana, kutti lal mirch, aur dry garlic ka behtareen natural blend jo crispy Lahori fish fry aur machli ke salan ko zabardast zaiqa deta hai!',
         actions: [{ label: 'Browse Spices', actionType: 'navigate', payload: '/shop' }],
+      };
+    }
+
+    if (
+      lower.includes('fish') ||
+      lower.includes('seafood') ||
+      lower.includes('rohu') ||
+      lower.includes('pomfret') ||
+      lower.includes('surmai') ||
+      lower.includes('hilsa') ||
+      lower.includes('catla') ||
+      lower.includes('mahseer') ||
+      lower.includes('tilapia') ||
+      lower.includes('salmon')
+    ) {
+      return {
+        text: 'Velji Mart ke Fish & Seafood section mein 18 fresh edible freshwater aur saltwater species maujood hain — jaise Rohu, Catla, Mori, Mahseer, Tilapia, Pomfret, Surmai, Kingfish, Tuna, Salmon, Hilsa, Red Snapper, Grouper aur Barramundi — complete weight variants, bone info aur cold-chain storage guidelines ke saath.',
+        actions: [{ label: 'Browse Fish & Seafood', actionType: 'navigate', payload: '/shop' }],
       };
     }
     if (lower.includes('dal masala') || lower.includes('daal masala') || lower.includes('tadka')) {

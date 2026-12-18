@@ -80,7 +80,7 @@ export class PlantsService {
     {
       id: 'plt-003', name: 'Snake Plant', botanicalName: 'Sansevieria trifasciata',
       category: 'Indoor Plants', price: 450, priceUnit: 'per plant', inStock: true, stockCount: 40,
-      image: 'https://images.unsplash.com/photo-1593691512429-cf71e96f38af?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/a/a6/Sansevieria_trifasciata.jpg',
       imageAlt: 'Snake plant with tall upright striped leaves',
       description: 'Virtually indestructible indoor plant. Produces oxygen at night — ideal for bedrooms. Excellent air purifier.',
       difficulty: 'Beginner', light: 'Indirect Light', water: 'Low',
@@ -93,7 +93,7 @@ export class PlantsService {
     {
       id: 'plt-004', name: 'Aloe Vera', urduName: 'ایلو ویرا / کوار گندل', botanicalName: 'Aloe barbadensis miller',
       category: 'Indoor Plants', price: 300, priceUnit: 'per plant', inStock: true, stockCount: 60,
-      image: 'https://images.unsplash.com/photo-1596547609652-9cf5d8c76ea7?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/c/c0/Aloe_vera.jpg',
       imageAlt: 'Aloe vera plant with thick succulent leaves in terracotta pot',
       description: 'Multi-purpose succulent with medicinal gel inside leaves. Used for sunburn, skin care and digestive health.',
       difficulty: 'Beginner', light: 'Full Sun', water: 'Low',
@@ -108,7 +108,7 @@ export class PlantsService {
     {
       id: 'plt-005', name: 'Mint', urduName: 'پودینہ', botanicalName: 'Mentha spicata',
       category: 'Herbs & Medicinal', price: 150, priceUnit: 'per plant', inStock: true, stockCount: 100,
-      image: 'https://images.unsplash.com/photo-1628684651260-b56540c58e69?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/e/ee/Mentha_suaveolens_leaves_-_CO2v01-22471521.jpg',
       imageAlt: 'Fresh mint plant with bright green leaves',
       description: 'Fresh aromatic herb used in chutney, raita, drinks and teas. Grows rapidly — great for kitchen gardens.',
       difficulty: 'Beginner', light: 'Partial Sun', water: 'Moderate',
@@ -134,7 +134,7 @@ export class PlantsService {
     {
       id: 'plt-007', name: 'Curry Leaf', urduName: 'کری پتہ', botanicalName: 'Murraya koenigii',
       category: 'Herbs & Medicinal', price: 400, priceUnit: 'per plant', inStock: true, stockCount: 35,
-      image: 'https://images.unsplash.com/photo-1626200922372-2cd4f3c33b49?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/a/ad/Curry_Trees.jpg',
       imageAlt: 'Curry leaf plant with fragrant pinnate leaves',
       description: 'Essential ingredient in Pakistani and Indian cooking. Fresh curry leaves add irreplaceable aroma to curries and dals.',
       difficulty: 'Intermediate', light: 'Full Sun', water: 'Moderate',
@@ -162,7 +162,7 @@ export class PlantsService {
     {
       id: 'plt-009', name: 'Green Chilli', urduName: 'ہری مرچ', botanicalName: 'Capsicum annuum',
       category: 'Edible Plants', price: 120, priceUnit: 'per plant', inStock: true, stockCount: 150,
-      image: 'https://images.unsplash.com/photo-1593253244845-ab56ed195b98?w=400&q=80',
+      image: '/IMAGE/imageshari.jpg',
       imageAlt: 'Green chilli plant with small green peppers',
       description: 'Essential in Pakistani cooking. Grows well in pots on balconies. Produces heavily throughout summer.',
       difficulty: 'Beginner', light: 'Full Sun', water: 'Moderate',
@@ -231,7 +231,7 @@ export class PlantsService {
     {
       id: 'plt-014', name: 'Jade Plant', botanicalName: 'Crassula ovata',
       category: 'Cacti & Succulents', price: 400, priceUnit: 'per plant', inStock: true, stockCount: 40,
-      image: 'https://images.unsplash.com/photo-1620127807580-990ec3b6c223?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/Jade_plant.jpg',
       imageAlt: 'Jade plant with thick glossy green leaves in a pot',
       description: 'Long-lived succulent believed to bring good fortune. Develops a beautiful tree-like trunk with age.',
       difficulty: 'Beginner', light: 'Full Sun', water: 'Low',
@@ -246,7 +246,7 @@ export class PlantsService {
     {
       id: 'plt-015', name: 'Rose', urduName: 'گلاب', botanicalName: 'Rosa',
       category: 'Flowering Plants', price: 650, priceUnit: 'per plant', inStock: true, stockCount: 45,
-      image: 'https://images.unsplash.com/photo-1490750967868-88df5691166e?w=400&q=80',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/7/7f/Rose_in_garden.jpg',
       imageAlt: 'Red rose bush with blooming flowers in a garden',
       description: 'The queen of flowers. Available in red, pink, yellow and white. Fragrant blooms throughout spring and autumn.',
       difficulty: 'Intermediate', light: 'Full Sun', water: 'Moderate',

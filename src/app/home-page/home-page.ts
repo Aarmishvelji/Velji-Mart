@@ -39,7 +39,7 @@ export class HomePage implements OnInit {
       title: 'Gond Katira & Traditional',
       category: 'Gond Katira and Traditional Ingredients',
       subtitle: 'Tragacanth, Edible Gond, Tukhm-e-Balanga',
-      image: 'https://upload.wikimedia.org/wikipedia/commons/2/2d/Basil_seeds.jpg',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/9/94/Tragacanth_%28By_R.Boroujerdi%29.JPG',
     },
     {
       title: 'Fresh Fruits',
@@ -76,6 +76,12 @@ export class HomePage implements OnInit {
       category: 'Sugarcane & Natural Sweeteners',
       subtitle: 'Pure Desi Gur, Molasses, Raw Sugar & Cane',
       image: '/IMAGE/gur.jpg',
+    },
+    {
+      title: 'Fish & Seafood',
+      category: 'Fish and Seafood',
+      subtitle: 'Freshwater Rohu, Catla, Hilsa, Surmai & Pomfret',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/e/e0/Scomberomorus_commerson_Pakistan.jpg',
     },
     {
       title: 'Neem & Botanicals',

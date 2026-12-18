@@ -1364,7 +1364,7 @@ export class RecipeService {
         { name: 'Rolled Oats', quantityText: '1 cup (80g)', baseAmount: 80, unit: 'g', productId: 28 },
         { name: 'Whole Wheat Atta (Chakki Gandum)', quantityText: '1/2 cup (60g)', baseAmount: 60, unit: 'g', productId: 132 },
         { name: 'Traditional Jaggery Blocks (Desi Gur)', quantityText: '1/2 cup crushed (80g)', baseAmount: 80, unit: 'g', productId: 144 },
-        { name: 'Unsalted Butter', quantityText: '50g melted', baseAmount: 50, unit: 'g', productId: 36 }
+        { name: 'Desi Makhan', quantityText: '50g melted', baseAmount: 50, unit: 'g', productId: 36 }
       ],
       instructions: [
         'Mix oats, whole wheat flour, crushed gur, and melted butter into a stiff dough.',
